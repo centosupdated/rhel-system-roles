@@ -1,12 +1,12 @@
 Name: rhel-system-roles
 Summary: Set of interfaces for unified system management
-Version: 0.2
-Release: 2%{?dist}
+Version: 0.4
+Release: 1%{?dist}
 
 #Group: Development/Libraries
 License: GPLv3+ and MIT and BSD
-%global roleauthor rhel-system-roles
-%global roleprefix %{roleauthor}.
+%global rolecompatprefix rhel-system-roles.
+%global roleprefix linux-system-roles.
 
 %global commit0 fe8bb81966b60fa8979f3816a12b0c7120d71140
 %global shortcommit0 %(c=%{commit0}; echo ${c:0:7})
@@ -28,17 +28,18 @@ License: GPLv3+ and MIT and BSD
 %global rolename3 timesync
 %global version3 0.1
 
-%global commit5 03ff040df78a14409a0d89eba1235b8f3e50a750
+%global commit5 b9b6f0a7969e400d8d6ba0ac97f69593aa1e8fa5
 %global shortcommit5 %(c=%{commit5}; echo ${c:0:7})
 %global rolename5 network
-%global version5 0.2
+#%%global version5 0.2
 
 
 Source: https://github.com/linux-system-roles/%{rolename0}/archive/%{version0}.tar.gz#/%{rolename0}-%{version0}.tar.gz
 Source1: https://github.com/linux-system-roles/%{rolename1}/archive/%{version1}.tar.gz#/%{rolename1}-%{version1}.tar.gz
 Source2: https://github.com/linux-system-roles/%{rolename2}/archive/%{version2}.tar.gz#/%{rolename2}-%{version2}.tar.gz
 Source3: https://github.com/linux-system-roles/%{rolename3}/archive/%{version3}.tar.gz#/%{rolename3}-%{version3}.tar.gz
-Source5: https://github.com/linux-system-roles/%{rolename5}/archive/%{version5}.tar.gz#/%{rolename5}-%{version5}.tar.gz
+Source5:  https://github.com/linux-system-roles/%{rolename5}/archive/%{commit5}.tar.gz#/%{rolename5}-%{shortcommit5}.tar.gz
+
 Source6: timesync-playbook.yml
 Source7: timesync-pool-playbook.yml
 
@@ -47,7 +48,7 @@ Patch2: rhel-system-roles-%{rolename2}-prefix.diff
 Patch3: rhel-system-roles-%{rolename3}-prefix.diff
 Patch5: rhel-system-roles-%{rolename5}-prefix.diff
 
-Patch6: rhel-system-roles-network-rfc7042.diff
+Patch21: fix-selinux-disabled-pr2.diff
 
 Url: https://github.com/linux-system-roles/
 BuildArch: noarch
@@ -67,13 +68,13 @@ cd %{rolename1}-%{version1}
 cd ..
 cd %{rolename2}-%{version2}
 %patch2 -p1
+%patch21 -p1
 cd ..
 cd %{rolename3}-%{version3}
 %patch3 -p1
 cd ..
-cd %{rolename5}-%{version5}
+cd %{rolename5}-%{commit5}
 %patch5 -p1
-%patch6 -p1
 cd ..
 
 %build
@@ -81,11 +82,17 @@ cd ..
 %install
 mkdir -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles
 
-cp -pR %{rolename0}-%{version0}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename0}
-cp -pR %{rolename1}-%{version1}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename1}
-cp -pR %{rolename2}-%{version2}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename2}
-cp -pR %{rolename3}-%{version3}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename3}
-cp -pR %{rolename5}-%{version5}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename5}
+cp -pR %{rolename0}-%{version0}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}%{rolename0}
+cp -pR %{rolename1}-%{version1}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}%{rolename1}
+cp -pR %{rolename2}-%{version2}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}%{rolename2}
+cp -pR %{rolename3}-%{version3}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}%{rolename3}
+cp -pR %{rolename5}-%{commit5}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}%{rolename5}
+
+ln -s    %{rolecompatprefix}%{rolename0}   $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename0}
+ln -s    %{rolecompatprefix}%{rolename1}   $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename1}
+ln -s    %{rolecompatprefix}%{rolename2}   $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename2}
+ln -s    %{rolecompatprefix}%{rolename3}   $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename3}
+ln -s    %{rolecompatprefix}%{rolename5}   $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename5}
 
 mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/kdump
 mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/postfix
@@ -95,43 +102,45 @@ install -p -m 644 %{SOURCE6} $RPM_BUILD_ROOT%{_pkgdocdir}/timesync/example-times
 install -p -m 644 %{SOURCE7} $RPM_BUILD_ROOT%{_pkgdocdir}/timesync/example-timesync-pool-playbook.yml
 mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/network
 
-cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}kdump/README.md \
-    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}kdump/COPYING \
+cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}kdump/README.md \
+    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}kdump/COPYING \
     $RPM_BUILD_ROOT%{_pkgdocdir}/kdump
 
-cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}postfix/README.md \
-    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}postfix/COPYING \
+cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}postfix/README.md \
+    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}postfix/COPYING \
     $RPM_BUILD_ROOT%{_pkgdocdir}/postfix
 
-cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}selinux/README.md \
-    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}selinux/COPYING \
+cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}selinux/README.md \
+    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}selinux/COPYING \
     $RPM_BUILD_ROOT%{_pkgdocdir}/selinux
-mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}selinux/selinux-playbook.yml \
+mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}selinux/selinux-playbook.yml \
     $RPM_BUILD_ROOT%{_pkgdocdir}/selinux/example-selinux-playbook.yml
 
-cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}timesync/README.md \
-    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}timesync/COPYING \
+cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}timesync/README.md \
+    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}timesync/COPYING \
     $RPM_BUILD_ROOT%{_pkgdocdir}/timesync
 
-cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/README.md \
-    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/COPYING \
+cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}network/README.md \
+    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}network/COPYING \
     $RPM_BUILD_ROOT%{_pkgdocdir}/network
-mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/bond-with-vlan.yml \
+mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}network/examples/bond-with-vlan.yml \
     $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-bond-with-vlan-playbook.yml
-mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/bridge-with-vlan.yml \
+mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}network/examples/bridge-with-vlan.yml \
     $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-bridge-with-vlan-playbook.yml
-mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/eth-simple-auto.yml \
+mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}network/examples/eth-simple-auto.yml \
     $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-eth-simple-auto-playbook.yml
-mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/eth-with-vlan.yml \
+mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}network/examples/eth-with-vlan.yml \
     $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-eth-with-vlan-playbook.yml
-mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/inventory \
+mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}network/examples/infiniband.yml \
+    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-infiniband-playbook.yml
+mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}network/examples/inventory \
    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-inventory
 
-rm $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/.gitignore
-rm $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/test/.gitignore
-rm $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/roles/network
-rmdir $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/roles
-rmdir $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples
+rm $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}network/.gitignore
+rm $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}network/test/.gitignore
+rm $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}network/examples/roles/network
+rmdir $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}network/examples/roles
+rmdir $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}network/examples
 
 %files
 %{_datadir}/ansible/roles/%{roleprefix}kdump
@@ -139,24 +148,46 @@ rmdir $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples
 %{_datadir}/ansible/roles/%{roleprefix}selinux
 %{_datadir}/ansible/roles/%{roleprefix}timesync
 %{_datadir}/ansible/roles/%{roleprefix}network
+%{_datadir}/ansible/roles/%{rolecompatprefix}kdump
+%{_datadir}/ansible/roles/%{rolecompatprefix}postfix
+%{_datadir}/ansible/roles/%{rolecompatprefix}selinux
+%{_datadir}/ansible/roles/%{rolecompatprefix}timesync
+%{_datadir}/ansible/roles/%{rolecompatprefix}network
 %doc %{_pkgdocdir}/*/example-*-playbook.yml
 %doc %{_pkgdocdir}/network/example-inventory
 %doc %{_pkgdocdir}/*/README.md
-%doc %{_datadir}/ansible/roles/%{roleprefix}kdump/README.md
-%doc %{_datadir}/ansible/roles/%{roleprefix}postfix/README.md
-%doc %{_datadir}/ansible/roles/%{roleprefix}selinux/README.md
-%doc %{_datadir}/ansible/roles/%{roleprefix}timesync/README.md
-%doc %{_datadir}/ansible/roles/%{roleprefix}network/README.md 
+%doc %{_datadir}/ansible/roles/%{rolecompatprefix}kdump/README.md
+%doc %{_datadir}/ansible/roles/%{rolecompatprefix}postfix/README.md
+%doc %{_datadir}/ansible/roles/%{rolecompatprefix}selinux/README.md
+%doc %{_datadir}/ansible/roles/%{rolecompatprefix}timesync/README.md
+%doc %{_datadir}/ansible/roles/%{rolecompatprefix}network/README.md
 
 
 %license %{_pkgdocdir}/*/COPYING
-%license %{_datadir}/ansible/roles/%{roleprefix}kdump/COPYING
-%license %{_datadir}/ansible/roles/%{roleprefix}postfix/COPYING
-%license %{_datadir}/ansible/roles/%{roleprefix}selinux/COPYING
-%license %{_datadir}/ansible/roles/%{roleprefix}timesync/COPYING
-%license %{_datadir}/ansible/roles/%{roleprefix}network/COPYING
+%license %{_datadir}/ansible/roles/%{rolecompatprefix}kdump/COPYING
+%license %{_datadir}/ansible/roles/%{rolecompatprefix}postfix/COPYING
+%license %{_datadir}/ansible/roles/%{rolecompatprefix}selinux/COPYING
+%license %{_datadir}/ansible/roles/%{rolecompatprefix}timesync/COPYING
+%license %{_datadir}/ansible/roles/%{rolecompatprefix}network/COPYING
 
 %changelog
+* Mon Aug 28 2017 Pavel Cahyna <pcahyna@redhat.com> - 0.4-1
+- network: update to b9b6f0a7969e400d8d6ba0ac97f69593aa1e8fa5:
+  ensure that state:absent followed by state:up works (bz#1478910), and change
+  the example IP adresses to the IANA-assigned ones.
+- SELinux: fix the case when SELinux is disabled (bz#1479546).
+
+* Tue Aug 8 2017 Pavel Cahyna <pcahyna@redhat.com> - 0.3-2
+- We can't change directories to symlinks (rpm bug #447156) so keep the old
+  names and create the new names as symlinks.
+
+* Tue Aug 8 2017 Pavel Cahyna <pcahyna@redhat.com> - 0.3-1
+- Change the prefix to linux-system-roles., keeping compatibility
+  symlinks.
+- Update the network role to dace7654feb7b5629ded0734c598e087c2713265:
+  adds InfiniBand support and other fixes.
+- Drop a patch included upstream.
+
 * Mon Jun 26 2017 Pavel Cahyna <pcahyna@redhat.com> - 0.2-2
 - Leave a copy of README and COPYING in every role's directory, as suggested by T. Bowling.
 - Move the network example inventory to the documentation directory together.

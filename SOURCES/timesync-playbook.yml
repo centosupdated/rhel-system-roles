@@ -11,4 +11,4 @@
       - hostname: 3.rhel.pool.ntp.org
         iburst: yes
   roles:
-    - rhel-system-roles.timesync
+    - linux-system-roles.timesync

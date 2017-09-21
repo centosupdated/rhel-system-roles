@@ -7,7 +7,7 @@ index f419e0b..0d2112d 100644
          iburst: yes
    roles:
 -    - timesync
-+    - rhel-system-roles.timesync
++    - linux-system-roles.timesync
  ```
  
  Install and configure linuxptp to synchronize the system clock with a
@@ -16,7 +16,7 @@ index f419e0b..0d2112d 100644
          interfaces: [ eth0 ]
    roles:
 -    - timesync
-+    - rhel-system-roles.timesync
++    - linux-system-roles.timesync
  ```
  
  Install and configure chrony and linuxptp to synchronize the system clock with
@@ -25,5 +25,5 @@ index f419e0b..0d2112d 100644
          delay: 0.000010
    roles:
 -    - timesync
-+    - rhel-system-roles.timesync
++    - linux-system-roles.timesync
  ```

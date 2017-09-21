@@ -6,4 +6,4 @@
         pool: yes
         iburst: yes
   roles:
-    - rhel-system-roles.timesync
+    - linux-system-roles.timesync

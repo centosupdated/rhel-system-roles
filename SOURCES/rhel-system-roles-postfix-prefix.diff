@@ -7,7 +7,7 @@ index 5950215..a59d72f 100644
        relay_host: "example.com"
    roles:
 -    - postfix
-+    - rhel-system-roles.postfix
++    - linux-system-roles.postfix
  ```
  
  Install and enable postfix. Do not run 'postfix check' before restarting
@@ -16,7 +16,7 @@ index 5950215..a59d72f 100644
      postfix_check: false
    roles:
 -    - postfix
-+    - rhel-system-roles.postfix
++    - linux-system-roles.postfix
  ```
  
  Install and enable postfix. Do single backup of main.cf (older backup will be
@@ -25,7 +25,7 @@ index 5950215..a59d72f 100644
      postfix_backup: true
    roles:
 -    - postfix
-+    - rhel-system-roles.postfix
++    - linux-system-roles.postfix
  ```
  
  Install and enable postfix. Do timestamped backup of main.cf and
@@ -34,7 +34,7 @@ index 5950215..a59d72f 100644
      postfix_backup_multiple: true
    roles:
 -    - postfix
-+    - rhel-system-roles.postfix
++    - linux-system-roles.postfix
  ```
  
  
