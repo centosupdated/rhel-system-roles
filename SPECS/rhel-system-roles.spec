@@ -1,6 +1,6 @@
 Name: rhel-system-roles
 Summary: Set of interfaces for unified system management
-Version: 0.4
+Version: 0.5
 Release: 1%{?dist}
 
 #Group: Development/Libraries
@@ -18,17 +18,17 @@ License: GPLv3+ and MIT and BSD
 %global rolename1 postfix
 %global version1 0.1
 
-%global commit2 1e4a21f929455e5e76dda0b12867abaa63795ae7
+%global commit2 ebcb133649fb5aba5bf0b7a64f2db2b90aadda1b
 %global shortcommit2 %(c=%{commit2}; echo ${c:0:7})
 %global rolename2 selinux
-%global version2 0.1
+#%%global version2 0.1
 
 %global commit3 33a1a8c349de10d6281ed83d4c791e9177d7a141
 %global shortcommit3 %(c=%{commit3}; echo ${c:0:7})
 %global rolename3 timesync
 %global version3 0.1
 
-%global commit5 b9b6f0a7969e400d8d6ba0ac97f69593aa1e8fa5
+%global commit5 b856c7481bf5274d419f71fb62029ea0044b3ec1
 %global shortcommit5 %(c=%{commit5}; echo ${c:0:7})
 %global rolename5 network
 #%%global version5 0.2
@@ -36,7 +36,7 @@ License: GPLv3+ and MIT and BSD
 
 Source: https://github.com/linux-system-roles/%{rolename0}/archive/%{version0}.tar.gz#/%{rolename0}-%{version0}.tar.gz
 Source1: https://github.com/linux-system-roles/%{rolename1}/archive/%{version1}.tar.gz#/%{rolename1}-%{version1}.tar.gz
-Source2: https://github.com/linux-system-roles/%{rolename2}/archive/%{version2}.tar.gz#/%{rolename2}-%{version2}.tar.gz
+Source2: https://github.com/linux-system-roles/%{rolename2}/archive/%{commit2}.tar.gz#/%{rolename2}-%{shortcommit2}.tar.gz
 Source3: https://github.com/linux-system-roles/%{rolename3}/archive/%{version3}.tar.gz#/%{rolename3}-%{version3}.tar.gz
 Source5:  https://github.com/linux-system-roles/%{rolename5}/archive/%{commit5}.tar.gz#/%{rolename5}-%{shortcommit5}.tar.gz
 
@@ -47,8 +47,6 @@ Patch1: rhel-system-roles-%{rolename1}-prefix.diff
 Patch2: rhel-system-roles-%{rolename2}-prefix.diff
 Patch3: rhel-system-roles-%{rolename3}-prefix.diff
 Patch5: rhel-system-roles-%{rolename5}-prefix.diff
-
-Patch21: fix-selinux-disabled-pr2.diff
 
 Url: https://github.com/linux-system-roles/
 BuildArch: noarch
@@ -66,9 +64,8 @@ using Ansible.
 cd %{rolename1}-%{version1}
 %patch1 -p1
 cd ..
-cd %{rolename2}-%{version2}
+cd %{rolename2}-%{commit2}
 %patch2 -p1
-%patch21 -p1
 cd ..
 cd %{rolename3}-%{version3}
 %patch3 -p1
@@ -84,7 +81,7 @@ mkdir -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles
 
 cp -pR %{rolename0}-%{version0}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}%{rolename0}
 cp -pR %{rolename1}-%{version1}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}%{rolename1}
-cp -pR %{rolename2}-%{version2}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}%{rolename2}
+cp -pR %{rolename2}-%{commit2}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}%{rolename2}
 cp -pR %{rolename3}-%{version3}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}%{rolename3}
 cp -pR %{rolename5}-%{commit5}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}%{rolename5}
 
@@ -171,6 +168,13 @@ rmdir $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}network/exampl
 %license %{_datadir}/ansible/roles/%{rolecompatprefix}network/COPYING
 
 %changelog
+* Tue Oct 03 2017 Pavel Cahyna <pcahyna@redhat.com> - 0.5-1
+- SELinux: fix policy reload when SELinux is disabled on CentOS/RHEL 6
+  (bz#1493574)
+- network: update to b856c7481bf5274d419f71fb62029ea0044b3ec1 :
+  makes the network role idempotent (bz#1476053) and fixes manual
+  network provider selection (bz#1485074).
+
 * Mon Aug 28 2017 Pavel Cahyna <pcahyna@redhat.com> - 0.4-1
 - network: update to b9b6f0a7969e400d8d6ba0ac97f69593aa1e8fa5:
   ensure that state:absent followed by state:up works (bz#1478910), and change

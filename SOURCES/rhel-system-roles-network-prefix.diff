@@ -43,7 +43,7 @@ index ca1db67..1054e70 100644
 --- a/examples/infiniband.yml
 +++ b/examples/infiniband.yml
 @@ -21,4 +21,4 @@
-             - 10.0.0.5/30
+             - 198.51.100.133/30
  
    roles:
 -    - network
