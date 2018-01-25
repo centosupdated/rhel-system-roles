@@ -1,7 +1,7 @@
 Name: rhel-system-roles
 Summary: Set of interfaces for unified system management
 Version: 0.5
-Release: 1%{?dist}
+Release: 3%{?dist}
 
 #Group: Development/Libraries
 License: GPLv3+ and MIT and BSD
@@ -48,6 +48,8 @@ Patch2: rhel-system-roles-%{rolename2}-prefix.diff
 Patch3: rhel-system-roles-%{rolename3}-prefix.diff
 Patch5: rhel-system-roles-%{rolename5}-prefix.diff
 
+Patch101: rhel-system-roles-kdump-ssh.diff
+
 Url: https://github.com/linux-system-roles/
 BuildArch: noarch
 
@@ -61,6 +63,9 @@ using Ansible.
 
 %prep
 %setup -qc -b1 -b2 -b3 -b5
+cd %{rolename0}-%{version0}
+%patch101 -p1
+cd ..
 cd %{rolename1}-%{version1}
 %patch1 -p1
 cd ..
@@ -168,6 +173,12 @@ rmdir $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolecompatprefix}network/exampl
 %license %{_datadir}/ansible/roles/%{rolecompatprefix}network/COPYING
 
 %changelog
+* Tue Dec 19 2017 Pavel Cahyna <pcahyna@redhat.com> - 0.5-3
+- kdump: fix the wrong conditional for ssh checking and improve test (PR#10)
+
+* Tue Nov 07 2017 Pavel Cahyna <pcahyna@redhat.com> - 0.5-2
+- kdump: add ssh support. upstream PR#9, rhbz1478707
+
 * Tue Oct 03 2017 Pavel Cahyna <pcahyna@redhat.com> - 0.5-1
 - SELinux: fix policy reload when SELinux is disabled on CentOS/RHEL 6
   (bz#1493574)
