@@ -29,30 +29,27 @@ index 0ba168a..e4c4a54 100644
 -    - linux-system-roles.network
 +    - rhel-system-roles.network
 diff --git a/examples/eth-with-vlan.yml b/examples/eth-with-vlan.yml
-index 63c7432..1c8ee60 100644
---- a/examples/eth-with-vlan.yml
-+++ b/examples/eth-with-vlan.yml
-@@ -25,4 +25,4 @@
+--- a/examples/eth-with-vlan.yml	2018-08-21 20:47:38.000000000 +0200
++++ b/examples/eth-with-vlan.yml	2018-11-06 22:29:14.591770335 +0100
+@@ -26,4 +26,4 @@
              - "192.0.2.{{ network_iphost }}/24"
  
    roles:
 -    - linux-system-roles.network
 +    - rhel-system-roles.network
 diff --git a/examples/infiniband.yml b/examples/infiniband.yml
-index e7197fe..b8710d4 100644
---- a/examples/infiniband.yml
-+++ b/examples/infiniband.yml
-@@ -22,4 +22,4 @@
+--- a/examples/infiniband.yml	2018-08-21 20:47:38.000000000 +0200
++++ b/examples/infiniband.yml	2018-11-06 22:29:14.591770335 +0100
+@@ -23,4 +23,4 @@
              - 198.51.100.133/30
  
    roles:
 -    - linux-system-roles.network
 +    - rhel-system-roles.network
 diff --git a/examples/macvlan.yml b/examples/macvlan.yml
-index 0e6ba1b..14f5dd8 100644
 --- a/examples/macvlan.yml
 +++ b/examples/macvlan.yml
-@@ -24,4 +24,4 @@
+@@ -26,4 +26,4 @@
              - 192.168.1.1/24
  
    roles:
