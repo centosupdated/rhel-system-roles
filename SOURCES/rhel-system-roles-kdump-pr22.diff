@@ -1,21 +1,21 @@
 diff --git a/tasks/ssh.yml b/tasks/ssh.yml
-index 1573e90..172fd5b 100644
+index 1a4e858..b05d01a 100644
 --- a/tasks/ssh.yml
 +++ b/tasks/ssh.yml
-@@ -15,3 +15,15 @@
-     key: "{{ keydata.stdout }}"
+@@ -18,3 +18,15 @@
+     key: "{{ keydata.content|b64decode }}"
      state: present
    delegate_to: "{{ kdump_ssh_server }}"
 +
-+- name: fetch the servers public key
++- name: Fetch the servers public key
 +  slurp:
 +    src: /etc/ssh/ssh_host_rsa_key.pub
 +  register: serverpubkey
 +  delegate_to: "{{ kdump_ssh_server }}"
 +
-+- name:
++- name: Add the servers public key to known_hosts on managed node
 +  known_hosts:
-+    key:  "{{ kdump_ssh_server_location }} {{ serverpubkey.content | b64decode }}"
++    key: "{{ kdump_ssh_server_location }} {{ serverpubkey.content | b64decode }}"
 +    name: "{{ kdump_ssh_server_location }}"
 +    path: /etc/ssh/ssh_known_hosts
 diff --git a/templates/kdump.conf.j2 b/templates/kdump.conf.j2
@@ -44,7 +44,7 @@ index bf24210..504ff34 100644
  path {{ kdump_path }}
  {% if kdump_core_collector %}
 diff --git a/tests/tests_ssh.yml b/tests/tests_ssh.yml
-index 679148e..bcd1795 100644
+index 679148e..14a59d9 100644
 --- a/tests/tests_ssh.yml
 +++ b/tests/tests_ssh.yml
 @@ -6,6 +6,11 @@
@@ -59,26 +59,7 @@ index 679148e..bcd1795 100644
  
    tasks:
      - name: gather facts from {{ kdump_ssh_server_outside }}
-@@ -13,6 +18,18 @@
-       delegate_to: "{{ kdump_ssh_server_outside }}"
-       delegate_facts: True
- 
-+    - name: debug kdump_ssh_server_inside
-+      debug:
-+        var: kdump_ssh_server_inside
-+
-+    - name: debug ansible_ssh_private_key_file
-+      debug:
-+        var: ansible_ssh_private_key_file
-+
-+    - name: debug {{ kdump_ssh_server_outside }}
-+      debug:
-+        msg: "{{ kdump_ssh_server_outside }}: {{ hostvars[kdump_ssh_server_outside]['ansible_host'] |d('') }}, {{ hostvars[kdump_ssh_server_outside]['ansible_ssh_host'] |d('') }}"
-+
-     - include_role:
-         name: kdump
-       vars:
-@@ -25,8 +42,5 @@
+@@ -25,8 +30,5 @@
            type: ssh
            # This is the ssh dump server address visible from inside
            # the machine being configured. Dumps are to be copied

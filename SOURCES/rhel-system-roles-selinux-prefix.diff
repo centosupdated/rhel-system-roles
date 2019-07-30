@@ -2,7 +2,7 @@ diff --git a/README.md b/README.md
 index a0385b0..6efc62d 100644
 --- a/README.md
 +++ b/README.md
-@@ -41,7 +41,7 @@ This role can be configured using variables as it is described below.
+@@ -42,7 +42,7 @@ This role can be configured using variab
  vars:
    [ see below ]
  roles:

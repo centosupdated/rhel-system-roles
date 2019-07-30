@@ -1,9 +1,0 @@
----
-- hosts: targets
-  vars:
-    timesync_ntp_servers:
-      - hostname: 2.rhel.pool.ntp.org
-        pool: yes
-        iburst: yes
-  roles:
-    - rhel-system-roles.timesync

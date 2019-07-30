@@ -5,7 +5,7 @@ Name: linux-system-roles
 %endif
 Summary: Set of interfaces for unified system management
 Version: 1.0
-Release: 5%{?dist}
+Release: 6%{?dist}
 
 #Group: Development/Libraries
 License: GPLv3+ and MIT and BSD
@@ -26,7 +26,7 @@ License: GPLv3+ and MIT and BSD
 %%global shortid%{1} %{2}
 }
 
-%defcommit 0 4b40b01079e82b1c5f948ae87d81a135069747cc
+%defcommit 0 0c2bb286bbc1b73d728226924e0010c0fa1ce30a
 %global rolename0 kdump
 #%%deftag 0 1.0.0
 
@@ -34,15 +34,15 @@ License: GPLv3+ and MIT and BSD
 %global rolename1 postfix
 %deftag 1 0.1
 
-#%%defcommit 2 6dd057aa434a31cb6ee67d02967362f9131e0c50
+%defcommit 2 6cd1ec8fdebdb92a789b14e5a44fe77f0a3d8ecd
 %global rolename2 selinux
-%deftag 2 1.0.0
+#%%deftag 2 1.0.0
 
-#%%defcommit 3 33a1a8c349de10d6281ed83d4c791e9177d7a141
+%defcommit 3 85b90feedee2a5b3148fd3f72b229b44ec597682
 %global rolename3 timesync
-%deftag 3 1.0.0
+#%%deftag 3 1.0.0
 
-%defcommit 5 64b2d76de74df2d480394d02aae204beda4d9257
+%defcommit 5 8ec01967813a3db0dc446c63cde7ba26c5ab53db
 %global rolename5 network
 #%%deftag 5 1.0.0
 
@@ -51,9 +51,6 @@ Source1: https://github.com/linux-system-roles/%{rolename1}/archive/%{id1}.tar.g
 Source2: https://github.com/linux-system-roles/%{rolename2}/archive/%{id2}.tar.gz#/%{rolename2}-%{shortid2}.tar.gz
 Source3: https://github.com/linux-system-roles/%{rolename3}/archive/%{id3}.tar.gz#/%{rolename3}-%{shortid3}.tar.gz
 Source5: https://github.com/linux-system-roles/%{rolename5}/archive/%{id5}.tar.gz#/%{rolename5}-%{shortid5}.tar.gz
-
-Source6: timesync-playbook.yml
-Source7: timesync-pool-playbook.yml
 
 Source8: md2html.sh
 
@@ -151,8 +148,6 @@ mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/kdump
 mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/postfix
 mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/selinux
 mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/timesync
-install -p -m 644 %{SOURCE6} $RPM_BUILD_ROOT%{_pkgdocdir}/timesync/example-timesync-playbook.yml
-install -p -m 644 %{SOURCE7} $RPM_BUILD_ROOT%{_pkgdocdir}/timesync/example-timesync-pool-playbook.yml
 mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/network
 
 cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}kdump/README.md \
@@ -176,6 +171,10 @@ cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}timesync/README.md \
     $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}timesync/README.html \
     $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}timesync/COPYING \
     $RPM_BUILD_ROOT%{_pkgdocdir}/timesync
+mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}timesync/examples/multiple-ntp-servers.yml \
+    $RPM_BUILD_ROOT%{_pkgdocdir}/timesync/example-timesync-playbook.yml
+mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}timesync/examples/single-pool.yml \
+    $RPM_BUILD_ROOT%{_pkgdocdir}/timesync/example-timesync-pool-playbook.yml
 
 cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/README.md \
     $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/README.html \
@@ -201,6 +200,11 @@ cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/dow
 rm $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/down-profile.yml
 mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/inventory \
    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-inventory
+
+rm $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}*/semaphore
+rm -r $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}*/molecule
+rm $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}*/.travis.yml
+rm $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}*/.ansible-lint
 
 rm $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/.gitignore
 rm $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/tests/.gitignore
@@ -247,6 +251,17 @@ rmdir $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples
 %license %{_datadir}/ansible/roles/%{roleprefix}network/LICENSE
 
 %changelog
+* Wed May 29 2019 Pavel Cahyna <pcahyna@redhat.com> - 1.0-6
+- Rebase the selinux role, fixes typo in tests, uncovered by Ansible 2.7,
+  (rhbz#1677743) and lists all input variables in defaults
+  to make Satellite aware of them (rhbz#1674004, PR#43)
+- Rebase the kdump role to fix check mode problems: rhbz#1685904
+- Rebase the timesync role: fixes check mode problems (rhbz#1685904)
+  and lists all input variables in defaults (rhbz#1674004)
+- Rebase the network role: keeps the interface up for state: up
+  if persistent_state is absent and solves problems with defining
+  VLAN and MACVLAN interface types (issue #19) (rhbz#1685902)
+
 * Sat Jan 12 2019 Pavel Cahyna <pcahyna@redhat.com> - 1.0-5
 - spec file improvement: Unify the source macros with deftag() and defcommit()
 - Update to upstream released versions and drop unnecessary patches.

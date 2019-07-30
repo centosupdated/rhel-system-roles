@@ -1,28 +1,46 @@
 diff -up timesync-1.0.0/README.md.orig timesync-1.0.0/README.md
 --- timesync-1.0.0/README.md.orig	2018-08-21 11:46:41.000000000 +0200
 +++ timesync-1.0.0/README.md	2018-11-06 22:29:14.586770442 +0100
-@@ -81,7 +81,7 @@ Install and configure ntp to synchronize
+@@ -82,7 +82,7 @@ Install and configure ntp to synchronize
        - hostname: baz.example.com
          iburst: yes
    roles:
--    - timesync
+-    - linux-system-roles.timesync
 +    - rhel-system-roles.timesync
  ```
  
  Install and configure linuxptp to synchronize the system clock with a
-@@ -94,7 +94,7 @@ grandmaster in PTP domain number 0, whic
+@@ -95,7 +95,7 @@ grandmaster in PTP domain number 0, whic
        - number: 0
          interfaces: [ eth0 ]
    roles:
--    - timesync
+-    - linux-system-roles.timesync
 +    - rhel-system-roles.timesync
  ```
  
  Install and configure chrony and linuxptp to synchronize the system clock with
-@@ -121,5 +121,5 @@ synchronization:
+@@ -122,5 +122,5 @@ synchronization:
          transport: UDPv4
          delay: 0.000010
    roles:
--    - timesync
+-    - linux-system-roles.timesync
 +    - rhel-system-roles.timesync
  ```
+diff -up timesync-85b90feedee2a5b3148fd3f72b229b44ec597682/examples/multiple-ntp-servers.yml.orig timesync-85b90feedee2a5b3148fd3f72b229b44ec597682/examples/multiple-ntp-servers.yml
+--- timesync-85b90feedee2a5b3148fd3f72b229b44ec597682/examples/multiple-ntp-servers.yml.orig	2019-06-03 18:03:18.081868584 +0200
++++ timesync-85b90feedee2a5b3148fd3f72b229b44ec597682/examples/multiple-ntp-servers.yml	2019-06-03 18:03:26.718704991 +0200
+@@ -11,4 +11,4 @@
+       - hostname: 3.pool.ntp.org
+         iburst: yes
+   roles:
+-    - linux-system-roles.timesync
++    - rhel-system-roles.timesync
+diff -up timesync-85b90feedee2a5b3148fd3f72b229b44ec597682/examples/single-pool.yml.orig timesync-85b90feedee2a5b3148fd3f72b229b44ec597682/examples/single-pool.yml
+--- timesync-85b90feedee2a5b3148fd3f72b229b44ec597682/examples/single-pool.yml.orig	2019-06-03 16:36:40.000000000 +0200
++++ timesync-85b90feedee2a5b3148fd3f72b229b44ec597682/examples/single-pool.yml	2019-06-03 18:03:36.721515519 +0200
+@@ -6,4 +6,4 @@
+         pool: yes
+         iburst: yes
+   roles:
+-    - linux-system-roles.timesync
++    - rhel-system-roles.timesync
