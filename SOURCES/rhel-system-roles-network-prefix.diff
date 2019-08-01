@@ -1,0 +1,83 @@
+diff --git a/examples/bond-with-vlan.yml b/examples/bond-with-vlan.yml
+index 2e6be23..3b7a6dc 100644
+--- a/examples/bond-with-vlan.yml
++++ b/examples/bond-with-vlan.yml
+@@ -35,4 +35,4 @@
+             - "192.0.2.{{ network_iphost }}/24"
+ 
+   roles:
+-    - linux-system-roles.network
++    - rhel-system-roles.network
+diff --git a/examples/bridge-with-vlan.yml b/examples/bridge-with-vlan.yml
+index 037ff8e..83c586d 100644
+--- a/examples/bridge-with-vlan.yml
++++ b/examples/bridge-with-vlan.yml
+@@ -33,4 +33,4 @@
+             - "192.0.2.{{ network_iphost }}/24"
+ 
+   roles:
+-    - linux-system-roles.network
++    - rhel-system-roles.network
+diff --git a/examples/eth-simple-auto.yml b/examples/eth-simple-auto.yml
+index 0ba168a..e4c4a54 100644
+--- a/examples/eth-simple-auto.yml
++++ b/examples/eth-simple-auto.yml
+@@ -15,4 +15,4 @@
+         mtu: 1450
+ 
+   roles:
+-    - linux-system-roles.network
++    - rhel-system-roles.network
+diff --git a/examples/eth-with-vlan.yml b/examples/eth-with-vlan.yml
+--- a/examples/eth-with-vlan.yml	2018-08-21 20:47:38.000000000 +0200
++++ b/examples/eth-with-vlan.yml	2018-11-06 22:29:14.591770335 +0100
+@@ -26,4 +26,4 @@
+             - "192.0.2.{{ network_iphost }}/24"
+ 
+   roles:
+-    - linux-system-roles.network
++    - rhel-system-roles.network
+diff --git a/examples/infiniband.yml b/examples/infiniband.yml
+--- a/examples/infiniband.yml	2018-08-21 20:47:38.000000000 +0200
++++ b/examples/infiniband.yml	2018-11-06 22:29:14.591770335 +0100
+@@ -23,4 +23,4 @@
+             - 198.51.100.133/30
+ 
+   roles:
+-    - linux-system-roles.network
++    - rhel-system-roles.network
+diff --git a/examples/macvlan.yml b/examples/macvlan.yml
+--- a/examples/macvlan.yml
++++ b/examples/macvlan.yml
+@@ -26,4 +26,4 @@
+             - 192.168.1.1/24
+ 
+   roles:
+-    - linux-system-roles.network
++    - rhel-system-roles.network
+diff --git a/examples/ethtool-features-default.yml b/examples/ethtool-features-default.yml
+index 78965e6..3cdd731 100644
+--- a/examples/ethtool-features-default.yml
++++ b/examples/ethtool-features-default.yml
+@@ -3,7 +3,7 @@
+ - hosts: all
+   tasks:
+     - include_role:
+-        name: linux-system-roles.network
++        name: rhel-system-roles.network
+       vars:
+         network_connections:
+           - name: "{{ network_interface_name1 }}"
+diff --git a/examples/ethtool-features.yml b/examples/ethtool-features.yml
+index d8842c2..b32ad0b 100644
+--- a/examples/ethtool-features.yml
++++ b/examples/ethtool-features.yml
+@@ -3,7 +3,7 @@
+ - hosts: all
+   tasks:
+     - include_role:
+-        name: linux-system-roles.network
++        name: rhel-system-roles.network
+       vars:
+         network_connections:
+           - name: "{{ network_interface_name1 }}"
