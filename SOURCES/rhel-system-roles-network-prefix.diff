@@ -55,3 +55,29 @@ diff --git a/examples/macvlan.yml b/examples/macvlan.yml
    roles:
 -    - linux-system-roles.network
 +    - rhel-system-roles.network
+diff --git a/examples/ethtool-features-default.yml b/examples/ethtool-features-default.yml
+index 78965e6..3cdd731 100644
+--- a/examples/ethtool-features-default.yml
++++ b/examples/ethtool-features-default.yml
+@@ -3,7 +3,7 @@
+ - hosts: all
+   tasks:
+     - include_role:
+-        name: linux-system-roles.network
++        name: rhel-system-roles.network
+       vars:
+         network_connections:
+           - name: "{{ network_interface_name1 }}"
+diff --git a/examples/ethtool-features.yml b/examples/ethtool-features.yml
+index d8842c2..b32ad0b 100644
+--- a/examples/ethtool-features.yml
++++ b/examples/ethtool-features.yml
+@@ -3,7 +3,7 @@
+ - hosts: all
+   tasks:
+     - include_role:
+-        name: linux-system-roles.network
++        name: rhel-system-roles.network
+       vars:
+         network_connections:
+           - name: "{{ network_interface_name1 }}"

@@ -1,5 +1,6 @@
 SOURCES/kdump-0c2bb28.tar.gz
-SOURCES/network-8ec0196.tar.gz
+SOURCES/network-d5891d4.tar.gz
 SOURCES/postfix-0.1.tar.gz
 SOURCES/selinux-6cd1ec8.tar.gz
-SOURCES/timesync-85b90fe.tar.gz
+SOURCES/storage-1594e25.tar.gz
+SOURCES/timesync-924650d.tar.gz
