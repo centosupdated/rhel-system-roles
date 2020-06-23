@@ -1,5 +1,6 @@
 36b200d1c6a8d1cb1ea87e3e9aa8c4f6bbd8155d SOURCES/kdump-0c2bb28.tar.gz
-d4d67376d419286b62dbdcd80c1afccbab5e75af SOURCES/network-8ec0196.tar.gz
+c6192d6b13aa644944fef28d9f90e81ff0e2f6dc SOURCES/network-3fc15de.tar.gz
 66c82331f4ac9598c506c3999965b4d07dbfe49d SOURCES/postfix-0.1.tar.gz
 246383bd6823533ed3a51a0501b75e38ba852908 SOURCES/selinux-6cd1ec8.tar.gz
-f660bba90dcd41a33c5aaa5286533ba6365660eb SOURCES/timesync-85b90fe.tar.gz
+5cc010861c00ac6c3222dc0e93a216b4fea331da SOURCES/storage-1.1.0.tar.gz
+2dc22970e0e660921acfbbdfab5282ca32d70947 SOURCES/timesync-1.0.2.tar.gz
