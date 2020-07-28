@@ -37,10 +37,7 @@ diff --git a/tests/tests_default.yml b/tests/tests_default.yml
 index 856ebe5..fb298c9 100644
 --- a/tests/tests_default.yml
 +++ b/tests/tests_default.yml
-@@ -1,6 +1,17 @@
- 
- - name: Ensure that the role runs with default parameters
-+  tags: tests::tier1
+@@ -3,4 +4,14 @@
    hosts: all
  
    roles:
@@ -48,24 +45,13 @@ index 856ebe5..fb298c9 100644
 +
 +  pre_tasks:
 +    - name: Import tasks
-+      tags: tests::tier1::cleanup
++#      tags: tests::tier1::cleanup
 +      import_tasks: get_services_state.yml
 +
 +  post_tasks:
 +    - name: Import tasks
-+      tags: tests::tier1::cleanup
++#      tags: tests::tier1::cleanup
 +      import_tasks: restore_services_state.yml
-diff --git a/tests/tests_default_vars.yml b/tests/tests_default_vars.yml
-index 366a9f5..df989a5 100644
---- a/tests/tests_default_vars.yml
-+++ b/tests/tests_default_vars.yml
-@@ -1,5 +1,6 @@
- ---
- - name: Ensure that the role declares all parameters in defaults
-+  tags: tests::tier1
-   hosts: all
- 
-   tasks:
 diff --git a/tests/tests_default_wrapper.yml b/tests/tests_default_wrapper.yml
 index a768f4c..b0c0ab3 100644
 --- a/tests/tests_default_wrapper.yml
@@ -74,7 +60,7 @@ index a768f4c..b0c0ab3 100644
  ---
  - name: Create static inventory from hostvars
 +  tags:
-+    - 'tests::tier1'
++#    - 'tests::tier1'
 +    - 'tests::slow'
    hosts: all
    tasks:
@@ -84,13 +70,13 @@ index a768f4c..b0c0ab3 100644
  
  - name: Run tests_default.yml normally
 +  tags:
-+    - 'tests::tier1'
++#    - 'tests::tier1'
 +    - 'tests::slow'
    import_playbook: tests_default.yml
  
  - name: Run tests_default.yml in check_mode
 +  tags:
-+    - 'tests::tier1'
++#    - 'tests::tier1'
 +    - 'tests::slow'
    hosts: all
    tasks:
@@ -99,20 +85,13 @@ diff --git a/tests/tests_ntp.yml b/tests/tests_ntp.yml
 index e4b1b5e..446f1dc 100644
 --- a/tests/tests_ntp.yml
 +++ b/tests/tests_ntp.yml
-@@ -1,5 +1,6 @@
- 
- - name: Configure time synchronization with NTP servers
-+  tags: tests::tier1
-   hosts: all
-   vars:
-     timesync_ntp_servers:
 @@ -18,6 +19,11 @@
    roles:
      - linux-system-roles.timesync
  
 +  pre_tasks:
 +    - name: Import tasks
-+      tags: tests::tier1::cleanup
++#      tags: tests::tier1::cleanup
 +      import_tasks: get_services_state.yml
 +
    tasks:
@@ -125,25 +104,18 @@ index e4b1b5e..446f1dc 100644
 +
 +  post_tasks:
 +    - name: Import tasks
-+      tags: tests::tier1::cleanup
++#      tags: tests::tier1::cleanup
 +      import_tasks: restore_services_state.yml
 diff --git a/tests/tests_ntp_provider1.yml b/tests/tests_ntp_provider1.yml
 index 08ecab9..9fe0db3 100644
 --- a/tests/tests_ntp_provider1.yml
 +++ b/tests/tests_ntp_provider1.yml
-@@ -1,5 +1,6 @@
- 
- - name: Configure NTP with default provider
-+  tags: tests::tier1
-   hosts: all
-   vars:
-     timesync_ntp_servers:
 @@ -8,6 +9,10 @@
      - linux-system-roles.timesync
  
    pre_tasks:
 +    - name: Import tasks
-+      tags: tests::tier1::cleanup
++#      tags: tests::tier1::cleanup
 +      import_tasks: get_services_state.yml
 +
      - name: Remove NTP providers
@@ -155,25 +127,18 @@ index 08ecab9..9fe0db3 100644
            - "'172.16.123.1' in sources.stdout"
 +
 +    - name: Import tasks
-+      tags: tests::tier1::cleanup
++#      tags: tests::tier1::cleanup
 +      import_tasks: restore_services_state.yml
 diff --git a/tests/tests_ntp_provider2.yml b/tests/tests_ntp_provider2.yml
 index 5476ae4..e0d5c96 100644
 --- a/tests/tests_ntp_provider2.yml
 +++ b/tests/tests_ntp_provider2.yml
-@@ -1,5 +1,6 @@
- 
- - name: Configure NTP with chrony as current provider
-+  tags: tests::tier1
-   hosts: all
-   vars:
-     timesync_ntp_servers:
 @@ -8,6 +9,10 @@
      - linux-system-roles.timesync
  
    pre_tasks:
 +    - name: Import tasks
-+      tags: tests::tier1::cleanup
++#      tags: tests::tier1::cleanup
 +      import_tasks: get_services_state.yml
 +
      - name: Remove ntp
@@ -185,25 +150,18 @@ index 5476ae4..e0d5c96 100644
        shell: chronyc -n tracking
 +
 +    - name: Import tasks
-+      tags: tests::tier1::cleanup
++#      tags: tests::tier1::cleanup
 +      import_tasks: restore_services_state.yml
 diff --git a/tests/tests_ntp_provider3.yml b/tests/tests_ntp_provider3.yml
 index 44ca101..d440a64 100644
 --- a/tests/tests_ntp_provider3.yml
 +++ b/tests/tests_ntp_provider3.yml
-@@ -1,5 +1,6 @@
- 
- - name: Configure NTP with ntp as current provider
-+  tags: tests::tier1
-   hosts: all
-   vars:
-     timesync_ntp_servers:
 @@ -8,6 +9,10 @@
      - linux-system-roles.timesync
  
    pre_tasks:
 +    - name: Import tasks
-+      tags: tests::tier1::cleanup
++#      tags: tests::tier1::cleanup
 +      import_tasks: get_services_state.yml
 +
      - name: Remove chrony
@@ -221,19 +179,12 @@ diff --git a/tests/tests_ntp_provider4.yml b/tests/tests_ntp_provider4.yml
 index 8b452b8..8bccba0 100644
 --- a/tests/tests_ntp_provider4.yml
 +++ b/tests/tests_ntp_provider4.yml
-@@ -1,5 +1,6 @@
- 
- - name: Configure NTP with chrony as specified provider
-+  tags: tests::tier1
-   hosts: all
-   vars:
-     timesync_ntp_servers:
 @@ -9,6 +10,10 @@
      - linux-system-roles.timesync
  
    pre_tasks:
 +    - name: Import tasks
-+      tags: tests::tier1::cleanup
++#      tags: tests::tier1::cleanup
 +      import_tasks: get_services_state.yml
 +
      - name: Install chrony
@@ -245,25 +196,18 @@ index 8b452b8..8bccba0 100644
        shell: chronyc -n tracking
 +
 +    - name: Import tasks
-+      tags: tests::tier1::cleanup
++#      tags: tests::tier1::cleanup
 +      import_tasks: restore_services_state.yml
 diff --git a/tests/tests_ntp_provider5.yml b/tests/tests_ntp_provider5.yml
 index 1740164..98a054f 100644
 --- a/tests/tests_ntp_provider5.yml
 +++ b/tests/tests_ntp_provider5.yml
-@@ -1,5 +1,6 @@
- 
- - name: Configure NTP with ntp as specified provider
-+  tags: tests::tier1
-   hosts: all
-   vars:
-     timesync_ntp_servers:
 @@ -9,6 +10,10 @@
      - linux-system-roles.timesync
  
    pre_tasks:
 +    - name: Import tasks
-+      tags: tests::tier1::cleanup
++#      tags: tests::tier1::cleanup
 +      import_tasks: get_services_state.yml
 +
      - name: Install ntp
@@ -275,24 +219,18 @@ index 1740164..98a054f 100644
        shell: ntpq -c rv | grep 'associd=0'
 +
 +    - name: Import tasks
-+      tags: tests::tier1::cleanup
++#      tags: tests::tier1::cleanup
 +      import_tasks: restore_services_state.yml
 diff --git a/tests/tests_ntp_provider6.yml b/tests/tests_ntp_provider6.yml
 index 21a2039..fb41824 100644
 --- a/tests/tests_ntp_provider6.yml
 +++ b/tests/tests_ntp_provider6.yml
-@@ -1,11 +1,16 @@
- 
- - name: Configure NTP with OS release non-default provider and then change it to the default provider
-+  tags: tests::tier1
-   hosts: all
-   vars:
-     is_ntp_default: "ansible_distribution in ['RedHat', 'CentOS'] and ansible_distribution_version is version('7.0', '<')"
+@@ -6,6 +7,10 @@
      both_avail: true
  
    tasks:
 +  - name: Import tasks
-+    tags: tests::tier1::cleanup
++#    tags: tests::tier1::cleanup
 +    import_tasks: get_services_state.yml
 +
    - name: Check for availability of both NTP providers
@@ -304,26 +242,19 @@ index 21a2039..fb41824 100644
        - not is_ntp_default
 +
 +  - name: Import tasks
-+    tags: tests::tier1::cleanup
++#    tags: tests::tier1::cleanup
 +    import_tasks: restore_services_state.yml
 diff --git a/tests/tests_ntp_ptp.yml b/tests/tests_ntp_ptp.yml
 index cab706f..7f4cdfc 100644
 --- a/tests/tests_ntp_ptp.yml
 +++ b/tests/tests_ntp_ptp.yml
-@@ -1,5 +1,6 @@
- 
- - name: Configure time synchronization with NTP servers and PTP domains
-+  tags: tests::tier1
-   hosts: all
-   vars:
-     timesync_ntp_servers:
 @@ -22,6 +23,11 @@
    roles:
      - linux-system-roles.timesync
  
 +  pre_tasks:
 +    - name: Import tasks
-+      tags: tests::tier1::cleanup
++#      tags: tests::tier1::cleanup
 +      import_tasks: get_services_state.yml
 +
    tasks:
@@ -336,7 +267,7 @@ index cab706f..7f4cdfc 100644
 +
 +  post_tasks:
 +    - name: Import tasks
-+      tags: tests::tier1::cleanup
++#      tags: tests::tier1::cleanup
 +      import_tasks: restore_services_state.yml
 diff --git a/tests/tests_ptp_multi.yml b/tests/tests_ptp_multi.yml
 index d52d439..936e467 100644
@@ -345,7 +276,7 @@ index d52d439..936e467 100644
 @@ -1,5 +1,6 @@
  
  - name: Configure time synchronization with multiple PTP domains
-+  tags: [ 'tests::tier1', 'tests::expfail' ]
++  tags: tests::expfail
    hosts: all
    vars:
      timesync_ptp_domains:
@@ -355,7 +286,7 @@ index d52d439..936e467 100644
  
 +  pre_tasks:
 +    - name: Import tasks
-+      tags: tests::tier1::cleanup
++#      tags: tests::tier1::cleanup
 +      import_tasks: get_services_state.yml
 +
    tasks:
@@ -368,7 +299,7 @@ index d52d439..936e467 100644
 +
 +  post_tasks:
 +    - name: Import tasks
-+      tags: tests::tier1::cleanup
++#      tags: tests::tier1::cleanup
 +      import_tasks: restore_services_state.yml
 diff --git a/tests/tests_ptp_single.yml b/tests/tests_ptp_single.yml
 index 74da310..36d141e 100644
@@ -377,7 +308,7 @@ index 74da310..36d141e 100644
 @@ -1,5 +1,6 @@
  
  - name: Configure time synchronization with single PTP domain
-+  tags: [ 'tests::tier1', 'tests::expfail' ]
++  tags: tests::expfail
    hosts: all
    vars:
      timesync_ptp_domains:
@@ -387,7 +318,7 @@ index 74da310..36d141e 100644
  
 +  pre_tasks:
 +    - name: Import tasks
-+      tags: tests::tier1::cleanup
++#      tags: tests::tier1::cleanup
 +      import_tasks: get_services_state.yml
 +
    tasks:
@@ -400,5 +331,5 @@ index 74da310..36d141e 100644
 +
 +  post_tasks:
 +    - name: Import tasks
-+      tags: tests::tier1::cleanup
++#      tags: tests::tier1::cleanup
 +      import_tasks: restore_services_state.yml
