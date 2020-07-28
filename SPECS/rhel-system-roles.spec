@@ -5,7 +5,7 @@ Name: linux-system-roles
 %endif
 Summary: Set of interfaces for unified system management
 Version: 1.0
-Release: 12%{?dist}
+Release: 14%{?dist}
 
 #Group: Development/Libraries
 License: GPLv3+ and MIT and BSD
@@ -74,7 +74,7 @@ License: GPLv3+ and MIT and BSD
 %global rolename12 nbde_client
 #%%deftag 12 0.1.0
 
-%defcommit 13 27986c2749c5d3c4064929d792d8c618ff6bc27e
+%defcommit 13 1de54c5447fc98dd6e665e233611bf03f3701764
 %global rolename13 certificate
 #%%deftag 13 0.1.0
 
@@ -452,6 +452,12 @@ cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}certificate/README.m
 %license %{_datadir}/ansible/roles/%{roleprefix}certificate/LICENSE
 
 %changelog
+* Mon Jul 20 2020 Rich Megginson <rmeggins@redhat.com> - 1.0-14
+- Rebase certificate role to latest upstream, resolves rhbz#1858840
+
+* Fri Jul 17 2020 Rich Megginson <rmeggins@redhat.com> - 1.0-13
+- Rebase certificate role to latest upstream, resolves rhbz#1858316, rhbz#1848745
+
 * Mon Jun 29 2020 Pavel Cahyna <pcahyna@redhat.com> - 1.0-12
 - Rebase network role to latest upstream, resolves rhbz#1822777, rhbz#1848472
 - Rebase logging role to latest upstream, resolves rhbz#1850790,
