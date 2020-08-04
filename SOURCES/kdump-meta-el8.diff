@@ -1,0 +1,13 @@
+diff --git a/meta/main.yml b/meta/main.yml
+index 2478fa6..ad8f4c6 100644
+--- a/meta/main.yml
++++ b/meta/main.yml
+@@ -7,6 +7,6 @@ galaxy_info:
+   min_ansible_version: 2.4
+   platforms:
+     - name: Fedora
+-      versions: [ 27, 28 ]
++      versions: [ 31, 32 ]
+     - name: EL
+-      versions: [ 6, 7 ]
++      versions: [ 6, 7, 8 ]

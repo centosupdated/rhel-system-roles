@@ -5,7 +5,7 @@ Name: linux-system-roles
 %endif
 Summary: Set of interfaces for unified system management
 Version: 1.0
-Release: 14%{?dist}
+Release: 15%{?dist}
 
 #Group: Development/Libraries
 License: GPLv3+ and MIT and BSD
@@ -46,7 +46,7 @@ License: GPLv3+ and MIT and BSD
 %global rolename5 network
 #%%deftag 5 1.0.0
 
-%defcommit 6 36c4803f636b3d4f5830d650cd0b5584540a33d3
+%defcommit 6 878de13ba508a1a21e54781cb3181bb1596b8c24
 %global rolename6 storage
 #%%deftag 6 1.0.2
 
@@ -54,11 +54,11 @@ License: GPLv3+ and MIT and BSD
 %global rolename7 metrics
 #%%deftag 7 0.1.0
 
-%defcommit 8 2b3ffabedc05e93b6157c186d143644ef61301a9
+%defcommit 8 cfa70b6b5910b3198aba2679f8fc36aad45ca45a
 %global rolename8 tlog
 #%%deftag 8 0.2.0
 
-%defcommit 9 f760285362332e4be7027aae5e0e7265efd428da
+%defcommit 9 b8bc86b70b49bf703205a145b3905a827a41230c
 %global rolename9 kernel_settings
 #%%deftag 9 0.2.0
 
@@ -66,15 +66,15 @@ License: GPLv3+ and MIT and BSD
 %global rolename10 logging
 #%%deftag 10 0.2.0
 
-%defcommit 11 81101597d48f69ecae6a7dfa3f3d0677e95d9df4
+%defcommit 11 4b6cfca4dd24e53a4bc4e07635601d7c104346c1
 %global rolename11 nbde_server
 #%%deftag 11 0.1.0
 
-%defcommit 12 da2db56bed495a68fe96fb3eda0a85e120a4f752
+%defcommit 12 402097869d691409840282f6f5f30eb9b4d272a9
 %global rolename12 nbde_client
 #%%deftag 12 0.1.0
 
-%defcommit 13 1de54c5447fc98dd6e665e233611bf03f3701764
+%defcommit 13 774914a82cfaab457acdd810ea1489d16b0b19dd
 %global rolename13 certificate
 #%%deftag 13 0.1.0
 
@@ -104,9 +104,11 @@ Patch6: rhel-system-roles-%{rolename6}-prefix.diff
 %endif
 
 Patch11: rhel-system-roles-postfix-pr5.diff
+Patch12: postfix-meta-el8.diff
 Patch101: rhel-system-roles-kdump-pr22.diff
 
 Patch102: kdump-tier1-tags.diff
+Patch103: kdump-meta-el8.diff
 
 Patch21: selinux-tier1-tags.diff
 
@@ -148,12 +150,14 @@ of Fedora, Red Hat Enterprise Linux & CentOS.
 cd %{rolename0}-%{id0}
 %patch101 -p1
 %patch102 -p1
+%patch103 -p1
 cd ..
 cd %{rolename1}-%{id1}
 %if "%{roleprefix}" != "linux-system-roles."
 %patch1 -p1
 %endif
 %patch11 -p1
+%patch12 -p1
 cd ..
 cd %{rolename2}-%{id2}
 %if "%{roleprefix}" != "linux-system-roles."
@@ -452,6 +456,18 @@ cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}certificate/README.m
 %license %{_datadir}/ansible/roles/%{roleprefix}certificate/LICENSE
 
 %changelog
+* Fri Jul 31 2020 Pavel Cahyna <pcahyna@redhat.com> - 1.0-15
+- Rebase storage role to latest upstream, resolves rhbz#1854191, rhbz#1848250,
+  rhbz#1850790 (including test)
+- Rebase nbde_client role to latest upstream, adds test for rhbz#1850790
+- Rebase certificate role to latest upstream, adds test for rhbz#1850790
+- Rebase nbde_server role to latest upstream, resolves rhbz#1850790
+  (including test)
+- Rebase tlog role to latest upstream, resolves rhbz#1855424
+- Rebase kernel_settings role to rev b8bc86b, resolves rhbz#1850790
+- Add EL 8 to supported versions in postfix and kdump role metadata,
+  resolves rhbz#1861661
+
 * Mon Jul 20 2020 Rich Megginson <rmeggins@redhat.com> - 1.0-14
 - Rebase certificate role to latest upstream, resolves rhbz#1858840
 
