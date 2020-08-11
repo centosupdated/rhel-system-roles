@@ -5,7 +5,7 @@ Name: linux-system-roles
 %endif
 Summary: Set of interfaces for unified system management
 Version: 1.0
-Release: 15%{?dist}
+Release: 16%{?dist}
 
 #Group: Development/Libraries
 License: GPLv3+ and MIT and BSD
@@ -50,7 +50,7 @@ License: GPLv3+ and MIT and BSD
 %global rolename6 storage
 #%%deftag 6 1.0.2
 
-%defcommit 7 e1ca7474af8482e17f16f233d6df713eb57f710d
+%defcommit 7 bed326c5cd410a6088b8071d5c20c391ba1f8090
 %global rolename7 metrics
 #%%deftag 7 0.1.0
 
@@ -62,7 +62,7 @@ License: GPLv3+ and MIT and BSD
 %global rolename9 kernel_settings
 #%%deftag 9 0.2.0
 
-%defcommit 10 95e25748cd6dd0ec620628ba4a00c01fb3015353
+%defcommit 10 e6292930d4881f6f0af42931b37d271cbf70b41c
 %global rolename10 logging
 #%%deftag 10 0.2.0
 
@@ -456,6 +456,13 @@ cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}certificate/README.m
 %license %{_datadir}/ansible/roles/%{roleprefix}certificate/LICENSE
 
 %changelog
+* Mon Aug 10 2020 Pavel Cahyna <pcahyna@redhat.com> - 1.0-16
+- Rebase logging role to latest upstream, resolves rhbz#1854546, rhbz#1861318,
+  rhbz#1860896, adds test for rhbz#1850790
+- Rebase metrics role to latest upstream, resolves rhbz#1855544, rhbz#1855539,
+  rhbz#1848763
+- Fix whitespace in postfix role patch
+
 * Fri Jul 31 2020 Pavel Cahyna <pcahyna@redhat.com> - 1.0-15
 - Rebase storage role to latest upstream, resolves rhbz#1854191, rhbz#1848250,
   rhbz#1850790 (including test)
