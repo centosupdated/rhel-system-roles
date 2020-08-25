@@ -22,6 +22,30 @@ index 9cce1ae..76d99e9 100644
 +  hosts: all
 +  tasks:
 +    - import_tasks: tasks/restore_state.yml
+diff --git a/tests/playbooks/tests_bond.yml b/tests/playbooks/tests_bond.yml
+index ab3ee43..d646a0b 100644
+--- a/tests/playbooks/tests_bond.yml
++++ b/tests/playbooks/tests_bond.yml
+@@ -1,5 +1,10 @@
+ # SPDX-License-Identifier: BSD-3-Clause
+ ---
++- name: Save host state
++  hosts: all
++  tasks:
++    - import_tasks: tasks/save_state.yml
++
+ - hosts: all
+   vars:
+     master_profile: bond0
+@@ -94,3 +99,8 @@
+             - import_tasks: tasks/remove_test_interfaces_with_dhcp.yml
+           tags:
+             - "tests::cleanup"
++
++- name: Restore host state
++  hosts: all
++  tasks:
++    - import_tasks: tasks/restore_state.yml
 diff --git a/tests/playbooks/tests_bridge.yml b/tests/playbooks/tests_bridge.yml
 index d79d6ad..c8cf3cd 100644
 --- a/tests/playbooks/tests_bridge.yml
@@ -172,7 +196,7 @@ index cd02579..adcffee 100644
 +  tasks:
 +    - import_tasks: tasks/restore_state.yml
 diff --git a/tests/playbooks/tests_ethtool_features.yml b/tests/playbooks/tests_ethtool_features.yml
-index 76b0f8a..9b51cab 100644
+index 43fddc3..d1a87fe 100644
 --- a/tests/playbooks/tests_ethtool_features.yml
 +++ b/tests/playbooks/tests_ethtool_features.yml
 @@ -1,5 +1,10 @@
@@ -185,11 +209,35 @@ index 76b0f8a..9b51cab 100644
 +
  - hosts: all
    vars:
-     interface: lsrfeat1
-@@ -183,3 +188,8 @@
+     interface: testnic1
+@@ -198,3 +203,8 @@
                  state: absent
            tags:
              - "tests::cleanup"
++
++- name: Restore host state
++  hosts: all
++  tasks:
++    - import_tasks: tasks/restore_state.yml
+diff --git a/tests/playbooks/tests_provider.yml b/tests/playbooks/tests_provider.yml
+index 1db2d08..e097b4b 100644
+--- a/tests/playbooks/tests_provider.yml
++++ b/tests/playbooks/tests_provider.yml
+@@ -1,5 +1,10 @@
+ # SPDX-License-Identifier: BSD-3-Clause
+ ---
++- name: Save host state
++  hosts: all
++  tasks:
++    - import_tasks: tasks/save_state.yml
++
+ - hosts: all
+   vars:
+     interface: testnic1
+@@ -33,3 +38,8 @@
+               - tasks/cleanup_profile+device.yml
+       tags:
+         - tests::provider:initscripts_to_nm
 +
 +- name: Restore host state
 +  hosts: all
@@ -221,10 +269,10 @@ index 4b1cb09..6995607 100644
 +  tasks:
 +    - import_tasks: tasks/restore_state.yml
 diff --git a/tests/playbooks/tests_states.yml b/tests/playbooks/tests_states.yml
-index 5926ad0..e936d4e 100644
+index eec27c0..a8d0ecd 100644
 --- a/tests/playbooks/tests_states.yml
 +++ b/tests/playbooks/tests_states.yml
-@@ -135,3 +135,18 @@
+@@ -135,3 +135,23 @@
                - tasks/cleanup_profile+device.yml
        tags:
          - tests::states:remove_down_twice
@@ -234,12 +282,17 @@ index 5926ad0..e936d4e 100644
 +      import_tasks: tasks/save_state.yml
 +
 +  post_tasks:
-+    - name: Remove test bridge in case it is still lingering
-+      command: 'ip link delete "{{ interface }}"'
++    - name: Remove test profile
 +      tags:
 +        - 'tests::cleanup'
 +        - 'tests::net::bridge::cleanup'
-+      ignore_errors: yes
++      import_role:
++        name: linux-system-roles.network
++      vars:
++        network_connections:
++          - name: statebr
++            state: down
++            persistent_state: absent
 +
 +    - name: Restore host state
 +      import_tasks: tasks/restore_state.yml

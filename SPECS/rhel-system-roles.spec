@@ -5,7 +5,7 @@ Name: linux-system-roles
 %endif
 Summary: Set of interfaces for unified system management
 Version: 1.0
-Release: 17%{?dist}
+Release: 19%{?dist}
 
 #Group: Development/Libraries
 License: GPLv3+ and MIT and BSD
@@ -42,15 +42,15 @@ License: GPLv3+ and MIT and BSD
 %global rolename3 timesync
 #%%deftag 3 1.0.0
 
-%defcommit 5 e0c7d550a9934b837c45997ce9adef425bce6bcf
+%defcommit 5 bf4501bb8770d3ef761e1684011c905f99a9752f
 %global rolename5 network
 #%%deftag 5 1.0.0
 
-%defcommit 6 878de13ba508a1a21e54781cb3181bb1596b8c24
+%defcommit 6 81f30ab336f4ecc61b4a30ffcb080e17fd35de2e
 %global rolename6 storage
 #%%deftag 6 1.0.2
 
-%defcommit 7 bed326c5cd410a6088b8071d5c20c391ba1f8090
+%defcommit 7 7f94b49688902eb507e0ebeda1fbf08621bc3c6b
 %global rolename7 metrics
 #%%deftag 7 0.1.0
 
@@ -58,11 +58,11 @@ License: GPLv3+ and MIT and BSD
 %global rolename8 tlog
 #%%deftag 8 0.2.0
 
-%defcommit 9 b8bc86b70b49bf703205a145b3905a827a41230c
+%defcommit 9 901a73a4285469ef50a6cc37135ae55ce9d2e41b
 %global rolename9 kernel_settings
 #%%deftag 9 0.2.0
 
-%defcommit 10 e6292930d4881f6f0af42931b37d271cbf70b41c
+%defcommit 10 fe3f658e72b2883d2a1460d453105c7a53dd70e8
 %global rolename10 logging
 #%%deftag 10 0.2.0
 
@@ -70,7 +70,7 @@ License: GPLv3+ and MIT and BSD
 %global rolename11 nbde_server
 #%%deftag 11 0.1.0
 
-%defcommit 12 402097869d691409840282f6f5f30eb9b4d272a9
+%defcommit 12 6306defad146d8274b04f438a04e17e44672f1a6
 %global rolename12 nbde_client
 #%%deftag 12 0.1.0
 
@@ -116,7 +116,6 @@ Patch31: timesync-tier1-tags.diff
 
 Patch52: network-permissions.diff
 Patch53: network-tier1-tags.diff
-Patch54: network-nm-reload-profile.diff
 
 #Patch61: storage-safemode.diff
 
@@ -177,7 +176,6 @@ cd %{rolename5}-%{id5}
 %endif
 %patch52 -p1
 %patch53 -p1
-%patch54 -p1
 cd ..
 cd %{rolename6}-%{id6}
 %if "%{roleprefix}" != "linux-system-roles."
@@ -188,11 +186,15 @@ cd ..
 
 # for some roles, the prefix change can be scripted - see below
 %if "%{roleprefix}" != "linux-system-roles."
-for role in %{rolename7}-%{id7} %{rolename8}-%{id8} %{rolename9}-%{id9} \
+for rolename_id in %{rolename7}-%{id7} %{rolename8}-%{id8} %{rolename9}-%{id9} \
     %{rolename10}-%{id10} %{rolename11}-%{id11} %{rolename12}-%{id12} \
     %{rolename13}-%{id13}; do
-    find $role -type f -exec \
-         sed "s/linux-system-roles[.]${role}\\>/%{roleprefix}${role}/g" -i {} \;
+    # assumes rolename has no dash in it
+    # note that we have to use double %%
+    # in order for a single % to be passed to bash
+    rolename=${rolename_id%%-*}
+    find $rolename_id -type f -exec \
+         sed "s/linux-system-roles[.]${rolename}\\>/%{roleprefix}${rolename}/g" -i {} \;
 done
 %endif
 
@@ -456,6 +458,21 @@ cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}certificate/README.m
 %license %{_datadir}/ansible/roles/%{roleprefix}certificate/LICENSE
 
 %changelog
+* Mon Aug 24 2020 Pavel Cahyna <pcahyna@redhat.com> - 1.0-19
+- Rebase network role to latest upstream, resolves rhbz#1800627
+  Drop a downstream patch with a test workaround that is not needed anymore.
+- Fix script for role prefix transformation
+- Rebase metrics role to pick up test changes, PR #19
+- Rebase kernel_settings role to latest upstream, resolves rhbz#1851557
+
+* Mon Aug 24 2020 Pavel Cahyna <pcahyna@redhat.com> - 1.0-18
+- Rebase storage role to latest upstream, resolves rhbz#1848254, rhbz#1851654,
+  rhbz#1862867
+- Rebase nbde_client role to latest upstream, resolves rhbz#1851654
+- Rebase logging role to latest upstream, resolves rhbz#1851654, rhbz#1861318
+- Rebase metrics role to latest upstream, resolves rhbz#1869390, rhbz#1869389,
+  rhbz#1868378
+
 * Fri Aug 21 2020 Pavel Cahyna <pcahyna@redhat.com> - 1.0-17
 - Rebase certificate role to latest upstream, resolves rhbz#1859547
 
