@@ -5,7 +5,7 @@ Name: linux-system-roles
 %endif
 Summary: Set of interfaces for unified system management
 Version: 1.0
-Release: 19%{?dist}
+Release: 20%{?dist}
 
 #Group: Development/Libraries
 License: GPLv3+ and MIT and BSD
@@ -117,7 +117,7 @@ Patch31: timesync-tier1-tags.diff
 Patch52: network-permissions.diff
 Patch53: network-tier1-tags.diff
 
-#Patch61: storage-safemode.diff
+Patch61: storage-safemode-luks.diff
 
 Url: https://github.com/linux-system-roles/
 BuildArch: noarch
@@ -181,7 +181,7 @@ cd %{rolename6}-%{id6}
 %if "%{roleprefix}" != "linux-system-roles."
 %patch6 -p1
 %endif
-#%%patch61 -p1
+%patch61 -p1
 cd ..
 
 # for some roles, the prefix change can be scripted - see below
@@ -458,6 +458,10 @@ cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}certificate/README.m
 %license %{_datadir}/ansible/roles/%{roleprefix}certificate/LICENSE
 
 %changelog
+* Tue Sep 22 2020 Pavel Cahyna <pcahyna@redhat.com> - 1.0-20
+- storage: backport upstream PR #168 to prevent toggling encryption in safe mode,
+  as it is a destructive operation. Resolves rhbz#1881524
+
 * Mon Aug 24 2020 Pavel Cahyna <pcahyna@redhat.com> - 1.0-19
 - Rebase network role to latest upstream, resolves rhbz#1800627
   Drop a downstream patch with a test workaround that is not needed anymore.
