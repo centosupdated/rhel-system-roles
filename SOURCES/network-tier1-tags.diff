@@ -1,59 +1,290 @@
-diff --git a/tests/commonvars.yml b/tests/commonvars.yml
-new file mode 100644
-index 0000000..50452f7
---- /dev/null
-+++ b/tests/commonvars.yml
-@@ -0,0 +1,2 @@
-+restore_services:
-+  - NetworkManager
-diff --git a/tests/get_services_state.yml b/tests/get_services_state.yml
-new file mode 100644
-index 0000000..4fe5d36
---- /dev/null
-+++ b/tests/get_services_state.yml
-@@ -0,0 +1,4 @@
-+- name: Get initial state of services
-+  tags: tests::cleanup
-+  service_facts:
-+  register: initial_state
-diff --git a/tests/playbooks/tests_states.yml b/tests/playbooks/tests_states.yml
-index 7a1e207..3c1f65d 100644
---- a/tests/playbooks/tests_states.yml
-+++ b/tests/playbooks/tests_states.yml
-@@ -1,6 +1,8 @@
+diff --git a/tests/playbooks/tests_802_1x.yml b/tests/playbooks/tests_802_1x.yml
+index 9cce1ae..76d99e9 100644
+--- a/tests/playbooks/tests_802_1x.yml
++++ b/tests/playbooks/tests_802_1x.yml
+@@ -1,5 +1,10 @@
  # SPDX-License-Identifier: BSD-3-Clause
  ---
++- name: Save host state
++  hosts: all
++  tasks:
++    - import_tasks: tasks/save_state.yml
++
  - hosts: all
-+  tags:
-+    - 'tests::tier1'
    vars:
-     interface: statebr
-     profile: "{{ interface }}"
-@@ -22,6 +24,8 @@
-             ip:
-               dhcp4: false
-               auto6: false
-+      tags:
-+        - 'tests::net::bridge'
-     - include_tasks: tasks/assert-device_present.yml
-     - include_tasks: tasks/assert-profile_present.yml
+     interface: 802-1x-test
+@@ -122,3 +127,8 @@
+               command: update-ca-trust
+           tags:
+             - "tests::cleanup"
++
++- name: Restore host state
++  hosts: all
++  tasks:
++    - import_tasks: tasks/restore_state.yml
+diff --git a/tests/playbooks/tests_bond.yml b/tests/playbooks/tests_bond.yml
+index ab3ee43..d646a0b 100644
+--- a/tests/playbooks/tests_bond.yml
++++ b/tests/playbooks/tests_bond.yml
+@@ -1,5 +1,10 @@
+ # SPDX-License-Identifier: BSD-3-Clause
+ ---
++- name: Save host state
++  hosts: all
++  tasks:
++    - import_tasks: tasks/save_state.yml
++
+ - hosts: all
+   vars:
+     master_profile: bond0
+@@ -94,3 +99,8 @@
+             - import_tasks: tasks/remove_test_interfaces_with_dhcp.yml
+           tags:
+             - "tests::cleanup"
++
++- name: Restore host state
++  hosts: all
++  tasks:
++    - import_tasks: tasks/restore_state.yml
+diff --git a/tests/playbooks/tests_bridge.yml b/tests/playbooks/tests_bridge.yml
+index d79d6ad..c8cf3cd 100644
+--- a/tests/playbooks/tests_bridge.yml
++++ b/tests/playbooks/tests_bridge.yml
+@@ -1,5 +1,10 @@
+ # SPDX-License-Identifier: BSD-3-Clause
+ ---
++- name: Save host state
++  hosts: all
++  tasks:
++    - import_tasks: tasks/save_state.yml
++
+ - name: Test configuring bridges
+   hosts: all
+   vars:
+@@ -14,6 +19,8 @@
  
-@@ -47,3 +51,28 @@
-             state: down
-     - include_tasks: tasks/assert-device_absent.yml
-     - include_tasks: tasks/assert-profile_absent.yml
+ - name: Add test bridge
+   hosts: all
++  tags:
++    - 'tests::net::bridge'
+   vars:
+     network_connections:
+       - name: "{{ interface }}"
+@@ -36,11 +43,15 @@
+     task: tasks/assert_profile_present.yml
+ 
+ - import_playbook: down_profile.yml
++  tags:
++    - 'tests::net::bridge'
+   vars:
+     profile: "{{ interface }}"
+ # FIXME: assert profile/device down
+ 
+ - import_playbook: remove_profile.yml
++  tags:
++    - 'tests::net::bridge'
+   vars:
+     profile: "{{ interface }}"
+ 
+@@ -51,5 +62,19 @@
+ 
+ # FIXME: Devices might still be left when profile is absent
+ # - import_playbook: run_tasks.yml
+-#   vars:
++#  vars:
+ #     task: tasks/assert_device_absent.yml
++
++- name: Remove test bridge
++  hosts: all
++  tags:
++    - 'tests::cleanup'
++    - 'tests::net::bridge::cleanup'
++  tasks:
++    - command: 'ip link delete "{{ interface }}"'
++      ignore_errors: yes
++
++- name: Restore host state
++  hosts: all
++  tasks:
++    - import_tasks: tasks/restore_state.yml
+diff --git a/tests/playbooks/tests_checkpoint_cleanup.yml b/tests/playbooks/tests_checkpoint_cleanup.yml
+index 18e3fd7..3b5a41a 100644
+--- a/tests/playbooks/tests_checkpoint_cleanup.yml
++++ b/tests/playbooks/tests_checkpoint_cleanup.yml
+@@ -4,6 +4,11 @@
+ # mark a device as unmanaged for NM and then tries to activiate it using NM.
+ # This failed without removing the checkpoint.
+ ---
++- name: Save host state
++  hosts: all
++  tasks:
++    - import_tasks: tasks/save_state.yml
++
+ - hosts: all
+   vars:
+     interface: cptstbr
+@@ -80,3 +85,8 @@
+           ignore_errors: true
+           tags:
+             - "tests::cleanup"
++
++- name: Restore host state
++  hosts: all
++  tasks:
++    - import_tasks: tasks/restore_state.yml
+diff --git a/tests/playbooks/tests_ethernet.yml b/tests/playbooks/tests_ethernet.yml
+index cd02579..adcffee 100644
+--- a/tests/playbooks/tests_ethernet.yml
++++ b/tests/playbooks/tests_ethernet.yml
+@@ -1,5 +1,10 @@
+ # SPDX-License-Identifier: BSD-3-Clause
+ ---
++- name: Save host state
++  hosts: all
++  tasks:
++    - import_tasks: tasks/save_state.yml
++
+ - hosts: all
+   tasks:
+     - debug:
+@@ -9,6 +14,8 @@
+ 
+ - name: Test configuring ethernet devices
+   hosts: all
++  tags:
++    - 'tests::net::veth'
+   vars:
+     type: veth
+     interface: lsr27
+@@ -26,6 +33,8 @@
+ 
+ - name: Test static interface up
+   hosts: all
++  tags:
++    - 'tests::net::reconf'
+   vars:
+     network_connections:
+       - name: "{{ interface }}"
+@@ -48,17 +57,29 @@
+ # FIXME: assert profile present
+ # FIXME: assert profile/device up + IP address
+ - import_playbook: down_profile.yml
++  tags:
++    - 'tests::cleanup'
+   vars:
+     profile: "{{ interface }}"
+ # FIXME: assert profile/device down
+ - import_playbook: remove_profile.yml
++  tags:
++    - 'tests::cleanup'
+   vars:
+     profile: "{{ interface }}"
+ # FIXME: assert profile away
+ - name: Remove interfaces
+   hosts: all
++  tags:
++    - 'tests::cleanup'
++    - 'tests::net::veth::cleanup'
+   tasks:
+     - include_tasks: tasks/manage_test_interface.yml
+       vars:
+         state: absent
+     - include_tasks: tasks/assert_device_absent.yml
++
++- name: Restore host state
++  hosts: all
++  tasks:
++    - import_tasks: tasks/restore_state.yml
+diff --git a/tests/playbooks/tests_ethtool_features.yml b/tests/playbooks/tests_ethtool_features.yml
+index 43fddc3..d1a87fe 100644
+--- a/tests/playbooks/tests_ethtool_features.yml
++++ b/tests/playbooks/tests_ethtool_features.yml
+@@ -1,5 +1,10 @@
+ # SPDX-License-Identifier: BSD-3-Clause
+ ---
++- name: Save host state
++  hosts: all
++  tasks:
++    - import_tasks: tasks/save_state.yml
++
+ - hosts: all
+   vars:
+     interface: testnic1
+@@ -198,3 +203,8 @@
+                 state: absent
+           tags:
+             - "tests::cleanup"
++
++- name: Restore host state
++  hosts: all
++  tasks:
++    - import_tasks: tasks/restore_state.yml
+diff --git a/tests/playbooks/tests_provider.yml b/tests/playbooks/tests_provider.yml
+index 1db2d08..e097b4b 100644
+--- a/tests/playbooks/tests_provider.yml
++++ b/tests/playbooks/tests_provider.yml
+@@ -1,5 +1,10 @@
+ # SPDX-License-Identifier: BSD-3-Clause
+ ---
++- name: Save host state
++  hosts: all
++  tasks:
++    - import_tasks: tasks/save_state.yml
++
+ - hosts: all
+   vars:
+     interface: testnic1
+@@ -33,3 +38,8 @@
+               - tasks/cleanup_profile+device.yml
+       tags:
+         - tests::provider:initscripts_to_nm
++
++- name: Restore host state
++  hosts: all
++  tasks:
++    - import_tasks: tasks/restore_state.yml
+diff --git a/tests/playbooks/tests_reapply.yml b/tests/playbooks/tests_reapply.yml
+index 4b1cb09..6995607 100644
+--- a/tests/playbooks/tests_reapply.yml
++++ b/tests/playbooks/tests_reapply.yml
+@@ -4,6 +4,11 @@
+ # of via Ansible. Until there is better test support for this, just check the
+ # log output for the respective log message.
+ ---
++- name: Save host state
++  hosts: all
++  tasks:
++    - import_tasks: tasks/save_state.yml
++
+ - hosts: all
+   vars:
+     interface: rpltstbr
+@@ -64,3 +69,8 @@
+           ignore_errors: true
+           tags:
+             - "tests::cleanup"
++
++- name: Restore host state
++  hosts: all
++  tasks:
++    - import_tasks: tasks/restore_state.yml
+diff --git a/tests/playbooks/tests_states.yml b/tests/playbooks/tests_states.yml
+index eec27c0..a8d0ecd 100644
+--- a/tests/playbooks/tests_states.yml
++++ b/tests/playbooks/tests_states.yml
+@@ -135,3 +135,23 @@
+               - tasks/cleanup_profile+device.yml
+       tags:
+         - tests::states:remove_down_twice
 +
 +  pre_tasks:
 +    - name: Save host state
-+      tags:
-+        - 'tests::tier1::cleanup'
-+      import_tasks: "../save_state.yml"
++      import_tasks: tasks/save_state.yml
 +
 +  post_tasks:
 +    - name: Remove test profile
 +      tags:
 +        - 'tests::cleanup'
-+        - 'tests::tier1::cleanup'
 +        - 'tests::net::bridge::cleanup'
 +      import_role:
 +        name: linux-system-roles.network
@@ -64,72 +295,97 @@ index 7a1e207..3c1f65d 100644
 +            persistent_state: absent
 +
 +    - name: Restore host state
-+      tags:
-+        - 'tests::tier1::cleanup'
-+      import_tasks: "../restore_state.yml"
++      import_tasks: tasks/restore_state.yml
 diff --git a/tests/playbooks/tests_vlan_mtu.yml b/tests/playbooks/tests_vlan_mtu.yml
-index ae0322e..bf6e518 100644
+index 029b599..378d5fe 100644
 --- a/tests/playbooks/tests_vlan_mtu.yml
 +++ b/tests/playbooks/tests_vlan_mtu.yml
-@@ -1,6 +1,8 @@
- # SPDX-License-Identifier: BSD-3-Clause
- ---
- - hosts: all
-+  tags:
-+    - 'tests::tier1'
-   vars:
-     type: veth
-     interface: lsr101
-@@ -10,6 +12,8 @@
-     - include_tasks: tasks/manage-test-interface.yml
+@@ -10,6 +10,8 @@
+     - include_tasks: tasks/manage_test_interface.yml
        vars:
          state: present
 +      tags:
 +        - 'tests::net::veth'
-     - include_tasks: tasks/assert-device_present.yml
-     - name: "TEST: I can configure the MTU for a vlan interface without autoconnect."
-       debug:
-@@ -37,6 +41,8 @@
+     - include_tasks: tasks/assert_device_present.yml
+     - name: >-
+         TEST: I can configure the MTU for a vlan interface without autoconnect.
+@@ -38,6 +40,8 @@
              ip:
                dhcp4: false
                auto6: false
 +      tags:
 +        - 'tests::net::reconf'
-     - include_tasks: tasks/assert-device_present.yml
+     - include_tasks: tasks/assert_device_present.yml
        vars:
          interface: "{{ vlan_interface }}"
-@@ -61,6 +67,26 @@
+@@ -62,6 +66,20 @@
              persistent_state: absent
              state: down
        ignore_errors: true
 +      tags:
 +        - 'tests::cleanup'
-+        - 'tests::tier1::cleanup'
 +        - 'tests::net::veth::cleanup'
-     - include_tasks: tasks/manage-test-interface.yml
+     - include_tasks: tasks/manage_test_interface.yml
        vars:
          state: absent
 +      tags:
 +        - 'tests::cleanup'
-+        - 'tests::tier1::cleanup'
 +        - 'tests::net::veth::cleanup'
 +
 +  pre_tasks:
 +    - name: Save host state
-+      tags:
-+        - 'tests::tier1::cleanup'
-+      import_tasks: "../save_state.yml"
++      import_tasks: tasks/save_state.yml
 +
 +  post_tasks:
 +    - name: Restore host state
-+      tags:
-+        - 'tests::tier1::cleanup'
-+      import_tasks: "../restore_state.yml"
-diff --git a/tests/restore_services_state.yml b/tests/restore_services_state.yml
++      import_tasks: tasks/restore_state.yml
+diff --git a/tests/playbooks/tests_wireless.yml b/tests/playbooks/tests_wireless.yml
+index 822a15e..52661bd 100644
+--- a/tests/playbooks/tests_wireless.yml
++++ b/tests/playbooks/tests_wireless.yml
+@@ -1,5 +1,10 @@
+ # SPDX-License-Identifier: BSD-3-Clause
+ ---
++- name: Save host state
++  hosts: all
++  tasks:
++    - import_tasks: tasks/save_state.yml
++
+ - hosts: all
+   vars:
+     interface: wlan0
+@@ -86,3 +91,8 @@
+             - include_tasks: tasks/cleanup_mock_wifi.yml
+           tags:
+             - "tests::cleanup"
++
++- name: Restore host state
++  hosts: all
++  tasks:
++    - import_tasks: tasks/restore_state.yml
+diff --git a/tests/tasks/commonvars.yml b/tests/tasks/commonvars.yml
+new file mode 100644
+index 0000000..50452f7
+--- /dev/null
++++ b/tests/tasks/commonvars.yml
+@@ -0,0 +1,2 @@
++restore_services:
++  - NetworkManager
+diff --git a/tests/tasks/get_services_state.yml b/tests/tasks/get_services_state.yml
+new file mode 100644
+index 0000000..4fe5d36
+--- /dev/null
++++ b/tests/tasks/get_services_state.yml
+@@ -0,0 +1,4 @@
++- name: Get initial state of services
++  tags: tests::cleanup
++  service_facts:
++  register: initial_state
+diff --git a/tests/tasks/restore_services_state.yml b/tests/tasks/restore_services_state.yml
 new file mode 100644
 index 0000000..2035dfc
 --- /dev/null
-+++ b/tests/restore_services_state.yml
++++ b/tests/tasks/restore_services_state.yml
 @@ -0,0 +1,22 @@
 +- block:
 +    - name: load common vars
@@ -153,11 +409,11 @@ index 0000000..2035dfc
 +        sname: "{{ item + '.service' }}"
 +      with_items: "{{ restore_services }}"
 +  tags: tests::cleanup
-diff --git a/tests/restore_state.yml b/tests/restore_state.yml
+diff --git a/tests/tasks/restore_state.yml b/tests/tasks/restore_state.yml
 new file mode 100644
 index 0000000..f4e3d5f
 --- /dev/null
-+++ b/tests/restore_state.yml
++++ b/tests/tasks/restore_state.yml
 @@ -0,0 +1,24 @@
 +---
 +- name: Remove /etc/sysconfig/network if there was no one
@@ -183,11 +439,11 @@ index 0000000..f4e3d5f
 +    - final_state.ansible_facts.services[sname]['state'] == 'running'
 +  vars:
 +    sname: NetworkManager.service
-diff --git a/tests/save_state.yml b/tests/save_state.yml
+diff --git a/tests/tasks/save_state.yml b/tests/tasks/save_state.yml
 new file mode 100644
 index 0000000..5690aed
 --- /dev/null
-+++ b/tests/save_state.yml
++++ b/tests/tasks/save_state.yml
 @@ -0,0 +1,11 @@
 +---
 +- name: Get services state
@@ -200,352 +456,76 @@ index 0000000..5690aed
 +    path: /etc/sysconfig/network
 +  register: etc_sysconfig_network_stat
 +  ignore_errors: yes
-diff --git a/tests/tests_bridge.yml b/tests/tests_bridge.yml
-index 9ead308..394d392 100644
---- a/tests/tests_bridge.yml
-+++ b/tests/tests_bridge.yml
-@@ -1,7 +1,17 @@
- # SPDX-License-Identifier: BSD-3-Clause
- ---
-+- name: Save host state
-+  hosts: all
-+  tags:
-+    - 'tests::tier1'
-+    - 'tests::tier1::cleanup'
-+  tasks:
-+    - import_tasks: save_state.yml
-+
- - name: Test configuring bridges
-   hosts: all
-+  tags:
-+    - 'tests::tier1'
-   vars:
-     interface: LSR-TST-br31
- 
-@@ -14,6 +24,9 @@
- 
- - name: Add test bridge
-   hosts: all
-+  tags:
-+    - 'tests::tier1'
-+    - 'tests::net::bridge'
-   vars:
-     network_connections:
-       - name: "{{ interface }}"
-@@ -27,24 +40,40 @@
-     - linux-system-roles.network
- 
- - import_playbook: run-tasks.yml
-+  tags:
-+    - 'tests::tier1'
-   vars:
-     task: tasks/assert-device_present.yml
- 
- - import_playbook: run-tasks.yml
-+  tags:
-+    - 'tests::tier1'
-   vars:
-     profile: "{{ interface }}"
-     task: tasks/assert-profile_present.yml
- 
- - import_playbook: down-profile.yml
-+  tags:
-+    - 'tests::tier1'
-+    - 'tests::cleanup'
-+    - 'tests::tier1::cleanup'
-+    - 'tests::net::bridge::cleanup'
-   vars:
-     profile: "{{ interface }}"
- # FIXME: assert profile/device down
- 
- - import_playbook: remove-profile.yml
-+  tags:
-+    - 'tests::tier1'
-+    - 'tests::cleanup'
-+    - 'tests::tier1::cleanup'
-+    - 'tests::net::bridge::cleanup'
-   vars:
-     profile: "{{ interface }}"
- 
- - import_playbook: run-tasks.yml
-+  tags:
-+    - 'tests::tier1'
-   vars:
-     profile: "{{ interface }}"
-     task: tasks/assert-profile_absent.yml
-@@ -53,3 +82,22 @@
- #- import_playbook: run-tasks.yml
- #  vars:
- #    task: tasks/assert-device_absent.yml
-+
-+- name: Remove test bridge
-+  hosts: all
-+  tags:
-+    - 'tests::tier1'
-+    - 'tests::cleanup'
-+    - 'tests::tier1::cleanup'
-+    - 'tests::net::bridge::cleanup'
-+  tasks:
-+    - command: 'ip link delete "{{ interface }}"'
-+      ignore_errors: yes
-+
-+- name: Restore host state
-+  hosts: all
-+  tags:
-+    - 'tests::tier1'
-+    - 'tests::tier1::cleanup'
-+  tasks:
-+    - import_tasks: restore_state.yml
-diff --git a/tests/tests_bridge_other_provider.yml b/tests/tests_bridge_other_provider.yml
-index e5a4ad7..4d1d2dd 100644
---- a/tests/tests_bridge_other_provider.yml
-+++ b/tests/tests_bridge_other_provider.yml
-@@ -1,6 +1,8 @@
- ---
+diff --git a/tests/tests_802_1x_nm.yml b/tests/tests_802_1x_nm.yml
+index 3bd0719..77cf2d9 100644
+--- a/tests/tests_802_1x_nm.yml
++++ b/tests/tests_802_1x_nm.yml
+@@ -4,6 +4,8 @@
+ # set network provider and gather facts
  - hosts: all
-   name: Run playbook 'tests_bridge.yml' with non-default provider
+   name: Run playbook 'playbooks/tests_802_1x.yml' with nm as provider
 +  tags:
-+    - 'tests::tier1'
++    - tests::expfail
    tasks:
-   - name: Get service facts
-     service_facts: null
+     - name: Set network provider to 'nm'
+       set_fact:
+@@ -21,3 +23,5 @@
+ - import_playbook: playbooks/tests_802_1x.yml
+   when:
+     - ansible_distribution_major_version != '6'
++  tags:
++    - tests::expfail
+diff --git a/tests/tests_802_1x_updated_nm.yml b/tests/tests_802_1x_updated_nm.yml
+index 0d4c741..ca666a6 100644
+--- a/tests/tests_802_1x_updated_nm.yml
++++ b/tests/tests_802_1x_updated_nm.yml
+@@ -4,6 +4,8 @@
+ # set network provider and gather facts
+ - hosts: all
+   name: Run playbook 'playbooks/tests_802_1x_updated.yml' with nm as provider
++  tags:
++    - tests::expfail
+   tasks:
+     - name: Set network provider to 'nm'
+       set_fact:
+@@ -21,3 +23,5 @@
+ - import_playbook: playbooks/tests_802_1x_updated.yml
+   when:
+     - ansible_distribution_major_version != '6'
++  tags:
++    - tests::expfail
 diff --git a/tests/tests_default.yml b/tests/tests_default.yml
-index fda6ed5..0ce3ab9 100644
+index f6f7550..98e3c7e 100644
 --- a/tests/tests_default.yml
 +++ b/tests/tests_default.yml
-@@ -2,5 +2,19 @@
- ---
- - name: Test executing the role with default parameters
-   hosts: all
-+  tags:
-+    - 'tests::tier1'
-   roles:
-     - linux-system-roles.network
+@@ -10,3 +10,11 @@
+         that:
+           - "'warnings' not in __network_connections_result"
+         msg: "There are warnings"
 +
 +  pre_tasks:
 +    - name: Save host state
-+      tags:
-+        - 'tests::tier1::cleanup'
-+      import_tasks: save_state.yml
++      import_tasks: tasks/save_state.yml
 +
 +  post_tasks:
 +    - name: Restore host state
-+      tags:
-+        - 'tests::tier1::cleanup'
-+      import_tasks: restore_state.yml
-diff --git a/tests/tests_default_other_provider.yml b/tests/tests_default_other_provider.yml
-index 697bc57..0c70dac 100644
---- a/tests/tests_default_other_provider.yml
-+++ b/tests/tests_default_other_provider.yml
-@@ -1,6 +1,8 @@
- ---
- - hosts: all
-   name: Run playbook 'tests_default.yml' with non-default provider
-+  tags:
-+    - 'tests::tier1'
-   tasks:
-   - name: Get service facts
-     service_facts: null
-diff --git a/tests/tests_ethernet.yml b/tests/tests_ethernet.yml
-index 25f117d..c85f853 100644
---- a/tests/tests_ethernet.yml
-+++ b/tests/tests_ethernet.yml
-@@ -1,6 +1,16 @@
- # SPDX-License-Identifier: BSD-3-Clause
- ---
-+- name: Save host state
-+  hosts: all
-+  tags:
-+    - 'tests::tier1'
-+    - 'tests::tier1::cleanup'
-+  tasks:
-+    - import_tasks: save_state.yml
-+
- - hosts: all
-+  tags:
-+    - 'tests::tier1'
-   tasks:
-     - debug:
-         msg: Inside ethernet tests
-@@ -9,6 +19,9 @@
- 
- - name: Test configuring ethernet devices
-   hosts: all
-+  tags:
-+    - 'tests::tier1'
-+    - 'tests::net::veth'
-   vars:
-     type: veth
-     interface: lsr27
-@@ -18,6 +31,7 @@
-       set_fact:
-         type: "{{ type }}"
-         interface: "{{ interface }}"
-+#        cacheable: yes
-     - include_tasks: tasks/show-interfaces.yml
-     - include_tasks: tasks/manage-test-interface.yml
-       vars:
-@@ -26,6 +40,9 @@
- 
- - name: Test static interface up
-   hosts: all
-+  tags:
-+    - 'tests::tier1'
-+    - 'tests::net::reconf'
-   vars:
-     network_connections:
-       - name: "{{ interface }}"
-@@ -39,6 +56,8 @@
-     - linux-system-roles.network
- 
- - hosts: all
-+  tags:
-+    - 'tests::tier1'
-   tasks:
-     - debug:
-         var: network_provider
-@@ -46,17 +65,38 @@
- # FIXME: assert profile present
- # FIXME: assert profile/device up + IP address
- - import_playbook: down-profile.yml
-+  tags:
-+    - 'tests::tier1'
-+    - 'tests::cleanup'
-+    - 'tests::tier1::cleanup'
-   vars:
-     profile: "{{ interface }}"
- # FIXME: assert profile/device down
- - import_playbook: remove-profile.yml
-+  tags:
-+    - 'tests::tier1'
-+    - 'tests::cleanup'
-+    - 'tests::tier1::cleanup'
-   vars:
-     profile: "{{ interface }}"
- # FIXME: assert profile away
- - name: Remove interfaces
-   hosts: all
-+  tags:
-+    - 'tests::tier1'
-+    - 'tests::cleanup'
-+    - 'tests::tier1::cleanup'
-+    - 'tests::net::veth::cleanup'
-   tasks:
-     - include_tasks: tasks/manage-test-interface.yml
-       vars:
-         state: absent
-     - include_tasks: tasks/assert-device_absent.yml
-+
-+- name: Restore host state
-+  hosts: all
-+  tags:
-+    - 'tests::tier1'
-+    - 'tests::tier1::cleanup'
-+  tasks:
-+    - import_tasks: restore_state.yml
-diff --git a/tests/tests_ethernet_other_provider.yml b/tests/tests_ethernet_other_provider.yml
-index 456b052..5a5dbb0 100644
---- a/tests/tests_ethernet_other_provider.yml
-+++ b/tests/tests_ethernet_other_provider.yml
-@@ -1,6 +1,8 @@
- ---
- - hosts: all
-   name: Run playbook 'tests_ethernet.yml' with non-default provider
-+  tags:
-+    - 'tests::tier1'
-   tasks:
-   - name: Get service facts
-     service_facts: null
-diff --git a/tests/tests_helpers-and-asserts.yml b/tests/tests_helpers-and-asserts.yml
-index 36f02c2..b44599a 100644
---- a/tests/tests_helpers-and-asserts.yml
-+++ b/tests/tests_helpers-and-asserts.yml
-@@ -2,6 +2,8 @@
- ---
- - name: Check that creating and removing test devices and assertions work
-   hosts: all
-+  tags:
-+    - 'tests::tier1'
-   tasks:
-     - name: test veth interface management
-       include_tasks: tasks/create-and-remove-interface.yml
-@@ -15,6 +17,18 @@
++      import_tasks: tasks/restore_state.yml
+diff --git a/tests/tests_helpers_and_asserts.yml b/tests/tests_helpers_and_asserts.yml
+index 5514182..d9bfa11 100644
+--- a/tests/tests_helpers_and_asserts.yml
++++ b/tests/tests_helpers_and_asserts.yml
+@@ -15,6 +15,14 @@
          type: dummy
          interface: dummy1298
  
 +  pre_tasks:
 +    - name: Save host state
-+      tags:
-+        - 'tests::tier1::cleanup'
-+      import_tasks: save_state.yml
++      import_tasks: tasks/save_state.yml
 +
 +  post_tasks:
 +    - name: Restore host state
-+      tags:
-+        - 'tests::tier1::cleanup'
-+      import_tasks: restore_state.yml
++      import_tasks: tasks/restore_state.yml
 +
- # FIXME: when: does not seem to work with include_tasks, therefore this cannot be safely tested for now
+ # FIXME: when: does not seem to work with include_tasks, therefore this cannot
+ # be safely tested for now
  #    - name: test tap interfaces
- #      include_tasks: tasks/create-and-remove-interface.yml
-diff --git a/tests/tests_states.yml b/tests/tests_states.yml
-index eff3436..46cfe87 100644
---- a/tests/tests_states.yml
-+++ b/tests/tests_states.yml
-@@ -1,6 +1,8 @@
- ---
- # empty playbook to gather facts for import_playbook when clause
- - hosts: all
-+  tags:
-+    - 'tests::tier1'
- 
- # workaround for: https://github.com/ansible/ansible/issues/27973
- # There is no way in Ansible to abort a playbook hosts with specific OS
-diff --git a/tests/tests_unit.yml b/tests/tests_unit.yml
-index c6ea4ef..8d56cf4 100644
---- a/tests/tests_unit.yml
-+++ b/tests/tests_unit.yml
-@@ -2,6 +2,8 @@
- ---
- - hosts: all
-   name: Setup for test running
-+  tags:
-+    - 'tests::tier1'
-   tasks:
-     - name: Install EPEL on enterprise Linux for python2-mock
-       command: yum install -y https://dl.fedoraproject.org/pub/epel/epel-release-latest-{{ ansible_distribution_major_version }}.noarch.rpm
-@@ -27,6 +29,8 @@
- 
- - hosts: all
-   name: execute python unit tests
-+  tags:
-+    - 'tests::tier1'
-   tasks:
-     - name: Copy python modules
-       copy:
-diff --git a/tests/tests_vlan_mtu_initscripts.yml b/tests/tests_vlan_mtu_initscripts.yml
-index a57db4b..d3a48c7 100644
---- a/tests/tests_vlan_mtu_initscripts.yml
-+++ b/tests/tests_vlan_mtu_initscripts.yml
-@@ -1,6 +1,8 @@
- ---
- # set network provider and gather facts
- - hosts: all
-+  tags:
-+    - 'tests::tier1'
-   tasks:
-     - name: Set network provider to 'initscripts'
-       set_fact:
-diff --git a/tests/tests_vlan_mtu_nm.yml b/tests/tests_vlan_mtu_nm.yml
-index d830817..68b61b5 100644
---- a/tests/tests_vlan_mtu_nm.yml
-+++ b/tests/tests_vlan_mtu_nm.yml
-@@ -1,6 +1,8 @@
- ---
- # set network provider and gather facts
- - hosts: all
-+  tags:
-+    - 'tests::tier1'
-   tasks:
-     - name: Set network provider to 'nm'
-       set_fact:

@@ -5,7 +5,7 @@ Name: linux-system-roles
 %endif
 Summary: Set of interfaces for unified system management
 Version: 1.0
-Release: 10%{?dist}
+Release: 20%{?dist}
 
 #Group: Development/Libraries
 License: GPLv3+ and MIT and BSD
@@ -42,13 +42,41 @@ License: GPLv3+ and MIT and BSD
 %global rolename3 timesync
 #%%deftag 3 1.0.0
 
-%defcommit 5 d5891d43a2ddc8cb6278958a6ad19524dcbf72ff
+%defcommit 5 bf4501bb8770d3ef761e1684011c905f99a9752f
 %global rolename5 network
 #%%deftag 5 1.0.0
 
-%defcommit 6 1594e2527c4eca0fa2876d4cc3ff6395ed280b8d
+%defcommit 6 81f30ab336f4ecc61b4a30ffcb080e17fd35de2e
 %global rolename6 storage
 #%%deftag 6 1.0.2
+
+%defcommit 7 7f94b49688902eb507e0ebeda1fbf08621bc3c6b
+%global rolename7 metrics
+#%%deftag 7 0.1.0
+
+%defcommit 8 cfa70b6b5910b3198aba2679f8fc36aad45ca45a
+%global rolename8 tlog
+#%%deftag 8 0.2.0
+
+%defcommit 9 901a73a4285469ef50a6cc37135ae55ce9d2e41b
+%global rolename9 kernel_settings
+#%%deftag 9 0.2.0
+
+%defcommit 10 fe3f658e72b2883d2a1460d453105c7a53dd70e8
+%global rolename10 logging
+#%%deftag 10 0.2.0
+
+%defcommit 11 4b6cfca4dd24e53a4bc4e07635601d7c104346c1
+%global rolename11 nbde_server
+#%%deftag 11 0.1.0
+
+%defcommit 12 6306defad146d8274b04f438a04e17e44672f1a6
+%global rolename12 nbde_client
+#%%deftag 12 0.1.0
+
+%defcommit 13 fedef6e7844bb623bb54695a602137e332f5509f
+%global rolename13 certificate
+#%%deftag 13 0.1.0
 
 Source: https://github.com/linux-system-roles/%{rolename0}/archive/%{id0}.tar.gz#/%{rolename0}-%{shortid0}.tar.gz
 Source1: https://github.com/linux-system-roles/%{rolename1}/archive/%{id1}.tar.gz#/%{rolename1}-%{shortid1}.tar.gz
@@ -56,8 +84,15 @@ Source2: https://github.com/linux-system-roles/%{rolename2}/archive/%{id2}.tar.g
 Source3: https://github.com/linux-system-roles/%{rolename3}/archive/%{id3}.tar.gz#/%{rolename3}-%{shortid3}.tar.gz
 Source5: https://github.com/linux-system-roles/%{rolename5}/archive/%{id5}.tar.gz#/%{rolename5}-%{shortid5}.tar.gz
 Source6: https://github.com/linux-system-roles/%{rolename6}/archive/%{id6}.tar.gz#/%{rolename6}-%{shortid6}.tar.gz
+Source7: https://github.com/linux-system-roles/%{rolename7}/archive/%{id7}.tar.gz#/%{rolename7}-%{shortid7}.tar.gz
+Source8: https://github.com/linux-system-roles/%{rolename8}/archive/%{id8}.tar.gz#/%{rolename8}-%{shortid8}.tar.gz
+Source9: https://github.com/linux-system-roles/%{rolename9}/archive/%{id9}.tar.gz#/%{rolename9}-%{shortid9}.tar.gz
+Source10: https://github.com/linux-system-roles/%{rolename10}/archive/%{id10}.tar.gz#/%{rolename10}-%{shortid10}.tar.gz
+Source11: https://github.com/linux-system-roles/%{rolename11}/archive/%{id11}.tar.gz#/%{rolename11}-%{shortid11}.tar.gz
+Source12: https://github.com/linux-system-roles/%{rolename12}/archive/%{id12}.tar.gz#/%{rolename12}-%{shortid12}.tar.gz
+Source13: https://github.com/linux-system-roles/%{rolename13}/archive/%{id13}.tar.gz#/%{rolename13}-%{shortid13}.tar.gz
 
-Source8: md2html.sh
+Source999: md2html.sh
 
 %if "%{roleprefix}" != "linux-system-roles."
 Patch1: rhel-system-roles-%{rolename1}-prefix.diff
@@ -65,12 +100,15 @@ Patch2: rhel-system-roles-%{rolename2}-prefix.diff
 Patch3: rhel-system-roles-%{rolename3}-prefix.diff
 Patch5: rhel-system-roles-%{rolename5}-prefix.diff
 Patch6: rhel-system-roles-%{rolename6}-prefix.diff
+# for some roles, the prefix change can be scripted - see below
 %endif
 
 Patch11: rhel-system-roles-postfix-pr5.diff
+Patch12: postfix-meta-el8.diff
 Patch101: rhel-system-roles-kdump-pr22.diff
 
 Patch102: kdump-tier1-tags.diff
+Patch103: kdump-meta-el8.diff
 
 Patch21: selinux-tier1-tags.diff
 
@@ -78,9 +116,8 @@ Patch31: timesync-tier1-tags.diff
 
 Patch52: network-permissions.diff
 Patch53: network-tier1-tags.diff
-Patch54: rhel-system-roles-network-pr121.diff
 
-Patch61: storage-safemode.diff
+Patch61: storage-safemode-luks.diff
 
 Url: https://github.com/linux-system-roles/
 BuildArch: noarch
@@ -108,16 +145,18 @@ of Fedora, Red Hat Enterprise Linux & CentOS.
 %endif
 
 %prep
-%setup -qc -a1 -a2 -a3 -a5 -a6
+%setup -qc -a1 -a2 -a3 -a5 -a6 -a7 -a8 -a9 -a10 -a11 -a12 -a13
 cd %{rolename0}-%{id0}
 %patch101 -p1
 %patch102 -p1
+%patch103 -p1
 cd ..
 cd %{rolename1}-%{id1}
 %if "%{roleprefix}" != "linux-system-roles."
 %patch1 -p1
 %endif
 %patch11 -p1
+%patch12 -p1
 cd ..
 cd %{rolename2}-%{id2}
 %if "%{roleprefix}" != "linux-system-roles."
@@ -137,7 +176,6 @@ cd %{rolename5}-%{id5}
 %endif
 %patch52 -p1
 %patch53 -p1
-%patch54 -p1
 cd ..
 cd %{rolename6}-%{id6}
 %if "%{roleprefix}" != "linux-system-roles."
@@ -146,14 +184,35 @@ cd %{rolename6}-%{id6}
 %patch61 -p1
 cd ..
 
+# for some roles, the prefix change can be scripted - see below
+%if "%{roleprefix}" != "linux-system-roles."
+for rolename_id in %{rolename7}-%{id7} %{rolename8}-%{id8} %{rolename9}-%{id9} \
+    %{rolename10}-%{id10} %{rolename11}-%{id11} %{rolename12}-%{id12} \
+    %{rolename13}-%{id13}; do
+    # assumes rolename has no dash in it
+    # note that we have to use double %%
+    # in order for a single % to be passed to bash
+    rolename=${rolename_id%%-*}
+    find $rolename_id -type f -exec \
+         sed "s/linux-system-roles[.]${rolename}\\>/%{roleprefix}${rolename}/g" -i {} \;
+done
+%endif
+
 %build
-sh %{SOURCE8} \
+sh %{SOURCE999} \
 %{rolename0}-%{id0}/README.md \
 %{rolename1}-%{id1}/README.md \
 %{rolename2}-%{id2}/README.md \
 %{rolename3}-%{id3}/README.md \
 %{rolename5}-%{id5}/README.md \
-%{rolename6}-%{id6}/README.md
+%{rolename6}-%{id6}/README.md \
+%{rolename7}-%{id7}/README.md \
+%{rolename8}-%{id8}/README.md \
+%{rolename9}-%{id9}/README.md \
+%{rolename10}-%{id10}/README.md \
+%{rolename11}-%{id11}/README.md \
+%{rolename12}-%{id12}/README.md \
+%{rolename13}-%{id13}/README.md
 
 %install
 mkdir -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles
@@ -164,6 +223,13 @@ cp -pR %{rolename2}-%{id2}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolep
 cp -pR %{rolename3}-%{id3}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename3}
 cp -pR %{rolename5}-%{id5}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename5}
 cp -pR %{rolename6}-%{id6}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename6}
+cp -pR %{rolename7}-%{id7}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename7}
+cp -pR %{rolename8}-%{id8}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename8}
+cp -pR %{rolename9}-%{id9}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename9}
+cp -pR %{rolename10}-%{id10}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename10}
+cp -pR %{rolename11}-%{id11}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename11}
+cp -pR %{rolename12}-%{id12}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename12}
+cp -pR %{rolename13}-%{id13}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename13}
 
 %if 0%{?rolealtprefix:1}
 ln -s    %{roleprefix}%{rolename0}   $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolealtprefix}%{rolename0}
@@ -172,6 +238,13 @@ ln -s    %{roleprefix}%{rolename2}   $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{
 ln -s    %{roleprefix}%{rolename3}   $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolealtprefix}%{rolename3}
 ln -s    %{roleprefix}%{rolename5}   $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolealtprefix}%{rolename5}
 ln -s    %{roleprefix}%{rolename6}   $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolealtprefix}%{rolename6}
+ln -s    %{roleprefix}%{rolename7}   $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolealtprefix}%{rolename7}
+ln -s    %{roleprefix}%{rolename8}   $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolealtprefix}%{rolename8}
+ln -s    %{roleprefix}%{rolename9}   $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolealtprefix}%{rolename9}
+ln -s    %{roleprefix}%{rolename10}   $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolealtprefix}%{rolename10}
+ln -s    %{roleprefix}%{rolename11}   $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolealtprefix}%{rolename11}
+ln -s    %{roleprefix}%{rolename12}   $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolealtprefix}%{rolename12}
+ln -s    %{roleprefix}%{rolename13}   $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolealtprefix}%{rolename13}
 %endif
 
 mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/kdump
@@ -180,6 +253,13 @@ mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/selinux
 mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/timesync
 mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/network
 mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/storage
+mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/metrics
+mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/tlog
+mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/kernel_settings
+mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/logging
+mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/nbde_server
+mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/nbde_client
+mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/certificate
 
 cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}kdump/README.md \
     $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}kdump/README.html \
@@ -211,36 +291,43 @@ cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/README.md \
     $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/README.html \
     $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/LICENSE \
     $RPM_BUILD_ROOT%{_pkgdocdir}/network
-mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/bond-with-vlan.yml \
-    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-bond-with-vlan-playbook.yml
-mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/bridge-with-vlan.yml \
-    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-bridge-with-vlan-playbook.yml
-mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/eth-simple-auto.yml \
-    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-eth-simple-auto-playbook.yml
-mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/eth-with-vlan.yml \
-    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-eth-with-vlan-playbook.yml
+mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/bond_with_vlan.yml \
+    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-bond_with_vlan-playbook.yml
+mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/bridge_with_vlan.yml \
+    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-bridge_with_vlan-playbook.yml
+mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/eth_simple_auto.yml \
+    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-eth_simple_auto-playbook.yml
+mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/eth_with_vlan.yml \
+    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-eth_with_vlan-playbook.yml
 mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/infiniband.yml \
     $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-infiniband-playbook.yml
 mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/macvlan.yml \
     $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-macvlan-playbook.yml
-cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/remove-profile.yml \
-    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-remove-profile-playbook.yml
-rm $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/remove-profile.yml
-cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/down-profile.yml \
-    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-down-profile-playbook.yml
-rm $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/down-profile.yml
+cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/remove_profile.yml \
+    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-remove_profile-playbook.yml
+rm $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/remove_profile.yml
+cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/down_profile.yml \
+    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-down_profile-playbook.yml
+rm $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/down_profile.yml
 mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/inventory \
    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-inventory
-mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/ethtool-features.yml \
-    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-ethtool-features-playbook.yml
-mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/ethtool-features-default.yml \
-    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-ethtool-features-default-playbook.yml
+mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/ethtool_features.yml \
+    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-ethtool_features-playbook.yml
+mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/ethtool_features_default.yml \
+    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-ethtool_features_default-playbook.yml
+mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/bond_simple.yml \
+    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-bond_simple-playbook.yml
+mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/eth_with_802_1x.yml \
+    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-eth_with_802_1x-playbook.yml
+mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/wireless_wpa_psk.yml \
+    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-wireless_wpa_psk-playbook.yml
+mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/remove+down_profile.yml \
+    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-remove+down_profile-playbook.yml
 
 cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}storage/README.md \
     $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}storage/README.html \
     $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}storage/LICENSE \
     $RPM_BUILD_ROOT%{_pkgdocdir}/storage
-
 
 rm $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}*/semaphore
 rm -r $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}*/molecule
@@ -252,6 +339,43 @@ rm $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/tests/.gitignor
 rm $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/roles
 rmdir $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples
 
+cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}metrics/README.md \
+    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}metrics/README.html \
+    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}metrics/LICENSE \
+    $RPM_BUILD_ROOT%{_pkgdocdir}/metrics
+
+cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}tlog/README.md \
+    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}tlog/README.html \
+    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}tlog/LICENSE \
+    $RPM_BUILD_ROOT%{_pkgdocdir}/tlog
+
+cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}kernel_settings/README.md \
+    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}kernel_settings/README.html \
+    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}kernel_settings/LICENSE \
+    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}kernel_settings/COPYING \
+    $RPM_BUILD_ROOT%{_pkgdocdir}/kernel_settings
+
+cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}logging/README.md \
+    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}logging/README.html \
+    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}logging/LICENSE \
+    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}logging/COPYING \
+    $RPM_BUILD_ROOT%{_pkgdocdir}/logging
+
+cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}nbde_server/README.md \
+    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}nbde_server/README.html \
+    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}nbde_server/LICENSE \
+    $RPM_BUILD_ROOT%{_pkgdocdir}/nbde_server
+
+cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}nbde_client/README.md \
+    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}nbde_client/README.html \
+    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}nbde_client/LICENSE \
+    $RPM_BUILD_ROOT%{_pkgdocdir}/nbde_client
+
+cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}certificate/README.md \
+    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}certificate/README.html \
+    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}certificate/LICENSE \
+    $RPM_BUILD_ROOT%{_pkgdocdir}/certificate
+
 %files
 %dir %{_datadir}/ansible
 %dir %{_datadir}/ansible/roles
@@ -262,6 +386,13 @@ rmdir $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples
 %{_datadir}/ansible/roles/%{rolealtprefix}timesync
 %{_datadir}/ansible/roles/%{rolealtprefix}network
 %{_datadir}/ansible/roles/%{rolealtprefix}storage
+%{_datadir}/ansible/roles/%{rolealtprefix}metrics
+%{_datadir}/ansible/roles/%{rolealtprefix}tlog
+%{_datadir}/ansible/roles/%{rolealtprefix}kernel_settings
+%{_datadir}/ansible/roles/%{rolealtprefix}logging
+%{_datadir}/ansible/roles/%{rolealtprefix}nbde_server
+%{_datadir}/ansible/roles/%{rolealtprefix}nbde_client
+%{_datadir}/ansible/roles/%{rolealtprefix}certificate
 %endif
 %{_datadir}/ansible/roles/%{roleprefix}kdump
 %{_datadir}/ansible/roles/%{roleprefix}postfix
@@ -269,6 +400,13 @@ rmdir $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples
 %{_datadir}/ansible/roles/%{roleprefix}timesync
 %{_datadir}/ansible/roles/%{roleprefix}network
 %{_datadir}/ansible/roles/%{roleprefix}storage
+%{_datadir}/ansible/roles/%{roleprefix}metrics
+%{_datadir}/ansible/roles/%{roleprefix}tlog
+%{_datadir}/ansible/roles/%{roleprefix}kernel_settings
+%{_datadir}/ansible/roles/%{roleprefix}logging
+%{_datadir}/ansible/roles/%{roleprefix}nbde_server
+%{_datadir}/ansible/roles/%{roleprefix}nbde_client
+%{_datadir}/ansible/roles/%{roleprefix}certificate
 %doc %{_pkgdocdir}/*/example-*-playbook.yml
 %doc %{_pkgdocdir}/network/example-inventory
 %doc %{_pkgdocdir}/*/README.md
@@ -279,12 +417,26 @@ rmdir $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples
 %doc %{_datadir}/ansible/roles/%{roleprefix}timesync/README.md
 %doc %{_datadir}/ansible/roles/%{roleprefix}network/README.md
 %doc %{_datadir}/ansible/roles/%{roleprefix}storage/README.md
+%doc %{_datadir}/ansible/roles/%{roleprefix}metrics/README.md
+%doc %{_datadir}/ansible/roles/%{roleprefix}tlog/README.md
+%doc %{_datadir}/ansible/roles/%{roleprefix}kernel_settings/README.md
+%doc %{_datadir}/ansible/roles/%{roleprefix}logging/README.md
+%doc %{_datadir}/ansible/roles/%{roleprefix}nbde_server/README.md
+%doc %{_datadir}/ansible/roles/%{roleprefix}nbde_client/README.md
+%doc %{_datadir}/ansible/roles/%{roleprefix}certificate/README.md
 %doc %{_datadir}/ansible/roles/%{roleprefix}kdump/README.html
 %doc %{_datadir}/ansible/roles/%{roleprefix}postfix/README.html
 %doc %{_datadir}/ansible/roles/%{roleprefix}selinux/README.html
 %doc %{_datadir}/ansible/roles/%{roleprefix}timesync/README.html
 %doc %{_datadir}/ansible/roles/%{roleprefix}network/README.html
 %doc %{_datadir}/ansible/roles/%{roleprefix}storage/README.html
+%doc %{_datadir}/ansible/roles/%{roleprefix}metrics/README.html
+%doc %{_datadir}/ansible/roles/%{roleprefix}tlog/README.html
+%doc %{_datadir}/ansible/roles/%{roleprefix}kernel_settings/README.html
+%doc %{_datadir}/ansible/roles/%{roleprefix}logging/README.html
+%doc %{_datadir}/ansible/roles/%{roleprefix}nbde_server/README.html
+%doc %{_datadir}/ansible/roles/%{roleprefix}nbde_client/README.html
+%doc %{_datadir}/ansible/roles/%{roleprefix}certificate/README.html
 
 
 %license %{_pkgdocdir}/*/COPYING
@@ -295,8 +447,83 @@ rmdir $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples
 %license %{_datadir}/ansible/roles/%{roleprefix}timesync/COPYING
 %license %{_datadir}/ansible/roles/%{roleprefix}network/LICENSE
 %license %{_datadir}/ansible/roles/%{roleprefix}storage/LICENSE
+%license %{_datadir}/ansible/roles/%{roleprefix}metrics/LICENSE
+%license %{_datadir}/ansible/roles/%{roleprefix}tlog/LICENSE
+%license %{_datadir}/ansible/roles/%{roleprefix}kernel_settings/LICENSE
+%license %{_datadir}/ansible/roles/%{roleprefix}kernel_settings/COPYING
+%license %{_datadir}/ansible/roles/%{roleprefix}logging/LICENSE
+%license %{_datadir}/ansible/roles/%{roleprefix}logging/COPYING
+%license %{_datadir}/ansible/roles/%{roleprefix}nbde_server/LICENSE
+%license %{_datadir}/ansible/roles/%{roleprefix}nbde_client/LICENSE
+%license %{_datadir}/ansible/roles/%{roleprefix}certificate/LICENSE
 
 %changelog
+* Tue Sep 22 2020 Pavel Cahyna <pcahyna@redhat.com> - 1.0-20
+- storage: backport upstream PR #168 to prevent toggling encryption in safe mode,
+  as it is a destructive operation. Resolves rhbz#1881524
+
+* Mon Aug 24 2020 Pavel Cahyna <pcahyna@redhat.com> - 1.0-19
+- Rebase network role to latest upstream, resolves rhbz#1800627
+  Drop a downstream patch with a test workaround that is not needed anymore.
+- Fix script for role prefix transformation
+- Rebase metrics role to pick up test changes, PR #19
+- Rebase kernel_settings role to latest upstream, resolves rhbz#1851557
+
+* Mon Aug 24 2020 Pavel Cahyna <pcahyna@redhat.com> - 1.0-18
+- Rebase storage role to latest upstream, resolves rhbz#1848254, rhbz#1851654,
+  rhbz#1862867
+- Rebase nbde_client role to latest upstream, resolves rhbz#1851654
+- Rebase logging role to latest upstream, resolves rhbz#1851654, rhbz#1861318
+- Rebase metrics role to latest upstream, resolves rhbz#1869390, rhbz#1869389,
+  rhbz#1868378
+
+* Fri Aug 21 2020 Pavel Cahyna <pcahyna@redhat.com> - 1.0-17
+- Rebase certificate role to latest upstream, resolves rhbz#1859547
+
+* Mon Aug 10 2020 Pavel Cahyna <pcahyna@redhat.com> - 1.0-16
+- Rebase logging role to latest upstream, resolves rhbz#1854546, rhbz#1861318,
+  rhbz#1860896, adds test for rhbz#1850790
+- Rebase metrics role to latest upstream, resolves rhbz#1855544, rhbz#1855539,
+  rhbz#1848763
+- Fix whitespace in postfix role patch
+
+* Fri Jul 31 2020 Pavel Cahyna <pcahyna@redhat.com> - 1.0-15
+- Rebase storage role to latest upstream, resolves rhbz#1854191, rhbz#1848250,
+  rhbz#1850790 (including test)
+- Rebase nbde_client role to latest upstream, adds test for rhbz#1850790
+- Rebase certificate role to latest upstream, adds test for rhbz#1850790
+- Rebase nbde_server role to latest upstream, resolves rhbz#1850790
+  (including test)
+- Rebase tlog role to latest upstream, resolves rhbz#1855424
+- Rebase kernel_settings role to rev b8bc86b, resolves rhbz#1850790
+- Add EL 8 to supported versions in postfix and kdump role metadata,
+  resolves rhbz#1861661
+
+* Mon Jul 20 2020 Rich Megginson <rmeggins@redhat.com> - 1.0-14
+- Rebase certificate role to latest upstream, resolves rhbz#1858840
+
+* Fri Jul 17 2020 Rich Megginson <rmeggins@redhat.com> - 1.0-13
+- Rebase certificate role to latest upstream, resolves rhbz#1858316, rhbz#1848745
+
+* Mon Jun 29 2020 Pavel Cahyna <pcahyna@redhat.com> - 1.0-12
+- Rebase network role to latest upstream, resolves rhbz#1822777, rhbz#1848472
+- Rebase logging role to latest upstream, resolves rhbz#1850790,
+  rhbz#1851804, rhbz#1848762
+- Rebase certificate role to latest upstream, resolves rhbz#1848742,
+  rhbz#1850790
+- Rebase nbde_client role to latest upstream, resolves rhbz#1848766,
+  rhbz#1850790
+
+* Mon Jun 15 2020 Pavel Cahyna <pcahyna@redhat.com> - 1.0-11
+- Rebase network role to latest upstream
+- Remove all the soon-unnecessary tier1 tags in test
+- Add a workaround for rhbz#1800627 in test
+- Modify patches to remove tier1 tags
+- Add metrics, tlog, logging, kernel_settings roles
+- Add nbde_client, nbde_server, certificate roles
+- Rebase storage role to latest upstream: adds support for mdraid, LUKS,
+  swap manangement
+
 * Mon Oct 21 2019 Pavel Cahyna <pcahyna@redhat.com> - 1.0-10
 - Add the storage_safe_mode option, true by default, to prevent accidental
   data removal: rhbz#1763242, issue #42, PR #43 and #51.

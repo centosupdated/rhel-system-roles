@@ -1,6 +1,13 @@
+SOURCES/certificate-fedef6e.tar.gz
 SOURCES/kdump-0c2bb28.tar.gz
-SOURCES/network-d5891d4.tar.gz
+SOURCES/kernel_settings-901a73a.tar.gz
+SOURCES/logging-fe3f658.tar.gz
+SOURCES/metrics-7f94b49.tar.gz
+SOURCES/nbde_client-6306def.tar.gz
+SOURCES/nbde_server-4b6cfca.tar.gz
+SOURCES/network-bf4501b.tar.gz
 SOURCES/postfix-0.1.tar.gz
 SOURCES/selinux-6cd1ec8.tar.gz
-SOURCES/storage-1594e25.tar.gz
+SOURCES/storage-81f30ab.tar.gz
 SOURCES/timesync-924650d.tar.gz
+SOURCES/tlog-cfa70b6.tar.gz
