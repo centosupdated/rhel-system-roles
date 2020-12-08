@@ -5,7 +5,7 @@ Name: linux-system-roles
 %endif
 Summary: Set of interfaces for unified system management
 Version: 1.0
-Release: 20%{?dist}
+Release: 21%{?dist}
 
 #Group: Development/Libraries
 License: GPLv3+ and MIT and BSD
@@ -119,6 +119,15 @@ Patch53: network-tier1-tags.diff
 
 Patch61: storage-safemode-luks.diff
 
+Patch1001: logging-0001-test-playbooks-enhancement.diff
+Patch1002: logging-0002-elasticsearch-output-template.diff
+Patch1003: logging-0003-README.diff
+Patch1004: logging-0004-yamllint-errors.diff
+Patch1005: logging-0005-property-based-filters.diff
+Patch1006: logging-0006-property_op.diff
+Patch1007: logging-0007-RHELPLAN-56807.diff
+
+
 Url: https://github.com/linux-system-roles/
 BuildArch: noarch
 
@@ -182,6 +191,15 @@ cd %{rolename6}-%{id6}
 %patch6 -p1
 %endif
 %patch61 -p1
+cd ..
+cd %{rolename10}-%{id10}
+%patch1001 -p1
+%patch1002 -p1
+%patch1003 -p1
+%patch1004 -p1
+%patch1005 -p1
+%patch1006 -p1
+%patch1007 -p1
 cd ..
 
 # for some roles, the prefix change can be scripted - see below
@@ -458,6 +476,14 @@ cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}certificate/README.m
 %license %{_datadir}/ansible/roles/%{roleprefix}certificate/LICENSE
 
 %changelog
+* Tue Nov 24 2020 Noriko Hosoi <nhosoi@redhat.com> - 1.0-21
+- logging: Support oVirt input + elasticsearch output.
+  Resolves: rhbz#1889893
+- logging: Fixing a logic bug in elasticsearch output template.
+  Resolves: rhbz#1878857
+- logging: Support property-based filters in the files and forwards outputs.
+  Resolves: rhbz#1889492
+
 * Tue Sep 22 2020 Pavel Cahyna <pcahyna@redhat.com> - 1.0-20
 - storage: backport upstream PR #168 to prevent toggling encryption in safe mode,
   as it is a destructive operation. Resolves rhbz#1881524

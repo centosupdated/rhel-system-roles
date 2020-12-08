@@ -1,0 +1,31 @@
+From 6ef1f1020abb074525724e9060ddada526ad0102 Mon Sep 17 00:00:00 2001
+From: Noriko Hosoi <nhosoi@redhat.com>
+Date: Tue, 29 Sep 2020 15:50:03 -0700
+Subject: [PATCH 4/7] Fixing yamllint errors.
+
+(cherry picked from commit b131f9e26b3fd74d759b237d7b3b26b6732371d2)
+---
+ tests/tests_files_elasticsearch_use_local_cert.yml | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/tests/tests_files_elasticsearch_use_local_cert.yml b/tests/tests_files_elasticsearch_use_local_cert.yml
+index 8b1eaa4..90b12af 100644
+--- a/tests/tests_files_elasticsearch_use_local_cert.yml
++++ b/tests/tests_files_elasticsearch_use_local_cert.yml
+@@ -67,7 +67,7 @@
+             server_port: 9200
+             index_prefix: project.
+             input_type: ovirt
+-            retryfailures: on
++            retryfailures: true
+             ca_cert_src: "{{ __test_ca_cert }}"
+             cert_src: "{{ __test_cert }}"
+             private_key_src: "{{ __test_key }}"
+@@ -128,4 +128,3 @@
+     - name: Check retryruleset in {{ __test_outputfiles_conf }}
+       command: /bin/grep 'retryruleset="{{ __test_el }}"' {{ __test_outputfiles_conf }}
+       changed_when: false
+-
+-- 
+2.26.2
+
