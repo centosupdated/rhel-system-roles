@@ -3,9 +3,10 @@ Name: rhel-system-roles
 %else
 Name: linux-system-roles
 %endif
+Url: https://github.com/linux-system-roles/
 Summary: Set of interfaces for unified system management
 Version: 1.0
-Release: 21%{?dist}
+Release: 23%{?dist}
 
 #Group: Development/Libraries
 License: GPLv3+ and MIT and BSD
@@ -18,15 +19,23 @@ License: GPLv3+ and MIT and BSD
 # (%%id and %%shortid) can be then used in the same way in both cases.
 # This way  the rest of the spec file des not need to know whether we are
 # dealing with a tag or a commit.
-%define defcommit() %{expand:%%global id%{1} %{2}
-%%global shortid%{1} %%(c=%%{id%{1}}; echo ${c:0:7})
+%global archiveext tar.gz
+%define getarchivedir() %(p=%{basename:%{S:%{1}}}; echo ${p%%.%{archiveext}})
+
+%define defcommit() %{expand:%%global ref%{1} %{2}
+%%global shortcommit%{1} %%(c=%%{ref%{1}}; echo ${c:0:7})
+%%global extractdir%{1} %%{expand: %%getarchivedir %{1}}
+%%{!?repo%{1}:%%global repo%{1} %%{rolename%{1}}}
+%%global archiveurl%{1} %%{?forgeorg%{1}}%%{!?forgeorg%{1}:%%{url}}%%{repo%{1}}/archive/%%{ref%{1}}/%%{repo%{1}}-%%{ref%{1}}.tar.gz
 }
 
-%define deftag() %{expand:%%global id%{1} %{2}
-%%global shortid%{1} %{2}
+%define deftag() %{expand:%%global ref%{1} %{2}
+%%global extractdir%{1} %%{expand: %%getarchivedir %{1}}
+%%{!?repo%{1}:%%global repo%{1} %%{rolename%{1}}}
+%%global archiveurl%{1} %%{?forgeorg%{1}}%%{!?forgeorg%{1}:%%{url}}%%{repo%{1}}/archive/%%{ref%{1}}/%%{repo%{1}}-%%{ref%{1}}.tar.gz
 }
 
-%defcommit 0 0c2bb286bbc1b73d728226924e0010c0fa1ce30a
+%defcommit 0 77596fdd976c6160d6152c200a5432c609725a14
 %global rolename0 kdump
 #%%deftag 0 1.0.0
 
@@ -34,9 +43,9 @@ License: GPLv3+ and MIT and BSD
 %global rolename1 postfix
 %deftag 1 0.1
 
-%defcommit 2 6cd1ec8fdebdb92a789b14e5a44fe77f0a3d8ecd
+#%%defcommit 2 6cd1ec8fdebdb92a789b14e5a44fe77f0a3d8ecd
 %global rolename2 selinux
-#%%deftag 2 1.0.0
+%deftag 2 1.1.1
 
 %defcommit 3 924650d0cd4117f73a7f0413ab745a8632bc5cec
 %global rolename3 timesync
@@ -46,62 +55,63 @@ License: GPLv3+ and MIT and BSD
 %global rolename5 network
 #%%deftag 5 1.0.0
 
-%defcommit 6 81f30ab336f4ecc61b4a30ffcb080e17fd35de2e
+#%%defcommit 6 81f30ab336f4ecc61b4a30ffcb080e17fd35de2e
 %global rolename6 storage
-#%%deftag 6 1.0.2
+%deftag 6 1.2.2
 
 %defcommit 7 7f94b49688902eb507e0ebeda1fbf08621bc3c6b
 %global rolename7 metrics
 #%%deftag 7 0.1.0
 
-%defcommit 8 cfa70b6b5910b3198aba2679f8fc36aad45ca45a
+#%%defcommit 8 cfa70b6b5910b3198aba2679f8fc36aad45ca45a
 %global rolename8 tlog
-#%%deftag 8 0.2.0
+%deftag 8 1.1.0
 
-%defcommit 9 901a73a4285469ef50a6cc37135ae55ce9d2e41b
+#%%defcommit 9 901a73a4285469ef50a6cc37135ae55ce9d2e41b
 %global rolename9 kernel_settings
-#%%deftag 9 0.2.0
+%deftag 9 1.0.1
 
 %defcommit 10 fe3f658e72b2883d2a1460d453105c7a53dd70e8
 %global rolename10 logging
 #%%deftag 10 0.2.0
 
-%defcommit 11 4b6cfca4dd24e53a4bc4e07635601d7c104346c1
+#%%defcommit 11 4b6cfca4dd24e53a4bc4e07635601d7c104346c1
 %global rolename11 nbde_server
-#%%deftag 11 0.1.0
+%deftag 11 1.0.1
 
-%defcommit 12 6306defad146d8274b04f438a04e17e44672f1a6
+#%%defcommit 12 6306defad146d8274b04f438a04e17e44672f1a6
 %global rolename12 nbde_client
-#%%deftag 12 0.1.0
+%deftag 12 1.0.1
 
-%defcommit 13 fedef6e7844bb623bb54695a602137e332f5509f
+#%%defcommit 13 fedef6e7844bb623bb54695a602137e332f5509f
 %global rolename13 certificate
-#%%deftag 13 0.1.0
+%deftag 13 1.0.1
 
-Source: https://github.com/linux-system-roles/%{rolename0}/archive/%{id0}.tar.gz#/%{rolename0}-%{shortid0}.tar.gz
-Source1: https://github.com/linux-system-roles/%{rolename1}/archive/%{id1}.tar.gz#/%{rolename1}-%{shortid1}.tar.gz
-Source2: https://github.com/linux-system-roles/%{rolename2}/archive/%{id2}.tar.gz#/%{rolename2}-%{shortid2}.tar.gz
-Source3: https://github.com/linux-system-roles/%{rolename3}/archive/%{id3}.tar.gz#/%{rolename3}-%{shortid3}.tar.gz
-Source5: https://github.com/linux-system-roles/%{rolename5}/archive/%{id5}.tar.gz#/%{rolename5}-%{shortid5}.tar.gz
-Source6: https://github.com/linux-system-roles/%{rolename6}/archive/%{id6}.tar.gz#/%{rolename6}-%{shortid6}.tar.gz
-Source7: https://github.com/linux-system-roles/%{rolename7}/archive/%{id7}.tar.gz#/%{rolename7}-%{shortid7}.tar.gz
-Source8: https://github.com/linux-system-roles/%{rolename8}/archive/%{id8}.tar.gz#/%{rolename8}-%{shortid8}.tar.gz
-Source9: https://github.com/linux-system-roles/%{rolename9}/archive/%{id9}.tar.gz#/%{rolename9}-%{shortid9}.tar.gz
-Source10: https://github.com/linux-system-roles/%{rolename10}/archive/%{id10}.tar.gz#/%{rolename10}-%{shortid10}.tar.gz
-Source11: https://github.com/linux-system-roles/%{rolename11}/archive/%{id11}.tar.gz#/%{rolename11}-%{shortid11}.tar.gz
-Source12: https://github.com/linux-system-roles/%{rolename12}/archive/%{id12}.tar.gz#/%{rolename12}-%{shortid12}.tar.gz
-Source13: https://github.com/linux-system-roles/%{rolename13}/archive/%{id13}.tar.gz#/%{rolename13}-%{shortid13}.tar.gz
+%defcommit 14 76b2d5b0460dba22c5d290c1af96e4fdb3434cb9
+%global rolename14 crypto_policies
+
+%global forgeorg15 https://github.com/willshersystems/
+%global repo15 ansible-sshd
+%global rolename15 sshd
+%defcommit 15 e1de59b3c54e9d48a010eeca73755df339c7e628
+
+Source: %{archiveurl0}
+Source1: %{archiveurl1}
+Source2: %{archiveurl2}
+Source3: %{archiveurl3}
+Source5: %{archiveurl5}
+Source6: %{archiveurl6}
+Source7: %{archiveurl7}
+Source8: %{archiveurl8}
+Source9: %{archiveurl9}
+Source10: %{archiveurl10}
+Source11: %{archiveurl11}
+Source12: %{archiveurl12}
+Source13: %{archiveurl13}
+Source14: %{archiveurl14}
+Source15: %{archiveurl15}
 
 Source999: md2html.sh
-
-%if "%{roleprefix}" != "linux-system-roles."
-Patch1: rhel-system-roles-%{rolename1}-prefix.diff
-Patch2: rhel-system-roles-%{rolename2}-prefix.diff
-Patch3: rhel-system-roles-%{rolename3}-prefix.diff
-Patch5: rhel-system-roles-%{rolename5}-prefix.diff
-Patch6: rhel-system-roles-%{rolename6}-prefix.diff
-# for some roles, the prefix change can be scripted - see below
-%endif
 
 Patch11: rhel-system-roles-postfix-pr5.diff
 Patch12: postfix-meta-el8.diff
@@ -116,19 +126,11 @@ Patch31: timesync-tier1-tags.diff
 
 Patch52: network-permissions.diff
 Patch53: network-tier1-tags.diff
+Patch54: network-pr298.diff
+Patch55: network-disable-bondtests.diff
 
-Patch61: storage-safemode-luks.diff
+Patch151: sshd-example.diff
 
-Patch1001: logging-0001-test-playbooks-enhancement.diff
-Patch1002: logging-0002-elasticsearch-output-template.diff
-Patch1003: logging-0003-README.diff
-Patch1004: logging-0004-yamllint-errors.diff
-Patch1005: logging-0005-property-based-filters.diff
-Patch1006: logging-0006-property_op.diff
-Patch1007: logging-0007-RHELPLAN-56807.diff
-
-
-Url: https://github.com/linux-system-roles/
 BuildArch: noarch
 
 BuildRequires: asciidoc
@@ -154,100 +156,98 @@ of Fedora, Red Hat Enterprise Linux & CentOS.
 %endif
 
 %prep
-%setup -qc -a1 -a2 -a3 -a5 -a6 -a7 -a8 -a9 -a10 -a11 -a12 -a13
-cd %{rolename0}-%{id0}
-%patch101 -p1
-%patch102 -p1
-%patch103 -p1
-cd ..
-cd %{rolename1}-%{id1}
-%if "%{roleprefix}" != "linux-system-roles."
-%patch1 -p1
-%endif
-%patch11 -p1
-%patch12 -p1
-cd ..
-cd %{rolename2}-%{id2}
-%if "%{roleprefix}" != "linux-system-roles."
-%patch2 -p1
-%endif
-%patch21 -p1
-cd ..
-cd %{rolename3}-%{id3}
-%if "%{roleprefix}" != "linux-system-roles."
-%patch3 -p1
-%endif
-%patch31 -p1
-cd ..
-cd %{rolename5}-%{id5}
-%if "%{roleprefix}" != "linux-system-roles."
-%patch5 -p1
-%endif
-%patch52 -p1
-%patch53 -p1
-cd ..
-cd %{rolename6}-%{id6}
-%if "%{roleprefix}" != "linux-system-roles."
-%patch6 -p1
-%endif
-%patch61 -p1
-cd ..
-cd %{rolename10}-%{id10}
-%patch1001 -p1
-%patch1002 -p1
-%patch1003 -p1
-%patch1004 -p1
-%patch1005 -p1
-%patch1006 -p1
-%patch1007 -p1
-cd ..
-
-# for some roles, the prefix change can be scripted - see below
-%if "%{roleprefix}" != "linux-system-roles."
-for rolename_id in %{rolename7}-%{id7} %{rolename8}-%{id8} %{rolename9}-%{id9} \
-    %{rolename10}-%{id10} %{rolename11}-%{id11} %{rolename12}-%{id12} \
-    %{rolename13}-%{id13}; do
+%setup -qc -a1 -a2 -a3 -a5 -a6 -a7 -a8 -a9 -a10 -a11 -a12 -a13 -a14 -a15
+for rolename_id in %{extractdir0} %{extractdir1} %{extractdir2} \
+    %{extractdir3} %{extractdir5} %{extractdir6} \
+    %{extractdir7} %{extractdir8} %{extractdir9} \
+    %{extractdir10} %{extractdir11} %{extractdir12} \
+    %{extractdir13} %{extractdir14}; do
     # assumes rolename has no dash in it
     # note that we have to use double %%
     # in order for a single % to be passed to bash
     rolename=${rolename_id%%-*}
-    find $rolename_id -type f -exec \
+    mv ${rolename_id} ${rolename}
+done
+# how to do this inside the loop for all the roles?
+mv %{extractdir15} %{rolename15}
+
+cd %{rolename0}
+%patch101 -p1
+%patch102 -p1
+%patch103 -p1
+cd ..
+cd %{rolename1}
+%patch11 -p1
+%patch12 -p1
+cd ..
+cd %{rolename2}
+%patch21 -p1
+cd ..
+cd %{rolename3}
+%patch31 -p1
+cd ..
+cd %{rolename5}
+%patch52 -p1
+%patch53 -p1
+%patch54 -p1
+%patch55 -p1
+cd ..
+cd %{rolename6}
+#%%patch61 -p1
+cd ..
+cd %{rolename15}
+%patch151 -p1
+sed -r -i -e "s/ansible-sshd/linux-system-roles.sshd/" tests/*.yml examples/*.yml README.md
+cd ..
+
+# for some roles, the prefix change can be scripted - see below
+%if "%{roleprefix}" != "linux-system-roles."
+for rolename in %{rolename1} %{rolename2} \
+    %{rolename3} %{rolename5} %{rolename6} \
+    %{rolename7} %{rolename8} %{rolename9} \
+    %{rolename10} %{rolename11} %{rolename12} \
+    %{rolename13} %{rolename14} %{rolename15}; do
+    find $rolename -type f -exec \
          sed "s/linux-system-roles[.]${rolename}\\>/%{roleprefix}${rolename}/g" -i {} \;
 done
 %endif
 
 %build
 sh %{SOURCE999} \
-%{rolename0}-%{id0}/README.md \
-%{rolename1}-%{id1}/README.md \
-%{rolename2}-%{id2}/README.md \
-%{rolename3}-%{id3}/README.md \
-%{rolename5}-%{id5}/README.md \
-%{rolename6}-%{id6}/README.md \
-%{rolename7}-%{id7}/README.md \
-%{rolename8}-%{id8}/README.md \
-%{rolename9}-%{id9}/README.md \
-%{rolename10}-%{id10}/README.md \
-%{rolename11}-%{id11}/README.md \
-%{rolename12}-%{id12}/README.md \
-%{rolename13}-%{id13}/README.md
+%{rolename0}/README.md \
+%{rolename1}/README.md \
+%{rolename2}/README.md \
+%{rolename3}/README.md \
+%{rolename5}/README.md \
+%{rolename6}/README.md \
+%{rolename7}/README.md \
+%{rolename8}/README.md \
+%{rolename9}/README.md \
+%{rolename10}/README.md \
+%{rolename11}/README.md \
+%{rolename12}/README.md \
+%{rolename13}/README.md \
+%{rolename14}/README.md \
+%{rolename15}/README.md
 
 %install
 mkdir -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles
 
-cp -pR %{rolename0}-%{id0}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename0}
-cp -pR %{rolename1}-%{id1}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename1}
-cp -pR %{rolename2}-%{id2}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename2}
-cp -pR %{rolename3}-%{id3}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename3}
-cp -pR %{rolename5}-%{id5}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename5}
-cp -pR %{rolename6}-%{id6}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename6}
-cp -pR %{rolename7}-%{id7}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename7}
-cp -pR %{rolename8}-%{id8}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename8}
-cp -pR %{rolename9}-%{id9}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename9}
-cp -pR %{rolename10}-%{id10}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename10}
-cp -pR %{rolename11}-%{id11}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename11}
-cp -pR %{rolename12}-%{id12}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename12}
-cp -pR %{rolename13}-%{id13}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename13}
+cp -pR %{rolename0}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename0}
+cp -pR %{rolename1}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename1}
+cp -pR %{rolename2}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename2}
+cp -pR %{rolename3}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename3}
+cp -pR %{rolename5}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename5}
+cp -pR %{rolename6}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename6}
+cp -pR %{rolename7}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename7}
+cp -pR %{rolename8}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename8}
+cp -pR %{rolename9}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename9}
+cp -pR %{rolename10}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename10}
+cp -pR %{rolename11}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename11}
+cp -pR %{rolename12}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename12}
+cp -pR %{rolename13}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename13}
+cp -pR %{rolename14}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename14}
+cp -pR %{rolename15}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename15}
 
 %if 0%{?rolealtprefix:1}
 ln -s    %{roleprefix}%{rolename0}   $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolealtprefix}%{rolename0}
@@ -263,6 +263,8 @@ ln -s    %{roleprefix}%{rolename10}   $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%
 ln -s    %{roleprefix}%{rolename11}   $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolealtprefix}%{rolename11}
 ln -s    %{roleprefix}%{rolename12}   $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolealtprefix}%{rolename12}
 ln -s    %{roleprefix}%{rolename13}   $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolealtprefix}%{rolename13}
+ln -s    %{roleprefix}%{rolename14}   $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolealtprefix}%{rolename14}
+ln -s    %{roleprefix}%{rolename15}   $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolealtprefix}%{rolename15}
 %endif
 
 mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/kdump
@@ -278,6 +280,8 @@ mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/logging
 mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/nbde_server
 mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/nbde_client
 mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/certificate
+mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/crypto_policies
+mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/sshd
 
 cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}kdump/README.md \
     $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}kdump/README.html \
@@ -342,6 +346,11 @@ mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/wirele
 mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/remove+down_profile.yml \
     $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-remove+down_profile-playbook.yml
 
+# referenced in the configuring-openssh-servers-using-the-sshd-system-role documentation module
+# must be updated if changing the file path
+mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}sshd/examples/example-root-login.yml \
+    $RPM_BUILD_ROOT%{_pkgdocdir}/sshd/example-root-login-playbook.yml
+
 cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}storage/README.md \
     $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}storage/README.html \
     $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}storage/LICENSE \
@@ -394,6 +403,16 @@ cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}certificate/README.m
     $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}certificate/LICENSE \
     $RPM_BUILD_ROOT%{_pkgdocdir}/certificate
 
+cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}crypto_policies/README.md \
+    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}crypto_policies/README.html \
+    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}crypto_policies/LICENSE \
+    $RPM_BUILD_ROOT%{_pkgdocdir}/crypto_policies
+
+cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}sshd/README.md \
+    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}sshd/README.html \
+    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}sshd/LICENSE \
+    $RPM_BUILD_ROOT%{_pkgdocdir}/sshd
+
 %files
 %dir %{_datadir}/ansible
 %dir %{_datadir}/ansible/roles
@@ -411,6 +430,8 @@ cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}certificate/README.m
 %{_datadir}/ansible/roles/%{rolealtprefix}nbde_server
 %{_datadir}/ansible/roles/%{rolealtprefix}nbde_client
 %{_datadir}/ansible/roles/%{rolealtprefix}certificate
+%{_datadir}/ansible/roles/%{rolealtprefix}crypto_policies
+%{_datadir}/ansible/roles/%{rolealtprefix}sshd
 %endif
 %{_datadir}/ansible/roles/%{roleprefix}kdump
 %{_datadir}/ansible/roles/%{roleprefix}postfix
@@ -425,6 +446,8 @@ cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}certificate/README.m
 %{_datadir}/ansible/roles/%{roleprefix}nbde_server
 %{_datadir}/ansible/roles/%{roleprefix}nbde_client
 %{_datadir}/ansible/roles/%{roleprefix}certificate
+%{_datadir}/ansible/roles/%{roleprefix}crypto_policies
+%{_datadir}/ansible/roles/%{roleprefix}sshd
 %doc %{_pkgdocdir}/*/example-*-playbook.yml
 %doc %{_pkgdocdir}/network/example-inventory
 %doc %{_pkgdocdir}/*/README.md
@@ -442,6 +465,8 @@ cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}certificate/README.m
 %doc %{_datadir}/ansible/roles/%{roleprefix}nbde_server/README.md
 %doc %{_datadir}/ansible/roles/%{roleprefix}nbde_client/README.md
 %doc %{_datadir}/ansible/roles/%{roleprefix}certificate/README.md
+%doc %{_datadir}/ansible/roles/%{roleprefix}crypto_policies/README.md
+%doc %{_datadir}/ansible/roles/%{roleprefix}sshd/README.md
 %doc %{_datadir}/ansible/roles/%{roleprefix}kdump/README.html
 %doc %{_datadir}/ansible/roles/%{roleprefix}postfix/README.html
 %doc %{_datadir}/ansible/roles/%{roleprefix}selinux/README.html
@@ -455,6 +480,8 @@ cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}certificate/README.m
 %doc %{_datadir}/ansible/roles/%{roleprefix}nbde_server/README.html
 %doc %{_datadir}/ansible/roles/%{roleprefix}nbde_client/README.html
 %doc %{_datadir}/ansible/roles/%{roleprefix}certificate/README.html
+%doc %{_datadir}/ansible/roles/%{roleprefix}crypto_policies/README.html
+%doc %{_datadir}/ansible/roles/%{roleprefix}sshd/README.html
 
 
 %license %{_pkgdocdir}/*/COPYING
@@ -474,19 +501,33 @@ cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}certificate/README.m
 %license %{_datadir}/ansible/roles/%{roleprefix}nbde_server/LICENSE
 %license %{_datadir}/ansible/roles/%{roleprefix}nbde_client/LICENSE
 %license %{_datadir}/ansible/roles/%{roleprefix}certificate/LICENSE
+%license %{_datadir}/ansible/roles/%{roleprefix}crypto_policies/LICENSE
+%license %{_datadir}/ansible/roles/%{roleprefix}sshd/LICENSE
 
 %changelog
-* Tue Nov 24 2020 Noriko Hosoi <nhosoi@redhat.com> - 1.0-21
-- logging: Support oVirt input + elasticsearch output.
-  Resolves: rhbz#1889893
-- logging: Fixing a logic bug in elasticsearch output template.
-  Resolves: rhbz#1878857
-- logging: Support property-based filters in the files and forwards outputs.
-  Resolves: rhbz#1889492
+* Fri Jan  8 2021 Pavel Cahyna <pcahyna@redhat.com> - 1.0-23
+- Add {crypto_policies,sshd}/README.md to docfiles, thanks jjelen
+- Fix role name in selinux patch
+- Add sshd role example and README fix
+- Fix role name in sshd role tests and docs
+- Backport network role PR #298 to fix problems often triggered by the CI
+  "error: down connection failed while waiting", Resolves rhbz#1817242
+- Disable bond test in downstream CI, it started to break DNS in RHEL 8.4.
+  Related rhbz#1915017
 
-* Tue Sep 22 2020 Pavel Cahyna <pcahyna@redhat.com> - 1.0-20
-- storage: backport upstream PR #168 to prevent toggling encryption in safe mode,
-  as it is a destructive operation. Resolves rhbz#1881524
+* Thu Jan  7 2021 Pavel Cahyna <pcahyna@redhat.com> - 1.0-22
+- Rebase kdump, certificate, storage, selinux, nbde_client/server,
+  kernel_settings in preparation for collections
+  Includes upstream PR #168 for storage to prevent toggling encryption
+  in safe mode, as it is a destructive operation. Resolves rhbz#1881524
+- Introduce & use simpler macros for Sources management,
+  similar to %%forgemeta
+  https://docs.fedoraproject.org/en-US/packaging-guidelines/SourceURL/
+- Use a script to perform prefix transformation for all roles to reduce
+  the number of patches
+- Rebase tlog to add exclude_{users,groups} support, Resolves rhbz#1895472
+- Add crypto_policies role, Resolves rhbz#1893699
+- Add sshd role, Resolves rhbz#1893696
 
 * Mon Aug 24 2020 Pavel Cahyna <pcahyna@redhat.com> - 1.0-19
 - Rebase network role to latest upstream, resolves rhbz#1800627
