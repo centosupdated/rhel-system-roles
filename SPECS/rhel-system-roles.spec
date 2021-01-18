@@ -6,7 +6,7 @@ Name: linux-system-roles
 Url: https://github.com/linux-system-roles/
 Summary: Set of interfaces for unified system management
 Version: 1.0
-Release: 23%{?dist}
+Release: 24%{?dist}
 
 #Group: Development/Libraries
 License: GPLv3+ and MIT and BSD
@@ -119,6 +119,7 @@ Patch101: rhel-system-roles-kdump-pr22.diff
 
 Patch102: kdump-tier1-tags.diff
 Patch103: kdump-meta-el8.diff
+Patch104: kdump-fix-newline.diff
 
 Patch21: selinux-tier1-tags.diff
 
@@ -175,6 +176,7 @@ cd %{rolename0}
 %patch101 -p1
 %patch102 -p1
 %patch103 -p1
+%patch104 -p1
 cd ..
 cd %{rolename1}
 %patch11 -p1
@@ -505,6 +507,9 @@ cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}sshd/README.md \
 %license %{_datadir}/ansible/roles/%{roleprefix}sshd/LICENSE
 
 %changelog
+* Fri Jan 15 2021 Pavel Cahyna <pcahyna@redhat.com> - 1.0-24
+- Apply PR #63 for kdump to fix a problem in test introduced by rebase
+
 * Fri Jan  8 2021 Pavel Cahyna <pcahyna@redhat.com> - 1.0-23
 - Add {crypto_policies,sshd}/README.md to docfiles, thanks jjelen
 - Fix role name in selinux patch
