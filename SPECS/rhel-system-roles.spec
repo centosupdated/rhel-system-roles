@@ -12,7 +12,7 @@ Name: linux-system-roles
 Url: https://github.com/linux-system-roles/
 Summary: Set of interfaces for unified system management
 Version: 1.0.0
-Release: 25%{?dist}
+Release: 26%{?dist}
 
 #Group: Development/Libraries
 License: GPLv3+ and MIT and BSD
@@ -103,7 +103,7 @@ Requires: ansible >= 2.9.10
 %global rolename6 storage
 %deftag 6 1.2.2
 
-%defcommit 7 7f94b49688902eb507e0ebeda1fbf08621bc3c6b
+%defcommit 7 e81b2650108727f38b1c856699aad26af0f44a46
 %global rolename7 metrics
 #%%deftag 7 0.1.0
 
@@ -620,6 +620,9 @@ cd .collections/ansible_collections/%{collection_namespace}/%{collection_name}/
 %{ansible_collection_files}
 
 %changelog
+* Wed Feb  3 2021 Pavel Cahyna <pcahyna@redhat.com> - 1.0.0-26
+- Rebase the metrics role, Resolves rhbz#1895188, rhbz#1893908
+
 * Tue Jan 26 2021 Pavel Cahyna <pcahyna@redhat.com> - 1.0.0-25
 - Apply storage PR #153 to fix a problem with partition name on NVMe devices
   Resolves: rhbz1865990
