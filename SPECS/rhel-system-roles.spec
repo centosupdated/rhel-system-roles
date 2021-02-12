@@ -12,7 +12,7 @@ Name: linux-system-roles
 Url: https://github.com/linux-system-roles/
 Summary: Set of interfaces for unified system management
 Version: 1.0.0
-Release: 26%{?dist}
+Release: 27%{?dist}
 
 #Group: Development/Libraries
 License: GPLv3+ and MIT and BSD
@@ -115,7 +115,7 @@ Requires: ansible >= 2.9.10
 %global rolename9 kernel_settings
 %deftag 9 1.0.1
 
-%defcommit 10 fe3f658e72b2883d2a1460d453105c7a53dd70e8
+%defcommit 10 822c669ad659ef491b83efdcd78a417917c4055d
 %global rolename10 logging
 #%%deftag 10 0.2.0
 
@@ -139,7 +139,7 @@ Requires: ansible >= 2.9.10
 %global rolename15 sshd
 %defcommit 15 e1de59b3c54e9d48a010eeca73755df339c7e628
 
-%global mainid 627b7a83a2c5b2a3c1f775751c689ca40f5fb294
+%global mainid 20d31bf5d8e7eb67ce48af39e36c9f79d87490e3
 Source: %{url}auto-maintenance/archive/%{mainid}/auto-maintenance-%{mainid}.tar.gz
 Source1: %{archiveurl1}
 Source2: %{archiveurl2}
@@ -175,6 +175,7 @@ Patch51: network-epel-minimal.diff
 Patch52: network-permissions.diff
 Patch53: network-tier1-tags.diff
 Patch55: network-disable-bondtests.diff
+Patch56: 0001-fix-collection-lookup-problem.patch
 
 Patch62: storage-partition-name.diff
 
@@ -250,6 +251,7 @@ cd %{rolename5}
 %patch52 -p1
 %patch53 -p1
 %patch55 -p1
+%patch56 -p1
 cd ..
 cd %{rolename6}
 %patch62 -p1
@@ -285,16 +287,6 @@ rm %{rolename5}/tests/playbooks/roles
 find -type f -executable -name '*.py' -exec \
      sed -i -r -e '1s@^(#! */usr/bin/env python)(\s|$)@#\13\2@' '{}' +
 
-cat > galaxy.yml <<EOF
-namespace: %{collection_namespace}
-name: %{collection_name}
-version: %{collection_version}
-readme: README.md
-authors:
-  - Noriko Hosoi <nhosoi@redhat.com>
-  - Rich Megginson <rmeggins@redhat.com>
-EOF
-
 %build
 sh md2html.sh \
 %{rolename1}/README.md \
@@ -317,6 +309,8 @@ mkdir .collections
 %if 0%{?rhel}
 # Convert the upstream collection readme to the downstream one
 %{SOURCE998} lsr_role2collection/collection_readme.md
+./galaxy_transform.py "%{collection_namespace}" "%{collection_name}" "%{collection_version}" > galaxy.yml.tmp
+mv galaxy.yml.tmp galaxy.yml
 %endif
 for role in %{rolename1} %{rolename2} %{rolename3} \
     %{rolename4} %{rolename5} %{rolename6} \
@@ -329,7 +323,11 @@ for role in %{rolename1} %{rolename2} %{rolename3} \
         --namespace %{collection_namespace} --collection %{collection_name}
 done
 
-cp -p galaxy.yml .collections/ansible_collections/%{collection_namespace}/%{collection_name}
+cp -p galaxy.yml lsr_role2collection/.ansible-lint \
+    .collections/ansible_collections/%{collection_namespace}/%{collection_name}
+mkdir -p .collections/ansible_collections/%{collection_namespace}/%{collection_name}/tests/sanity
+cp -p lsr_role2collection/ignore-2.9.txt \
+    .collections/ansible_collections/%{collection_namespace}/%{collection_name}/tests/sanity
 
 cd .collections/ansible_collections/%{collection_namespace}/%{collection_name}/
 %ansible_collection_build
@@ -620,6 +618,11 @@ cd .collections/ansible_collections/%{collection_namespace}/%{collection_name}/
 %{ansible_collection_files}
 
 %changelog
+* Thu Feb 11 2021 Pavel Cahyna <pcahyna@redhat.com> - 1.0.0-27
+- Rebase the logging role, Resolves rhbz#1889484
+- Fixes to collection docs and galaxy metadata from nhosoi
+- Apply network PR #350 Resolves rhbz#1927392
+
 * Wed Feb  3 2021 Pavel Cahyna <pcahyna@redhat.com> - 1.0.0-26
 - Rebase the metrics role, Resolves rhbz#1895188, rhbz#1893908
 
