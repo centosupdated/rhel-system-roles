@@ -1,5 +1,5 @@
 diff --git a/tests/playbooks/integration_pytest_python3.yml b/tests/playbooks/integration_pytest_python3.yml
-index 3c7d3fb..ad8418c 100644
+index 075355b..5fc9dea 100644
 --- a/tests/playbooks/integration_pytest_python3.yml
 +++ b/tests/playbooks/integration_pytest_python3.yml
 @@ -9,6 +9,11 @@
@@ -94,6 +94,18 @@ index 5a25f5b..bd335e4 100644
      - name: Set network provider to 'nm'
        set_fact:
          network_provider: nm
+diff --git a/tests/tests_bond_deprecated_initscripts.yml b/tests/tests_bond_deprecated_initscripts.yml
+index 1e74bcc..383b488 100644
+--- a/tests/tests_bond_deprecated_initscripts.yml
++++ b/tests/tests_bond_deprecated_initscripts.yml
+@@ -4,7 +4,6 @@
+ - hosts: all
+   name: Run playbook 'playbooks/tests_bond_deprecated.yml' with initscripts
+   tasks:
+-    - include_tasks: tasks/el_repo_setup.yml
+     - name: Set network provider to 'initscripts'
+       set_fact:
+         network_provider: initscripts
 diff --git a/tests/tests_bond_initscripts.yml b/tests/tests_bond_initscripts.yml
 index 32fcc32..8fa74c5 100644
 --- a/tests/tests_bond_initscripts.yml
@@ -336,7 +348,7 @@ index 8048029..0516765 100644
        set_fact:
          network_provider: nm
 diff --git a/tests/tests_unit.yml b/tests/tests_unit.yml
-index a410fbd..b8d4096 100644
+index 44dfaec..8c5388b 100644
 --- a/tests/tests_unit.yml
 +++ b/tests/tests_unit.yml
 @@ -3,7 +3,7 @@

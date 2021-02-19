@@ -1,21 +1,21 @@
+commit effb7faf20301ddcee8ee36a1b156a0b9f006bb0
+Author: David Lehman <dlehman@redhat.com>
+Date:   Tue Aug 4 16:00:33 2020 -0400
+
+    Be smarter in choosing expected partition name.
+    
+    BlivetVolume._get_device_id is only used to look up pre-existing
+    volumes, so we don't have to try too hard to guess it by name.
+    We can just see if the disk has a single partition and, if so,
+    return the name of that partition.
+    
+    Fixes: #141
+
 diff --git a/library/blivet.py b/library/blivet.py
-index 1f0473a..a03d88c 100644
+index eb8bb11..0f7ce98 100644
 --- a/library/blivet.py
 +++ b/library/blivet.py
-@@ -316,7 +316,11 @@
-         if self._device:
-             return
- 
--        device = self._blivet.devicetree.resolve_device(self._get_device_id())
-+        device_id = self._get_device_id()
-+        if device_id is None:
-+            return
-+
-+        device = self._blivet.devicetree.resolve_device(device_id)
-         if device is None:
-             return
- 
-@@ -501,7 +501,11 @@ class BlivetPartitionVolume(BlivetVolume):
+@@ -554,7 +554,11 @@ class BlivetPartitionVolume(BlivetVolume):
          return self._device.raw_device.type == 'partition'
  
      def _get_device_id(self):

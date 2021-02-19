@@ -23,7 +23,7 @@ index 9cce1ae..76d99e9 100644
 +  tasks:
 +    - import_tasks: tasks/restore_state.yml
 diff --git a/tests/playbooks/tests_bond.yml b/tests/playbooks/tests_bond.yml
-index ab3ee43..d646a0b 100644
+index 69f07f8..1e45788 100644
 --- a/tests/playbooks/tests_bond.yml
 +++ b/tests/playbooks/tests_bond.yml
 @@ -1,5 +1,10 @@
@@ -36,8 +36,8 @@ index ab3ee43..d646a0b 100644
 +
  - hosts: all
    vars:
-     master_profile: bond0
-@@ -94,3 +99,8 @@
+     controller_profile: bond0
+@@ -95,3 +100,8 @@
              - import_tasks: tasks/remove_test_interfaces_with_dhcp.yml
            tags:
              - "tests::cleanup"
