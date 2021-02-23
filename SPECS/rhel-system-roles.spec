@@ -12,7 +12,7 @@ Name: linux-system-roles
 Url: https://github.com/linux-system-roles/
 Summary: Set of interfaces for unified system management
 Version: 1.0.0
-Release: 29%{?dist}
+Release: 31%{?dist}
 
 #Group: Development/Libraries
 License: GPLv3+ and MIT and BSD
@@ -135,7 +135,7 @@ BuildRequires: ansible >= 2.9.10
 %global rolename9 kernel_settings
 #%%deftag 9 1.0.1
 
-%defcommit 10 193e9034f9f74bbd8a0e9cd5b30e782a7e77dc6a
+%defcommit 10 4b07edf4e84882c9d0fb979092ba5953aac0b4d5
 %global rolename10 logging
 #%%deftag 10 0.2.0
 
@@ -147,7 +147,7 @@ BuildRequires: ansible >= 2.9.10
 %global rolename12 nbde_client
 #%%deftag 12 1.0.1
 
-%defcommit 13 daecdc51cedaf67bf821f1f9f8f6c3cc0ca0d03f
+%defcommit 13 50041ce55348fcce34aba4cbe3ea160c5d890ab3
 %global rolename13 certificate
 #%%deftag 13 1.0.1
 
@@ -345,9 +345,10 @@ mkdir .collections
 %if 0%{?rhel}
 # Convert the upstream collection readme to the downstream one
 %{SOURCE998} lsr_role2collection/collection_readme.md
+%endif
 ./galaxy_transform.py "%{collection_namespace}" "%{collection_name}" "%{collection_version}" > galaxy.yml.tmp
 mv galaxy.yml.tmp galaxy.yml
-%endif
+
 for role in %{rolename1} %{rolename2} %{rolename3} \
     %{rolename4} %{rolename5} %{rolename6} \
     %{rolename7} %{rolename8} %{rolename9} \
@@ -666,6 +667,7 @@ cd .collections/ansible_collections/%{collection_namespace}/%{collection_name}/
 %doc %{installbase}/%{roleinstprefix}certificate/README.md
 %doc %{installbase}/%{roleinstprefix}crypto_policies/README.md
 %doc %{installbase}/%{roleinstprefix}sshd/README.md
+%doc %{installbase}/%{roleinstprefix}ssh/README.md
 %doc %{installbase}/%{roleinstprefix}kdump/README.html
 %doc %{installbase}/%{roleinstprefix}postfix/README.html
 %doc %{installbase}/%{roleinstprefix}selinux/README.html
@@ -708,6 +710,18 @@ cd .collections/ansible_collections/%{collection_namespace}/%{collection_name}/
 %{ansible_collection_files}
 
 %changelog
+* Mon Feb 22 2021 Pavel Cahyna <pcahyna@redhat.com> - 1.0.0-31
+- Rebase certificate role to pick up a test fix, Resolves rhbz#1931568
+- Rebase logging role to fix default private key path,
+  upstream PR #218
+
+* Mon Feb 22 2021 Pavel Cahyna <pcahyna@redhat.com> - 1.0.0-30
+- Correct merge botch in previous (ssh/README.md is a doc file)
+- Update galaxy.yml even on Fedora, auto-maintenance may not have
+  a consistent version number
+- Update collection doc transformation to match a modified text
+  and include the Tech Preview note again
+
 * Thu Feb 18 2021 Pavel Cahyna <pcahyna@redhat.com> - 1.0.0-29
 - Change internal role prefix to more descriptive private_${role}_subrole_
 - Sync spec improvements from Fedora and introduce helper macros
