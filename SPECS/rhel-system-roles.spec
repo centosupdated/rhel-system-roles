@@ -12,7 +12,7 @@ Name: linux-system-roles
 Url: https://github.com/linux-system-roles/
 Summary: Set of interfaces for unified system management
 Version: 1.0.0
-Release: 31%{?dist}
+Release: 32%{?dist}
 
 #Group: Development/Libraries
 License: GPLv3+ and MIT and BSD
@@ -207,6 +207,7 @@ Patch51: network-epel-minimal.diff
 Patch52: network-permissions.diff
 Patch53: network-tier1-tags.diff
 Patch55: network-disable-bondtests.diff
+Patch56: network-pr353.diff
 
 Patch62: storage-partition-name.diff
 Patch63: storage-no-disks-existing.diff
@@ -281,6 +282,7 @@ cd %{rolename5}
 %patch52 -p1
 %patch53 -p1
 %patch55 -p1
+%patch56 -p1
 cd ..
 cd %{rolename6}
 %patch62 -p1
@@ -710,6 +712,10 @@ cd .collections/ansible_collections/%{collection_namespace}/%{collection_name}/
 %{ansible_collection_files}
 
 %changelog
+* Tue Feb 23 2021 Fernando Fernandez Mancera <ferferna@redhat.com> - 1.0.0-32
+- Add patch for the inclusive language leftover on network-role README.md,
+  Resolves rhbz#1931931
+
 * Mon Feb 22 2021 Pavel Cahyna <pcahyna@redhat.com> - 1.0.0-31
 - Rebase certificate role to pick up a test fix, Resolves rhbz#1931568
 - Rebase logging role to fix default private key path,
