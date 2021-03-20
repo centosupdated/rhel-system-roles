@@ -5,8 +5,7 @@ set -euxo pipefail
 readme_md=${1:-"lsr_role2collection/collection_readme.md"}
 
 sed -i -e '/## Currently supported distributions/{:1;/## Dependencies/!{N;b 1};s|.*|## Dependencies|}' \
-    -e 's/\(Linux System Roles is a set of roles for managing Linux system components.\)/\1\n\nThis collection is available as a Technology Preview./' \
-    -e 's/Linux/RHEL/g' \
+    -e 's/Linux/Red Hat Enterprise Linux/g' \
     -e 's/Ansible Galaxy/Automation Hub/g' \
     -e 's/fedora\(.\)linux_system_roles/redhat\1rhel_system_roles/g' \
     -e 's/linux-system-roles/rhel-system-roles/g' \

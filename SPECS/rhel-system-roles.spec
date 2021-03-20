@@ -11,8 +11,8 @@ Name: linux-system-roles
 %endif
 Url: https://github.com/linux-system-roles/
 Summary: Set of interfaces for unified system management
-Version: 1.0.0
-Release: 32%{?dist}
+Version: 1.0.1
+Release: 1%{?dist}
 
 #Group: Development/Libraries
 License: GPLv3+ and MIT and BSD
@@ -131,27 +131,27 @@ BuildRequires: ansible >= 2.9.10
 %global rolename8 tlog
 %deftag 8 1.1.0
 
-%defcommit 9 e5e5abb35fb695e22ccffa855c98ab882650480e
+%defcommit 9 4c81fd1380712ab0641b6837f092dd9caeeae0a6
 %global rolename9 kernel_settings
 #%%deftag 9 1.0.1
 
-%defcommit 10 4b07edf4e84882c9d0fb979092ba5953aac0b4d5
+%defcommit 10 07e08107e7ccba5822f8a7aaec1a2ff0a221bede
 %global rolename10 logging
 #%%deftag 10 0.2.0
 
-#%%defcommit 11 4b6cfca4dd24e53a4bc4e07635601d7c104346c1
+%defcommit 11 4dfc5e2aca74cb82f2a50eec7e975a2b78ad9678
 %global rolename11 nbde_server
-%deftag 11 1.0.1
+#%%deftag 11 1.0.1
 
-%defcommit 12 3af7452e4861ee2363b29b23bf78bf11e06be142
+%defcommit 12 19f06159582550c8463f7d8492669e26fbdf760b
 %global rolename12 nbde_client
 #%%deftag 12 1.0.1
 
-%defcommit 13 50041ce55348fcce34aba4cbe3ea160c5d890ab3
+%defcommit 13 0376ceece57882ade8ffaf431b7866aae3e7fed1
 %global rolename13 certificate
 #%%deftag 13 1.0.1
 
-%defcommit 14 76b2d5b0460dba22c5d290c1af96e4fdb3434cb9
+%defcommit 14 2e2941c5545571fc8bc494099bdf970f498b9d38
 %global rolename14 crypto_policies
 
 %global forgeorg15 https://github.com/willshersystems/
@@ -159,13 +159,13 @@ BuildRequires: ansible >= 2.9.10
 %global rolename15 sshd
 %defcommit 15 e1de59b3c54e9d48a010eeca73755df339c7e628
 
-%defcommit 16 effa0a0d993832dee726290f263a2182cf3eacda
+%defcommit 16 21adc637511db86b5ba279a70a7301ef3a170669
 %global rolename16 ssh
 
 %defcommit 17 779bb78559de58bb5a1f25a4b92039c373ef59a4
 %global rolename17 ha_cluster
 
-%global mainid e5ed203b2d7224c0bf0c3fd55452456c8f468cad
+%global mainid 8f069305caa0a142c2c6ac14bd4d331282a1c079
 Source: %{url}auto-maintenance/archive/%{mainid}/auto-maintenance-%{mainid}.tar.gz
 Source1: %{archiveurl1}
 Source2: %{archiveurl2}
@@ -194,8 +194,10 @@ Patch12: postfix-meta-el8.diff
 
 Patch21: selinux-tier1-tags.diff
 Patch22: selinux-bz-1926947-no-variable-named-present.diff
+Patch23: selinux-ansible-test-issues.diff
 
 Patch31: timesync-tier1-tags.diff
+Patch32: timesync-ansible-test-issues.diff
 
 Patch41: rhel-system-roles-kdump-pr22.diff
 Patch42: kdump-tier1-tags.diff
@@ -208,10 +210,12 @@ Patch52: network-permissions.diff
 Patch53: network-tier1-tags.diff
 Patch55: network-disable-bondtests.diff
 Patch56: network-pr353.diff
+Patch57: network-ansible-test.diff
 
 Patch62: storage-partition-name.diff
 Patch63: storage-no-disks-existing.diff
 Patch64: storage-trim-volume-size.diff
+Patch65: storage-ansible-test.diff
 
 Patch71: metrics-mssql-x86.diff
 
@@ -267,9 +271,11 @@ cd ..
 cd %{rolename2}
 %patch21 -p1
 %patch22 -p1
+%patch23 -p1
 cd ..
 cd %{rolename3}
 %patch31 -p1
+%patch32 -p1
 cd ..
 cd %{rolename4}
 %patch41 -p1
@@ -283,11 +289,13 @@ cd %{rolename5}
 %patch53 -p1
 %patch55 -p1
 %patch56 -p1
+%patch57 -p1
 cd ..
 cd %{rolename6}
 %patch62 -p1
 %patch63 -p1
 %patch64 -p1
+%patch65 -p1
 cd ..
 cd %{rolename7}
 %patch71 -p1
@@ -348,26 +356,54 @@ mkdir .collections
 # Convert the upstream collection readme to the downstream one
 %{SOURCE998} lsr_role2collection/collection_readme.md
 %endif
-./galaxy_transform.py "%{collection_namespace}" "%{collection_name}" "%{collection_version}" > galaxy.yml.tmp
+./galaxy_transform.py "%{collection_namespace}" "%{collection_name}" "%{collection_version}" "Red Hat Enterprise Linux System Roles Ansible Collection" > galaxy.yml.tmp
 mv galaxy.yml.tmp galaxy.yml
 
-for role in %{rolename1} %{rolename2} %{rolename3} \
-    %{rolename4} %{rolename5} %{rolename6} \
-    %{rolename7} %{rolename8} %{rolename9} \
-    %{rolename10} %{rolename11} %{rolename12} \
-    %{rolename13} %{rolename14} %{rolename15} \
-    %{rolename16} %{rolename17}; do
+for role in %{rolenames}; do
     python3 lsr_role2collection.py --role "$role" --src-path "$role" \
         --src-owner %{name} --subrole-prefix %{subrole_prefix} --dest-path .collections \
         --readme lsr_role2collection/collection_readme.md \
         --namespace %{collection_namespace} --collection %{collection_name}
 done
 
+rm -f .collections/ansible_collections/%{collection_namespace}/%{collection_name}/tests/sanity/ignore-2.9.txt
+# Merge .sanity-ansible-ignore-2.9-ROLENAME.txt into tests/sanity/ignore-2.9.txt
+mkdir -p .collections/ansible_collections/%{collection_namespace}/%{collection_name}/tests/sanity
+for role in %{rolenames}; do
+    if [ -f .collections/ansible_collections/%{collection_namespace}/%{collection_name}/.sanity-ansible-ignore-2.9-"$role".txt ];
+    then
+      cat .collections/ansible_collections/%{collection_namespace}/%{collection_name}/.sanity-ansible-ignore-2.9-"$role".txt \
+        >> .collections/ansible_collections/%{collection_namespace}/%{collection_name}/tests/sanity/ignore-2.9.txt
+      rm -f .collections/ansible_collections/%{collection_namespace}/%{collection_name}/.sanity-ansible-ignore-*-"$role".txt
+    fi
+done
+
+# removing dot files/dirs
+rm -r .collections/ansible_collections/%{collection_namespace}/%{collection_name}/.[A-Za-z]*
+
 cp -p galaxy.yml lsr_role2collection/.ansible-lint \
     .collections/ansible_collections/%{collection_namespace}/%{collection_name}
-mkdir -p .collections/ansible_collections/%{collection_namespace}/%{collection_name}/tests/sanity
-cp -p lsr_role2collection/ignore-2.9.txt \
-    .collections/ansible_collections/%{collection_namespace}/%{collection_name}/tests/sanity
+
+# converting README.md to README.html
+sh md2html.sh -l \
+    .collections/ansible_collections/%{collection_namespace}/%{collection_name}/README.md \
+    .collections/ansible_collections/%{collection_namespace}/%{collection_name}/roles/%{rolename1}/README.md \
+    .collections/ansible_collections/%{collection_namespace}/%{collection_name}/roles/%{rolename2}/README.md \
+    .collections/ansible_collections/%{collection_namespace}/%{collection_name}/roles/%{rolename3}/README.md \
+    .collections/ansible_collections/%{collection_namespace}/%{collection_name}/roles/%{rolename4}/README.md \
+    .collections/ansible_collections/%{collection_namespace}/%{collection_name}/roles/%{rolename5}/README.md \
+    .collections/ansible_collections/%{collection_namespace}/%{collection_name}/roles/%{rolename6}/README.md \
+    .collections/ansible_collections/%{collection_namespace}/%{collection_name}/roles/%{rolename7}/README.md \
+    .collections/ansible_collections/%{collection_namespace}/%{collection_name}/roles/%{rolename8}/README.md \
+    .collections/ansible_collections/%{collection_namespace}/%{collection_name}/roles/%{rolename9}/README.md \
+    .collections/ansible_collections/%{collection_namespace}/%{collection_name}/roles/%{rolename10}/README.md \
+    .collections/ansible_collections/%{collection_namespace}/%{collection_name}/roles/%{rolename11}/README.md \
+    .collections/ansible_collections/%{collection_namespace}/%{collection_name}/roles/%{rolename12}/README.md \
+    .collections/ansible_collections/%{collection_namespace}/%{collection_name}/roles/%{rolename13}/README.md \
+    .collections/ansible_collections/%{collection_namespace}/%{collection_name}/roles/%{rolename14}/README.md \
+    .collections/ansible_collections/%{collection_namespace}/%{collection_name}/roles/%{rolename15}/README.md \
+    .collections/ansible_collections/%{collection_namespace}/%{collection_name}/roles/%{rolename16}/README.md \
+    .collections/ansible_collections/%{collection_namespace}/%{collection_name}/roles/%{rolename17}/README.md
 
 cd .collections/ansible_collections/%{collection_namespace}/%{collection_name}/
 %ansible_collection_build
@@ -605,6 +641,22 @@ rmdir $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}ha_cluster/examples
 cd .collections/ansible_collections/%{collection_namespace}/%{collection_name}/
 %ansible_collection_install
 
+mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/collection
+mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/collection/roles
+
+cp -p %{buildroot}%{ansible_collection_files}%{collection_name}/README.md \
+    %{buildroot}%{ansible_collection_files}%{collection_name}/README.html \
+    $RPM_BUILD_ROOT%{_pkgdocdir}/collection
+
+for rolename in %{rolenames}; do
+  if [ -f %{buildroot}%{ansible_collection_files}%{collection_name}/roles/${rolename}/README.md ]; then
+    mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/collection/roles/${rolename}
+    cp -p %{buildroot}%{ansible_collection_files}%{collection_name}/roles/${rolename}/README.md \
+        %{buildroot}%{ansible_collection_files}%{collection_name}/roles/${rolename}/README.html \
+        $RPM_BUILD_ROOT%{_pkgdocdir}/collection/roles/${rolename}
+  fi
+done
+
 
 %files
 %if %{without ansible}
@@ -654,39 +706,32 @@ cd .collections/ansible_collections/%{collection_namespace}/%{collection_name}/
 %{_pkgdocdir}/network/example-inventory
 %{_pkgdocdir}/*/README.md
 %{_pkgdocdir}/*/README.html
-%doc %{installbase}/%{roleinstprefix}kdump/README.md
-%doc %{installbase}/%{roleinstprefix}postfix/README.md
-%doc %{installbase}/%{roleinstprefix}selinux/README.md
-%doc %{installbase}/%{roleinstprefix}timesync/README.md
-%doc %{installbase}/%{roleinstprefix}network/README.md
-%doc %{installbase}/%{roleinstprefix}storage/README.md
-%doc %{installbase}/%{roleinstprefix}metrics/README.md
-%doc %{installbase}/%{roleinstprefix}tlog/README.md
-%doc %{installbase}/%{roleinstprefix}kernel_settings/README.md
-%doc %{installbase}/%{roleinstprefix}logging/README.md
-%doc %{installbase}/%{roleinstprefix}nbde_server/README.md
-%doc %{installbase}/%{roleinstprefix}nbde_client/README.md
-%doc %{installbase}/%{roleinstprefix}certificate/README.md
-%doc %{installbase}/%{roleinstprefix}crypto_policies/README.md
-%doc %{installbase}/%{roleinstprefix}sshd/README.md
-%doc %{installbase}/%{roleinstprefix}ssh/README.md
-%doc %{installbase}/%{roleinstprefix}kdump/README.html
-%doc %{installbase}/%{roleinstprefix}postfix/README.html
-%doc %{installbase}/%{roleinstprefix}selinux/README.html
-%doc %{installbase}/%{roleinstprefix}timesync/README.html
-%doc %{installbase}/%{roleinstprefix}network/README.html
-%doc %{installbase}/%{roleinstprefix}storage/README.html
-%doc %{installbase}/%{roleinstprefix}metrics/README.html
-%doc %{installbase}/%{roleinstprefix}tlog/README.html
-%doc %{installbase}/%{roleinstprefix}kernel_settings/README.html
-%doc %{installbase}/%{roleinstprefix}logging/README.html
-%doc %{installbase}/%{roleinstprefix}nbde_server/README.html
-%doc %{installbase}/%{roleinstprefix}nbde_client/README.html
-%doc %{installbase}/%{roleinstprefix}certificate/README.html
-%doc %{installbase}/%{roleinstprefix}crypto_policies/README.html
-%doc %{installbase}/%{roleinstprefix}sshd/README.html
-%doc %{installbase}/%{roleinstprefix}ssh/README.html
-%doc %{installbase}/%{roleinstprefix}ha_cluster/README.html
+%{_pkgdocdir}/collection/roles/*/README.md
+%{_pkgdocdir}/collection/roles/*/README.html
+%doc %{installbase}/%{roleinstprefix}*/README.md
+%doc %{installbase}/%{roleinstprefix}*/README.html
+%doc %{ansible_collection_files}/%{collection_name}/README.md
+%doc %{ansible_collection_files}/%{collection_name}/roles/kdump/README.md
+%doc %{ansible_collection_files}/%{collection_name}/roles/postfix/README.md
+%doc %{ansible_collection_files}/%{collection_name}/roles/selinux/README.md
+%doc %{ansible_collection_files}/%{collection_name}/roles/timesync/README.md
+%doc %{ansible_collection_files}/%{collection_name}/roles/network/README.md
+%doc %{ansible_collection_files}/%{collection_name}/roles/storage/README.md
+%doc %{ansible_collection_files}/%{collection_name}/roles/metrics/README.md
+%doc %{ansible_collection_files}/%{collection_name}/roles/tlog/README.md
+%doc %{ansible_collection_files}/%{collection_name}/roles/kernel_settings/README.md
+%doc %{ansible_collection_files}/%{collection_name}/roles/logging/README.md
+%doc %{ansible_collection_files}/%{collection_name}/roles/nbde_server/README.md
+%doc %{ansible_collection_files}/%{collection_name}/roles/nbde_client/README.md
+%doc %{ansible_collection_files}/%{collection_name}/roles/certificate/README.md
+%doc %{ansible_collection_files}/%{collection_name}/roles/crypto_policies/README.md
+%doc %{ansible_collection_files}/%{collection_name}/roles/sshd/README.md
+%doc %{ansible_collection_files}/%{collection_name}/roles/ssh/README.md
+%doc %{ansible_collection_files}/%{collection_name}/roles/ha_cluster/README.md
+# can't use a glob for .md files, only for .html. .md files include READMEs
+# for private subroles, and we don;t want to tag those as docs.
+%doc %{ansible_collection_files}/%{collection_name}/README.html
+%doc %{ansible_collection_files}/%{collection_name}/roles/*/README.html
 
 %license %{_pkglicensedir}/*
 %license %{installbase}/%{roleinstprefix}kdump/COPYING
@@ -712,6 +757,16 @@ cd .collections/ansible_collections/%{collection_namespace}/%{collection_name}/
 %{ansible_collection_files}
 
 %changelog
+* Wed Mar 17 2021 Noriko Hosoi <nhosoi@redhat.com> - 1.0.1-1
+- Fix description field in galaxy.yml
+- Remove "Technology Preview" from Collection README
+- Merging individual ignore file and add it to the package
+- Add a note to each module Doc to indicate it is private
+- Add patches for network and storage role ansible-test fixes
+  Resolves rhbz#1935451
+- Simplify doc tags in %%files, corrects a forgotten doc tag for ha_cluster
+- Suppress one ansible-lint warning in ha_cluster
+
 * Tue Feb 23 2021 Fernando Fernandez Mancera <ferferna@redhat.com> - 1.0.0-32
 - Add patch for the inclusive language leftover on network-role README.md,
   Resolves rhbz#1931931
