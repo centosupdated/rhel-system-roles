@@ -1,3 +1,42 @@
+From 88189e32ab6ab4491430584e8c162c9c42d6ca47 Mon Sep 17 00:00:00 2001
+From: Rich Megginson <rmeggins@redhat.com>
+Date: Thu, 25 Mar 2021 13:55:01 -0600
+Subject: [PATCH 1/4] Patch51: network-epel-minimal.diff
+
+---
+ .../playbooks/integration_pytest_python3.yml  |  5 ++++
+ tests/tasks/el_repo_setup.yml                 | 26 -------------------
+ tests/tasks/setup_802_1x_server.yml           |  2 ++
+ tests/tasks/setup_mock_wifi.yml               |  2 ++
+ tests/tests_802_1x_nm.yml                     |  1 -
+ tests/tests_802_1x_updated_nm.yml             |  1 -
+ tests/tests_bond_deprecated_initscripts.yml   |  1 -
+ tests/tests_bond_initscripts.yml              |  1 -
+ tests/tests_bond_nm.yml                       |  1 -
+ tests/tests_bridge_initscripts.yml            |  1 -
+ tests/tests_bridge_nm.yml                     |  1 -
+ tests/tests_default.yml                       |  1 -
+ tests/tests_default_initscripts.yml           |  1 -
+ tests/tests_default_nm.yml                    |  1 -
+ tests/tests_ethernet_initscripts.yml          |  2 --
+ tests/tests_ethernet_nm.yml                   |  2 --
+ tests/tests_ethtool_features_initscripts.yml  |  1 -
+ tests/tests_ethtool_features_nm.yml           |  2 --
+ tests/tests_helpers_and_asserts.yml           |  2 --
+ tests/tests_integration_pytest.yml            |  5 ++--
+ tests/tests_provider_nm.yml                   |  2 --
+ tests/tests_reapply_nm.yml                    |  2 --
+ tests/tests_regression_nm.yml                 |  2 --
+ tests/tests_states_initscripts.yml            |  2 --
+ tests/tests_states_nm.yml                     |  2 --
+ tests/tests_team_nm.yml                       |  2 --
+ tests/tests_unit.yml                          |  2 +-
+ tests/tests_vlan_mtu_initscripts.yml          |  2 --
+ tests/tests_vlan_mtu_nm.yml                   |  2 --
+ tests/tests_wireless_nm.yml                   |  2 --
+ 30 files changed, 12 insertions(+), 67 deletions(-)
+ delete mode 100644 tests/tasks/el_repo_setup.yml
+
 diff --git a/tests/playbooks/integration_pytest_python3.yml b/tests/playbooks/integration_pytest_python3.yml
 index 075355b..5fc9dea 100644
 --- a/tests/playbooks/integration_pytest_python3.yml
@@ -399,3 +438,6 @@ index 03b5ad6..86baf67 100644
      - name: Set network provider to 'nm'
        set_fact:
          network_provider: nm
+-- 
+2.30.2
+

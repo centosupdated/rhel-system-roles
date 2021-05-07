@@ -1,30 +1,8 @@
-From 7ae16e9ff5291f06ba0d7224a0d6c36b780ea0a2 Mon Sep 17 00:00:00 2001
+From c0297506cee0d615f44e52b7c826cd83916eba08 Mon Sep 17 00:00:00 2001
 From: Rich Megginson <rmeggins@redhat.com>
-Date: Wed, 3 Mar 2021 11:37:56 -0700
-Subject: [PATCH] fix most ansible-test issues, suppress the rest
+Date: Thu, 25 Mar 2021 13:58:03 -0600
+Subject: [PATCH 4/4] Patch54: network-ansible-test.diff
 
-Automation Hub, and possibly Galaxy in the future, require the
-collection to be screened with `ansible-test sanity` among other
-checks.  The role had a number of issues:
-* Use `AssertionError` instead of `assert`
-* Use of `logging` module not in accordance with standards, but these
-  are ok and the errors were suppressed
-* Several import errors which are ok because they are checked
-  elsewhere
-* Many of the module files use `#!` shebang - not sure why, but
-  the usage is allowed
-* __init__.py in the module_utils directories must be empty, so a
-  new file myerror.py was added to move the code from __init__.py
-* The documentation block in the module was not properly constructed
-  or formatted.
-* shellcheck issues, including removing unused files
-* use `dummy` instead of `_` (underscore) for variables that are
-  unused
-
-add WARNING to module docs - collection users should not use directly
-
-Signed-off-by: Rich Megginson <rmeggins@redhat.com>
-(cherry picked from commit 7459a29e9104bf01987399153baf0a1c1df05929)
 ---
  .github/workflows/tox.yml                     |  4 +-
  .sanity-ansible-ignore-2.9.txt                | 47 ++++++++++
@@ -130,7 +108,7 @@ index 0000000..439197e
 +plugins/modules/network_connections.py validate-modules:parameter-type-not-in-doc
 +plugins/modules/network_connections.py validate-modules:undocumented-parameter
 diff --git a/README.md b/README.md
-index c1462b6..c257c08 100644
+index 06a8b1b..48bb5bc 100644
 --- a/README.md
 +++ b/README.md
 @@ -145,7 +145,7 @@ a consequence, `state: up` always changes the system.
@@ -143,7 +121,7 @@ index c1462b6..c257c08 100644
  
  ### `persistent_state`
 diff --git a/library/network_connections.py b/library/network_connections.py
-index 3224892..3a6e47f 100644
+index dc30ae8..32ebec9 100644
 --- a/library/network_connections.py
 +++ b/library/network_connections.py
 @@ -2,6 +2,30 @@
@@ -218,7 +196,7 @@ index 3224892..3a6e47f 100644
  
      def connection_is_active(self, con):
          NM = Util.NM()
-@@ -1390,7 +1398,7 @@ class RunEnvironment(object):
+@@ -1399,7 +1407,7 @@ class RunEnvironment(object):
      def check_mode_set(self, check_mode, connections=None):
          c = self._check_mode
          self._check_mode = check_mode
@@ -227,7 +205,7 @@ index 3224892..3a6e47f 100644
              (c is None and check_mode in [CheckMode.PREPARE])
              or (
                  c == CheckMode.PREPARE
-@@ -1399,7 +1407,8 @@ class RunEnvironment(object):
+@@ -1408,7 +1416,8 @@ class RunEnvironment(object):
              or (c == CheckMode.PRE_RUN and check_mode in [CheckMode.REAL_RUN])
              or (c == CheckMode.REAL_RUN and check_mode in [CheckMode.DONE])
              or (c == CheckMode.DRY_RUN and check_mode in [CheckMode.DONE])
@@ -237,7 +215,7 @@ index 3224892..3a6e47f 100644
          self._check_mode_changed(c, check_mode, connections)
  
  
-@@ -1461,7 +1470,8 @@ class RunEnvironmentAnsible(RunEnvironment):
+@@ -1470,7 +1479,8 @@ class RunEnvironmentAnsible(RunEnvironment):
          warn_traceback=False,
          force_fail=False,
      ):
@@ -247,7 +225,7 @@ index 3224892..3a6e47f 100644
          self._log_idx += 1
          self.run_results[idx]["log"].append((severity, msg, self._log_idx))
          if severity == LogLevel.ERROR:
-@@ -1598,14 +1608,15 @@ class Cmd(object):
+@@ -1607,14 +1617,15 @@ class Cmd(object):
      def connections_data(self):
          c = self._connections_data
          if c is None:
@@ -268,7 +246,7 @@ index 3224892..3a6e47f 100644
              self._connections_data = c
          return c
  
-@@ -1614,11 +1625,14 @@ class Cmd(object):
+@@ -1623,11 +1634,14 @@ class Cmd(object):
              c["changed"] = False
  
      def connections_data_set_changed(self, idx, changed=True):
@@ -285,7 +263,7 @@ index 3224892..3a6e47f 100644
          if not changed:
              return
          self.connections_data[idx]["changed"] = changed
-@@ -1688,7 +1702,10 @@ class Cmd(object):
+@@ -1697,7 +1711,10 @@ class Cmd(object):
          # modify the connection.
  
          con = self.connections[idx]
@@ -297,7 +275,7 @@ index 3224892..3a6e47f 100644
  
          # also check, if the current profile is 'up' with a 'type' (which
          # possibly modifies the connection as well)
-@@ -1736,7 +1753,9 @@ class Cmd(object):
+@@ -1745,7 +1762,9 @@ class Cmd(object):
          elif self._check_mode != CheckMode.DONE:
              c = CheckMode.DONE
          else:
@@ -308,7 +286,7 @@ index 3224892..3a6e47f 100644
          self._check_mode = c
          self.run_env.check_mode_set(c)
          return c
-@@ -1902,7 +1921,12 @@ class Cmd_nm(Cmd):
+@@ -1911,7 +1930,12 @@ class Cmd_nm(Cmd):
  
              name = connection["name"]
              if not name:
@@ -322,7 +300,7 @@ index 3224892..3a6e47f 100644
                  continue
              if name in names:
                  exists = names[name]["nm.exists"]
-@@ -1979,7 +2003,7 @@ class Cmd_nm(Cmd):
+@@ -1988,7 +2012,7 @@ class Cmd_nm(Cmd):
                      idx, "ethtool.%s specified but not supported by NM", specified
                  )
  
@@ -344,7 +322,7 @@ index 22c717c..e69de29 100644
 -class MyError(Exception):
 -    pass
 diff --git a/module_utils/network_lsr/argument_validator.py b/module_utils/network_lsr/argument_validator.py
-index 24ffdc4..f338489 100644
+index 1bfaeda..a6ed937 100644
 --- a/module_utils/network_lsr/argument_validator.py
 +++ b/module_utils/network_lsr/argument_validator.py
 @@ -2,12 +2,16 @@
@@ -668,10 +646,10 @@ index 73d9528..bc258fe 100644
                      i = 2
                      b.append(n)
 diff --git a/tests/ensure_provider_tests.py b/tests/ensure_provider_tests.py
-index 3620729..4e45e6a 100755
+index 078e99d..c22dbce 100755
 --- a/tests/ensure_provider_tests.py
 +++ b/tests/ensure_provider_tests.py
-@@ -73,8 +73,6 @@ NM_ONLY_TESTS = {
+@@ -76,8 +76,6 @@ NM_ONLY_TESTS = {
          MINIMUM_VERSION: "'1.25.1'",
          "comment": "# NetworkManager 1.25.1 introduced ethtool coalesce support",
      },
@@ -680,7 +658,7 @@ index 3620729..4e45e6a 100755
      "playbooks/tests_reapply.yml": {},
      # team interface is not supported on Fedora
      "playbooks/tests_team.yml": {
-@@ -117,9 +115,7 @@ def create_nm_playbook(test_playbook):
+@@ -122,9 +120,7 @@ def create_nm_playbook(test_playbook):
          EXTRA_RUN_CONDITION, ""
      )
      if extra_run_condition:
@@ -691,7 +669,7 @@ index 3620729..4e45e6a 100755
  
      nm_version_check = ""
      if minimum_nm_version:
-@@ -212,7 +208,7 @@ def main():
+@@ -217,7 +213,7 @@ def main():
  
      if missing:
          print("ERROR: No NM or initscripts tests found for:\n" + ", \n".join(missing))

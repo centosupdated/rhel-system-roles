@@ -1,3 +1,36 @@
+From c050984fda1e5bed1882335c30108b402b55b795 Mon Sep 17 00:00:00 2001
+From: Rich Megginson <rmeggins@redhat.com>
+Date: Thu, 25 Mar 2021 13:55:52 -0600
+Subject: [PATCH 2/4] Patch52: network-tier1-tags.diff
+
+---
+ tests/playbooks/tests_802_1x.yml             | 10 ++++++++
+ tests/playbooks/tests_bond.yml               | 10 ++++++++
+ tests/playbooks/tests_bridge.yml             | 27 +++++++++++++++++++-
+ tests/playbooks/tests_checkpoint_cleanup.yml | 10 ++++++++
+ tests/playbooks/tests_ethernet.yml           | 21 +++++++++++++++
+ tests/playbooks/tests_ethtool_features.yml   | 10 ++++++++
+ tests/playbooks/tests_provider.yml           | 10 ++++++++
+ tests/playbooks/tests_reapply.yml            | 10 ++++++++
+ tests/playbooks/tests_states.yml             | 20 +++++++++++++++
+ tests/playbooks/tests_vlan_mtu.yml           | 18 +++++++++++++
+ tests/playbooks/tests_wireless.yml           | 10 ++++++++
+ tests/tasks/commonvars.yml                   |  2 ++
+ tests/tasks/get_services_state.yml           |  4 +++
+ tests/tasks/restore_services_state.yml       | 22 ++++++++++++++++
+ tests/tasks/restore_state.yml                | 24 +++++++++++++++++
+ tests/tasks/save_state.yml                   | 11 ++++++++
+ tests/tests_802_1x_nm.yml                    |  4 +++
+ tests/tests_802_1x_updated_nm.yml            |  4 +++
+ tests/tests_default.yml                      |  8 ++++++
+ tests/tests_helpers_and_asserts.yml          |  8 ++++++
+ 20 files changed, 242 insertions(+), 1 deletion(-)
+ create mode 100644 tests/tasks/commonvars.yml
+ create mode 100644 tests/tasks/get_services_state.yml
+ create mode 100644 tests/tasks/restore_services_state.yml
+ create mode 100644 tests/tasks/restore_state.yml
+ create mode 100644 tests/tasks/save_state.yml
+
 diff --git a/tests/playbooks/tests_802_1x.yml b/tests/playbooks/tests_802_1x.yml
 index 9cce1ae..76d99e9 100644
 --- a/tests/playbooks/tests_802_1x.yml
@@ -529,3 +562,6 @@ index 5514182..d9bfa11 100644
  # FIXME: when: does not seem to work with include_tasks, therefore this cannot
  # be safely tested for now
  #    - name: test tap interfaces
+-- 
+2.30.2
+

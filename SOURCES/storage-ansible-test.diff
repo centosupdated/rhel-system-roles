@@ -1,12 +1,10 @@
-From 1d7f9d53c5be6588a7a6c34e4c623b2a8f6fff19 Mon Sep 17 00:00:00 2001
+From 0a69c057b41890d3d426ac10dfc198e7a3dbab4e Mon Sep 17 00:00:00 2001
 From: Rich Megginson <rmeggins@redhat.com>
 Date: Wed, 3 Mar 2021 07:55:20 -0700
 Subject: [PATCH] resolve ansible-test issues
 
 This fixes many formatting issues as well to make black, flake8,
 pylint, yamllint, and ansible-lint happier.
-
-(cherry picked from commit bb2a1af5f63d00c3ff178f3b44696189d9adf542)
 ---
  .github/workflows/tox.yml                     |   4 +-
  .sanity-ansible-ignore-2.9.txt                |  13 +
@@ -2912,10 +2910,10 @@ index 854ac0d..2490914 100644
      - include_tasks: verify-role-results.yml
  
 diff --git a/tests/tests_lvm_auto_size_cap.yml b/tests/tests_lvm_auto_size_cap.yml
-index fb17c23..8c754a6 100644
+index 30aa6a7..eae7ff3 100644
 --- a/tests/tests_lvm_auto_size_cap.yml
 +++ b/tests/tests_lvm_auto_size_cap.yml
-@@ -33,12 +33,12 @@
+@@ -35,12 +35,12 @@
              name: linux-system-roles.storage
            vars:
              storage_pools:
@@ -2934,7 +2932,7 @@ index fb17c23..8c754a6 100644
          - name: unreachable task
            fail:
              msg: UNREACH
-@@ -56,11 +56,11 @@
+@@ -58,11 +58,11 @@
          name: linux-system-roles.storage
        vars:
          storage_pools:
@@ -2951,7 +2949,7 @@ index fb17c23..8c754a6 100644
  
      - include_tasks: verify-role-results.yml
  
-@@ -69,12 +69,12 @@
+@@ -71,12 +71,12 @@
          name: linux-system-roles.storage
        vars:
          storage_pools:
@@ -2970,7 +2968,7 @@ index fb17c23..8c754a6 100644
  
      - include_tasks: verify-role-results.yml
  
-@@ -83,7 +83,7 @@
+@@ -85,7 +85,7 @@
          name: linux-system-roles.storage
        vars:
          storage_pools:
