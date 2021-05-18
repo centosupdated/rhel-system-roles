@@ -16,10 +16,18 @@ index f294101..7571066 100644
    command: /usr/sbin/semanage boolean -l -n -C
    register: selinux_role_boolean
 diff --git a/tests/tests_all_purge.yml b/tests/tests_all_purge.yml
-index 03dfe05..c686837 100644
+index 03dfe05..6775847 100644
 --- a/tests/tests_all_purge.yml
 +++ b/tests/tests_all_purge.yml
-@@ -14,7 +14,9 @@
+@@ -8,13 +8,17 @@
+       fcontext -a -t user_home_dir_t /tmp/test_dir
+       login -a -s staff_u sar-user
+ 
++  tags:
++    - 'tests::avc'
+   tasks:
+     - name: Install SELinux tool semanage on Fedora
+       package:
          name:
            - policycoreutils-python-utils
          state: present
@@ -47,8 +55,7 @@ diff --git a/tests/tests_boolean.yml b/tests/tests_boolean.yml
 index 47eafc0..2aa0025 100644
 --- a/tests/tests_boolean.yml
 +++ b/tests/tests_boolean.yml
-@@ -1,5 +1,6 @@
- 
+@@ -1,4 +1,5 @@
  - name: Check if selinux role sets SELinux booleans
 +  tags: tests::expfail
    hosts: all
@@ -80,9 +87,8 @@ diff --git a/tests/tests_login.yml b/tests/tests_login.yml
 index efa826d..c7ce462 100644
 --- a/tests/tests_login.yml
 +++ b/tests/tests_login.yml
-@@ -18,7 +18,7 @@
+@@ -18,6 +18,6 @@
            - { login: 'sar-user', seuser: 'staff_u', serange: 's0-s0:c0.c1023', state: 'present' }
- 
  
 -    - include: set_selinux_variables.yml
 +    - import_tasks: set_selinux_variables.yml
@@ -103,10 +109,18 @@ index 446f79d..7bb112e 100644
        set_fact:
          port_after: "{{ selinux_role_port.stdout }}"
 diff --git a/tests/tests_selinux_disabled.yml b/tests/tests_selinux_disabled.yml
-index afd23e4..706882f 100644
+index afd23e4..883dc6d 100644
 --- a/tests/tests_selinux_disabled.yml
 +++ b/tests/tests_selinux_disabled.yml
-@@ -18,7 +18,9 @@
+@@ -12,13 +12,17 @@
+       fcontext -a -t user_home_dir_t /tmp/test_dir
+       login -a -s staff_u sar-user
+ 
++  tags:
++    - 'tests::avc'
+   tasks:
+     - name: Install SELinux tool semanage on Fedora
+       package:
          name:
            - policycoreutils-python-utils
          state: present
@@ -157,6 +171,6 @@ index afd23e4..706882f 100644
 +            state: absent
 +
 +        - import_role:
-+            name: selinux
++            name: linux-system-roles.selinux
 +          vars:
 +            selinux_all_purge: true
