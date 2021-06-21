@@ -13,8 +13,8 @@ Name: linux-system-roles
 %endif
 Url: https://github.com/linux-system-roles/
 Summary: Set of interfaces for unified system management
-Version: 1.1.0
-Release: 1%{?dist}
+Version: 1.2.2
+Release: 3%{?dist}
 
 #Group: Development/Libraries
 License: GPLv3+ and MIT and BSD
@@ -54,17 +54,11 @@ BuildRequires: ansible >= 2.9.10
 %endif
 
 %if %{without ansible}
-# Empty command. We don't have ansible-galaxy.
-%define ansible_collection_build() tar -cf %{_tmppath}/%{collection_namespace}-%{collection_name}-%{version}.tar.gz .
-%else
-%define ansible_collection_build() ansible-galaxy collection build
-%endif
-
-%if %{without ansible}
+# We don't have ansible-galaxy.
 # Simply copy everything instead of galaxy-installing the built artifact.
-%define ansible_collection_install() mkdir -p %{buildroot}%{ansible_collection_files}/%{collection_name}; (cd %{buildroot}%{ansible_collection_files}/%{collection_name}; tar -xf %{_tmppath}/%{collection_namespace}-%{collection_name}-%{version}.tar.gz)
+%define ansible_collection_build_install() tar -cf %{_tmppath}/%{collection_namespace}-%{collection_name}-%{version}.tar.gz .; mkdir -p %{buildroot}%{ansible_collection_files}/%{collection_name}; (cd %{buildroot}%{ansible_collection_files}/%{collection_name}; tar -xf %{_tmppath}/%{collection_namespace}-%{collection_name}-%{version}.tar.gz)
 %else
-%define ansible_collection_install() ansible-galaxy collection install -n -p %{buildroot}%{_datadir}/ansible/collections %{collection_namespace}-%{collection_name}-%{version}.tar.gz
+%define ansible_collection_build_install() ansible-galaxy collection build; ansible-galaxy collection install -n -p %{buildroot}%{_datadir}/ansible/collections %{collection_namespace}-%{collection_name}-%{version}.tar.gz
 %endif
 
 # For each role, call either defcommit() or deftag(). The other macros
@@ -97,76 +91,76 @@ BuildRequires: ansible >= 2.9.10
 %%global rolestodir %%{?rolestodir} %%{roletodir%{1}}
 }
 
-%defcommit 1 bbf5784849d362cc3443fde8b09da26ea698a8ce
+%defcommit 1 33ca4faa031be745c6d12220aa04caa3a8f9451f
 %global rolename1 postfix
 #%%deftag 1 0.1
 
-%defcommit 2 557546f922886fc1e73012f2af08ec80fec82fe2
+%defcommit 2 62ff85a9c605a7c281d4dfb5a047f322245c63b5
 %global rolename2 selinux
 #%%deftag 2 1.1.1
 
-%defcommit 3 8a95989e158519ce4bebe10091c47ef88b29261b
+%defcommit 3 3f69039d5ff986a74ed76bc4419da7b2efb2992a
 %global rolename3 timesync
 #%%deftag 3 1.0.0
 
-%defcommit 4 77596fdd976c6160d6152c200a5432c609725a14
+%defcommit 4 02fc72b482e165472624b2f68eecd2ddce1d93b1
 %global rolename4 kdump
 #%%deftag 4 1.0.0
 
-%defcommit 5 0f5a882bcab58baba527015b7cde01c7c52d2254
+%defcommit 5 ae2d60a0b204f4a7ba1f27696f11d950dd882fda
 %global rolename5 network
 #%%deftag 5 1.0.0
 
-%defcommit 6 2c3eeb8b2dd898d8c589a0740c2ba9b707e4ed2c
+%defcommit 6 b3b456183edb7b8aa6ceff7ce667d8e22009ef6a
 %global rolename6 storage
 #%%deftag 6 1.2.2
 
-%defcommit 7 c9b2ee085ccc741b5a9fa8a4b2a7a2f8c8551579
+%defcommit 7 384718b020c50ae274230e9dc59fc11620e03537
 %global rolename7 metrics
 #%%deftag 7 0.1.0
 
-%defcommit 8 103d3996436c98dccf89e645378e76bd9add2abb
+%defcommit 8 2b9e53233ee3a68bdb532e62f289733e436a6106
 %global rolename8 tlog
 #%%deftag 8 1.1.0
 
-%defcommit 9 a8ab76f8076078763dacacf3384315c86b342d52
+%defcommit 9 9373303b98e09ef38df7afc8d06e5e55812096c7
 %global rolename9 kernel_settings
 #%%deftag 9 1.0.1
 
-%defcommit 10 07e08107e7ccba5822f8a7aaec1a2ff0a221bede
+%defcommit 10 20dd3e5520ca06dcccaa9b3f1fb428d055e0c23f
 %global rolename10 logging
 #%%deftag 10 0.2.0
 
-%defcommit 11 4dfc5e2aca74cb82f2a50eec7e975a2b78ad9678
+%defcommit 11 c57d0b1f3384c525738fa26ba4bdca485e162567
 %global rolename11 nbde_server
 #%%deftag 11 1.0.1
 
-%defcommit 12 19f06159582550c8463f7d8492669e26fbdf760b
+%defcommit 12 bef2fad5e365712d1f40e53662490ba2550a253f
 %global rolename12 nbde_client
 #%%deftag 12 1.0.1
 
-%defcommit 13 23f1a414ab022a506614c5be8eadf1708dc45b2b
+%defcommit 13 310fc53db04e8d3134524afb7a89b0477a2ffb83
 %global rolename13 certificate
 #%%deftag 13 1.0.1
 
-%defcommit 14 ff335b87017954c0b47bfe818700e0f1600b04db
+%defcommit 14 b2a9857ac661fa32e66666e444b73bfdb34cdf95
 %global rolename14 crypto_policies
 
 %global forgeorg15 https://github.com/willshersystems/
 %global repo15 ansible-sshd
 %global rolename15 sshd
-%defcommit 15 428d390668077f0baf5e88c5834ee810ae11113c
+%defcommit 15 32f9d0dda5a801cbefad09214ec2d88b6838b943
 
-%defcommit 16 54bec0855966cc3eed65b26a7c90962eb103d66d
+%defcommit 16 59b9fd7b25607d8bd33bdb082748955f2652846a
 %global rolename16 ssh
 
-%defcommit 17 d97f48a21002497e1ac1bd1385841f2939d7b840
+%defcommit 17 6e1e37f0097db23c8b804e520e272575e9714d5f
 %global rolename17 ha_cluster
 
-%defcommit 18 73e8f5e3b514a8e7a3637dc204d5c106adddeea7
+%defcommit 18 5f6cb73e6753fbdbb219b7d3079f0378b2d3bdb3
 %global rolename18 vpn
 
-%global mainid e9e30b03c0fe9387cb0ea8a5e7aac8313de2deef
+%global mainid 4e47b3809a4e6c1dcd9af57fee117d6df0c261ad
 Source: %{url}auto-maintenance/archive/%{mainid}/auto-maintenance-%{mainid}.tar.gz
 Source1: %{archiveurl1}
 Source2: %{archiveurl2}
@@ -191,29 +185,21 @@ Source18: %{archiveurl18}
 # Not used on Fedora.
 Source998: collection_readme.sh
 
-Patch21: selinux-tier1-tags.diff
-
-Patch31: timesync-tier1-tags.diff
-
-Patch41: rhel-system-roles-kdump-pr22.diff
-Patch42: kdump-tier1-tags.diff
-Patch43: kdump-meta-el8.diff
-Patch44: kdump-fix-newline.diff
-
-Patch51: network-epel-minimal.diff
-# Not suitable for upstream, since the files need to be executable there
-Patch52: network-tier1-tags.diff
-Patch53: network-disable-bondtests.diff
-Patch54: network-ansible-test.diff
-
-Patch61: storage-ansible-test.diff
+Patch51: network-tier1-tags.diff
+Patch52: network-disable-bondtests.diff
 
 BuildArch: noarch
 
-# These are needed for md2html.sh to build the documentation
-BuildRequires: asciidoc
+# Requirements for md2html.sh to build the documentation
+%if 0%{?fedora} || 0%{?rhel} >= 9
+BuildRequires: rubygem-kramdown-parser-gfm
+%else
 BuildRequires: pandoc
+BuildRequires: asciidoc
 BuildRequires: highlight
+%endif
+
+# Requirements for galaxy_transform.py
 BuildRequires: python3
 BuildRequires: python3-six
 BuildRequires: python3dist(ruamel.yaml)
@@ -259,26 +245,9 @@ for rolename in %{rolenames}; do
     mv "${ROLESTODIR[${rolename}]}" ${rolename}
 done
 
-cd %{rolename2}
-%patch21 -p1
-cd ..
-cd %{rolename3}
-%patch31 -p1
-cd ..
-cd %{rolename4}
-%patch41 -p1
-%patch42 -p1
-%patch43 -p1
-%patch44 -p1
-cd ..
 cd %{rolename5}
 %patch51 -p1
 %patch52 -p1
-%patch53 -p1
-%patch54 -p1
-cd ..
-cd %{rolename6}
-%patch61 -p1
 cd ..
 cd %{rolename15}
 sed -r -i -e "s/ansible-sshd/linux-system-roles.sshd/" tests/*.yml examples/*.yml
@@ -332,6 +301,16 @@ for role in %{rolenames}; do
         --namespace %{collection_namespace} --collection %{collection_name}
 done
 
+# copy requirements.txt and bindep.txt from auto-maintenance/lsr_role2collection
+if [ -f lsr_role2collection/collection_requirements.txt ]; then
+    cp lsr_role2collection/collection_requirements.txt \
+       .collections/ansible_collections/%{collection_namespace}/%{collection_name}/requirements.txt
+fi
+if [ -f lsr_role2collection/collection_bindep.txt ]; then
+    cp lsr_role2collection/collection_bindep.txt \
+       .collections/ansible_collections/%{collection_namespace}/%{collection_name}/bindep.txt
+fi
+
 rm -f .collections/ansible_collections/%{collection_namespace}/%{collection_name}/tests/sanity/ignore-2.9.txt
 # Merge .sanity-ansible-ignore-2.9-ROLENAME.txt into tests/sanity/ignore-2.9.txt
 mkdir -p .collections/ansible_collections/%{collection_namespace}/%{collection_name}/tests/sanity
@@ -350,16 +329,19 @@ rm -r .collections/ansible_collections/%{collection_namespace}/%{collection_name
 cp -p galaxy.yml lsr_role2collection/.ansible-lint \
     .collections/ansible_collections/%{collection_namespace}/%{collection_name}
 
-# converting README.md to README.html for collection
-readmes=".collections/ansible_collections/%{collection_namespace}/%{collection_name}/README.md"
-for role in %{rolenames}; do
-    readmes="${readmes} .collections/ansible_collections/%{collection_namespace}/%{collection_name}/roles/$role/README.md"
-done
-sh md2html.sh $readmes
+# Remove table of contents from logging README.md
+# It is not needed for html and AH/Galaxy
+sed -i -e 's/^\(## Table of Contents\)/## Background\n\1/' \
+  .collections/ansible_collections/%{collection_namespace}/%{collection_name}/roles/logging/README.md
+sed -i -e '/^## Table of Contents/,/^## Background/d' \
+  .collections/ansible_collections/%{collection_namespace}/%{collection_name}/roles/logging/README.md
 
-pushd .collections/ansible_collections/%{collection_namespace}/%{collection_name}/
-%ansible_collection_build
-popd
+# Remove internal links from readme files
+# They are not rendered properly on AH.
+for role in %{rolenames}; do
+    sed -r -i -e 's/\[([^[]+)\]\(#[^)]+\)/\1/g' \
+    .collections/ansible_collections/%{collection_namespace}/%{collection_name}/roles/$role/README.md
+done
 
 %install
 mkdir -p $RPM_BUILD_ROOT%{installbase}
@@ -425,28 +407,29 @@ rm $RPM_BUILD_ROOT%{installbase}/%{roleinstprefix}*/tests/.git*
 # must be updated if changing the file path
 
 pushd .collections/ansible_collections/%{collection_namespace}/%{collection_name}/
-%ansible_collection_install
+%ansible_collection_build_install
 popd
 
 mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/collection
 mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/collection/roles
 
 cp -p %{buildroot}%{ansible_collection_files}/%{collection_name}/README.md \
-   %{buildroot}%{ansible_collection_files}/%{collection_name}/README.html \
    $RPM_BUILD_ROOT%{_pkgdocdir}/collection
-# no html files in collection directory
-rm -f %{buildroot}%{ansible_collection_files}/%{collection_name}/README.html
 
 for rolename in %{rolenames}; do
   if [ -f %{buildroot}%{ansible_collection_files}/%{collection_name}/roles/${rolename}/README.md ]; then
     mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/collection/roles/${rolename}
     cp -p %{buildroot}%{ansible_collection_files}/%{collection_name}/roles/${rolename}/README.md \
-        %{buildroot}%{ansible_collection_files}/%{collection_name}/roles/${rolename}/README.html \
         $RPM_BUILD_ROOT%{_pkgdocdir}/collection/roles/${rolename}
-    # no html files in collection directory
-    rm -f %{buildroot}%{ansible_collection_files}/%{collection_name}/roles/${rolename}/README.html
   fi
 done
+
+# converting README.md to README.html for collection in $RPM_BUILD_ROOT%{_pkgdocdir}/collection
+readmes="$RPM_BUILD_ROOT%{_pkgdocdir}/collection/README.md"
+for role in %{rolenames}; do
+    readmes="${readmes} $RPM_BUILD_ROOT%{_pkgdocdir}/collection/roles/${role}/README.md"
+done
+sh md2html.sh $readmes
 
 %if %{with collection_artifact}
 # Copy collection artifact to /usr/share/ansible/collections/ for collection-artifact
@@ -559,6 +542,54 @@ fi
 %endif
 
 %changelog
+* Wed Jun 16 2021 Rich Megginson <rmeggins@redhat.com> - 1.2.2-3
+- Fix HTML rendering of internal links when using pandoc/asciidoc
+- Uses pandoc gfm instead of markdown_github
+  Resolves rhbz#1962976
+
+* Fri Jun 11 2021 Noriko Hosoi <nhosoi@redhat.com> - 1.2.2-2
+- Make spec file available for older versions of OSes.
+- Drop python3-six dependency which was used by lsr_role2collection.py.
+- Drop html files from rpm if the version has no markdown parser.
+- Drop unnecessary python scripts which include python3 only code, e.g.,
+  f-strings.
+- auto_maintenance - ability to convert "- ROLENAME" to "- FQCN" in the doc files such as README
+- auto_maintenance - lsr_role2collection.py - Adding encoding="utf-8" to open.
+  Resolves rhbz#1957876
+
+* Wed Jun  9 2021 Rich Megginson <rmeggins@redhat.com> - 1.2.2-1
+- fix kdump tests_ssh for basic smoke test
+  Resolves rhbz#1957876
+- ha_cluster - cannot read preshared key in binary format
+  Resolves rhbz#1952620
+- Add hybrid_e2e option to PTP domain
+  Resolves rhbz#1957849
+
+* Fri May 21 2021 Noriko Hosoi <nhosoi@redhat.com> - 1.2.1-1
+- fix logging README.html examples' rendering problems
+  Resolves rhbz#1962374
+- fix broken internal links in README.md files
+  Resolves rhbz#1962976
+
+* Mon May 17 2021 Sergei Petrosian <spetrosi@redhat.com> - 1.2.0-2
+- Add BuildRequires: rubygem-kramdown for Fedora and RHEL >= 9
+
+* Fri May 14 2021 Rich Megginson <rmeggins@redhat.com> - 1.2.0-1
+- rebase roles to latest upstream
+  Resolves rhbz#1957876
+- use FQRN in postfix README
+  Resolves rhbz#1958963
+- use relayhost in postfix README
+  Resolves rhbz#1866544
+- network - Add support for ETHTOOL Ring option
+  Resolves rhbz#1959649
+- storage: calltrace observed when set type: partition for storage_pools
+  Resolves rhbz#1854187
+
+* Thu May 13 2021 Noriko Hosoi <nhosoi@redhat.com> - 1.1.0-2
+- Dependencies in the collection packaging
+  Resolves rhbz#1954747
+
 * Wed Apr 14 2021 Rich Megginson <rmeggins@redhat.com> - 1.1.0-1
 - rebase timesync role to latest upstream
   Resolves rhbz#1937938
