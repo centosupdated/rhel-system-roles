@@ -9,7 +9,7 @@ SOURCES/logging-1.3.1.tar.gz
 SOURCES/metrics-1.2.3.tar.gz
 SOURCES/nbde_client-1.0.4.tar.gz
 SOURCES/nbde_server-1.0.3.tar.gz
-SOURCES/network-85b75b6c8cca13f40fb356540bd8aa05d5ca820f.tar.gz
+SOURCES/network-245ff58e25b0aaecdb59e65d24b19f4a1797798d.tar.gz
 SOURCES/postfix-1.0.0.tar.gz
 SOURCES/selinux-1.2.3.tar.gz
 SOURCES/ssh-1.0.2.tar.gz
