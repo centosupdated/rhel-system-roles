@@ -13,7 +13,7 @@ df2381874aac396f5143cb6ed3e35daabaae4c4b SOURCES/metrics-1.2.3.tar.gz
 609a44ce29de5786eaab9b8b4f0c3b0f2586a525 SOURCES/postfix-1.0.0.tar.gz
 9e060a747dda947cc87321bf472db9ecf37912a0 SOURCES/selinux-1.2.3.tar.gz
 3fa7da323b39ad6555d5232aa5fb4b7dd173c01c SOURCES/ssh-1.0.2.tar.gz
-c29af72feb6d37b5ad12273f759bdf447550ad54 SOURCES/storage-1.4.0.tar.gz
+c1f6197f50c3e241f8272055fe00c92c481ee7af SOURCES/storage-1.4.1.tar.gz
 ba01428f0812c5780d8c1c839d53f2b76ff4e9d6 SOURCES/timesync-1.5.0.tar.gz
 67a587cad5bf1716931556844a592ea348a70e5c SOURCES/tlog-1.1.1.tar.gz
 bc5dd7ab2f823c394a14c1074c709497c3d31a74 SOURCES/vpn-1.1.0.tar.gz

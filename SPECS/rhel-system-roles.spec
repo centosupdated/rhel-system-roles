@@ -21,7 +21,7 @@ Name: linux-system-roles
 %endif
 Url: https://github.com/linux-system-roles
 Summary: Set of interfaces for unified system management
-Version: 1.4.1
+Version: 1.4.2
 Release: 1%{?dist}
 
 #Group: Development/Libraries
@@ -129,7 +129,7 @@ BuildRequires: ansible >= 2.9.10
 
 #%%defcommit 6 b3b456183edb7b8aa6ceff7ce667d8e22009ef6a
 %global rolename6 storage
-%deftag 6 1.4.0
+%deftag 6 1.4.1
 
 #%%defcommit 7 0673d842fb32c437501e2aada2e38921da98e115
 %global rolename7 metrics
@@ -613,6 +613,11 @@ fi
 %endif
 
 %changelog
+* Thu Jul 15 2021 Rich Megginson <rmeggins@redhat.com> - 1.4.2-1
+- storage - relabel doesn't support - Fixed volume relabeling
+  Resolves rhbz#1876315 (EL8)
+  Resolves rhbz#1982841 (EL9)
+
 * Fri Jul  9 2021 Rich Megginson <rmeggins@redhat.com> - 1.4.1-1
 - network - Re-running the network system role results in "changed: true" when nothing has actually changed
   Resolves rhbz#1943384
