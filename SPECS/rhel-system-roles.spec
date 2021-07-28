@@ -21,7 +21,7 @@ Name: linux-system-roles
 %endif
 Url: https://github.com/linux-system-roles
 Summary: Set of interfaces for unified system management
-Version: 1.4.2
+Version: 1.5.1
 Release: 1%{?dist}
 
 #Group: Development/Libraries
@@ -123,7 +123,7 @@ BuildRequires: ansible >= 2.9.10
 %global rolename4 kdump
 %deftag 4 1.0.5
 
-%defcommit 5 245ff58e25b0aaecdb59e65d24b19f4a1797798d
+%defcommit 5 e10919ec62ce5efbc8d405c3d25c1e45e26d6b48
 %global rolename5 network
 #%%deftag 5 1.0.0
 
@@ -161,7 +161,7 @@ BuildRequires: ansible >= 2.9.10
 
 #%%defcommit 14 b2a9857ac661fa32e66666e444b73bfdb34cdf95
 %global rolename14 crypto_policies
-%deftag 14 1.0.1
+%deftag 14 1.1.0
 
 %global forgeorg15 https://github.com/willshersystems
 %global repo15 ansible-sshd
@@ -175,7 +175,7 @@ BuildRequires: ansible >= 2.9.10
 
 #%%defcommit 17 f901239cb91878719c9e7461760ef8d4789d626d
 %global rolename17 ha_cluster
-%deftag 17 1.1.1
+%deftag 17 1.2.0
 
 #%%defcommit 18 5f6cb73e6753fbdbb219b7d3079f0378b2d3bdb3
 %global rolename18 vpn
@@ -613,6 +613,25 @@ fi
 %endif
 
 %changelog
+* Fri Jul 23 2021 Fedora Release Engineering <releng@fedoraproject.org> - 1.5.1-1
+- Error: device becoming unmanaged and pytest not reproducible in tests_integration_pytest.yl
+  Resolves rhbz#1985382 (EL9)
+  Resolves rhbz#1932699 (EL8)
+- EPEL yum repository configuration for tests
+  Rebasing to latest picks up this fix - see rhel7 bz1980439
+- connections: workaround DeprecationWarning for NM.SettingEthtool.set_feature()
+  Rebasing to latest picks up this fix
+
+* Thu Jul 15 2021 Rich Megginson <rmeggins@redhat.com> - 1.5.0-1
+- ha_cluster - add pacemaker cluster properties configuration
+  Resolves rhbz#1982913 (EL8)
+  Resolves rhbz#1982906 (EL9)
+
+* Thu Jul 15 2021 Rich Megginson <rmeggins@redhat.com> - 1.4.3-1
+- crypto_policies - rename 'policy modules' to 'subpolicies'
+  Resolves rhbz#1982896 (EL9)
+  Resolves rhbz#1982897 (EL8)
+
 * Thu Jul 15 2021 Rich Megginson <rmeggins@redhat.com> - 1.4.2-1
 - storage - relabel doesn't support - Fixed volume relabeling
   Resolves rhbz#1876315 (EL8)
