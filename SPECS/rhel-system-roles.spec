@@ -21,7 +21,7 @@ Name: linux-system-roles
 %endif
 Url: https://github.com/linux-system-roles
 Summary: Set of interfaces for unified system management
-Version: 1.5.1
+Version: 1.6.6
 Release: 1%{?dist}
 
 #Group: Development/Libraries
@@ -123,17 +123,17 @@ BuildRequires: ansible >= 2.9.10
 %global rolename4 kdump
 %deftag 4 1.0.5
 
-%defcommit 5 e10919ec62ce5efbc8d405c3d25c1e45e26d6b48
+%defcommit 5 b08a0b3748ee87aa3bdbcf1f0b7e41ef4971bbee
 %global rolename5 network
 #%%deftag 5 1.0.0
 
 #%%defcommit 6 b3b456183edb7b8aa6ceff7ce667d8e22009ef6a
 %global rolename6 storage
-%deftag 6 1.4.1
+%deftag 6 1.5.2
 
 #%%defcommit 7 0673d842fb32c437501e2aada2e38921da98e115
 %global rolename7 metrics
-%deftag 7 1.2.3
+%deftag 7 1.2.4
 
 #%%defcommit 8 2b9e53233ee3a68bdb532e62f289733e436a6106
 %global rolename8 tlog
@@ -141,11 +141,11 @@ BuildRequires: ansible >= 2.9.10
 
 #%%defcommit 9 9373303b98e09ef38df7afc8d06e5e55812096c7
 %global rolename9 kernel_settings
-%deftag 9 1.0.3
+%deftag 9 1.0.4
 
 #%%defcommit 10 20dd3e5520ca06dcccaa9b3f1fb428d055e0c23f
 %global rolename10 logging
-%deftag 10 1.3.1
+%deftag 10 1.4.1
 
 #%%defcommit 11 c57d0b1f3384c525738fa26ba4bdca485e162567
 %global rolename11 nbde_server
@@ -157,7 +157,7 @@ BuildRequires: ansible >= 2.9.10
 
 #%%defcommit 13 310fc53db04e8d3134524afb7a89b0477a2ffb83
 %global rolename13 certificate
-%deftag 13 1.0.3
+%deftag 13 1.0.5
 
 #%%defcommit 14 b2a9857ac661fa32e66666e444b73bfdb34cdf95
 %global rolename14 crypto_policies
@@ -167,7 +167,7 @@ BuildRequires: ansible >= 2.9.10
 %global repo15 ansible-sshd
 %global rolename15 sshd
 #%%defcommit 15 32f9d0dda5a801cbefad09214ec2d88b6838b943
-%deftag 15 v0.13.0
+%deftag 15 v0.13.1
 
 #%%defcommit 16 59b9fd7b25607d8bd33bdb082748955f2652846a
 %global rolename16 ssh
@@ -318,6 +318,8 @@ rm %{rolename5}/tests/playbooks/roles
 # when python2 is default python.
 rm %{rolename5}/scripts/print_all_options.py
 rm %{rolename5}/tests/ensure_provider_tests.py
+# Drop storage tests/scripts
+rm -rf %{rolename6}/tests/scripts
 
 # transform ambiguous #!/usr/bin/env python shebangs to python3 to stop brp-mangle-shebangs complaining
 find -type f -executable -name '*.py' -exec \
@@ -613,6 +615,60 @@ fi
 %endif
 
 %changelog
+* Fri Aug 06 2021 Rich Megginson <rmeggins@redhat.com> - 1.6.6-1
+- logging, certificate - Instead of the archive module, use "tar" command for backup.
+  Resolves rhbz#1984182 (EL9)
+  Resolves rhbz#1987096 (EL8)
+- logging - Add a support for list value to server_host in the elasticsearch output
+  Resolves rhbz#1986460 (EL9)
+  Resolves rhbz#1986463 (EL8)
+- logging - tests_relp.yml; Can't detect any of the required Python libraries cryptography (>= 1.2.3) or PyOpenSSL (>= 0.6)
+  Resolves rhbz#1989962 (EL9)
+  Resolves rhbz#1990142 (EL8)
+
+* Fri Aug 06 2021 Rich Megginson <rmeggins@redhat.com> - 1.6.5-1
+- kernel_settings - Disable bootloader testing on EL9
+  Resolves rhbz#1991017
+
+* Tue Aug 03 2021 Rich Megginson <rmeggins@redhat.com> - 1.6.4-1
+- sshd - support for rhel9 managed hosts
+  Resolves rhbz#1989221 (EL9)
+  Resolves rhbz#1989638 (EL8)
+
+* Tue Aug 03 2021 Rich Megginson <rmeggins@redhat.com> - 1.6.3-1
+- storage - tag tests that use NVME and SCSI
+  Resolves rhbz#1989211 (EL9)
+  Resolves rhbz#1989638 (EL8)
+
+* Fri Jul 30 2021 Rich Megginson <rmeggins@redhat.com> - 1.6.2-1
+- metrics - Grafana dashboard not working after metrics role run unless services manually restarted
+  Resolves rhbz#1984150 (EL9)
+  Resolves rhbz#1978357 (EL8)
+
+* Thu Jul 29 2021 Rich Megginson <rmeggins@redhat.com> - 1.6.1-1
+- network - tests_provider_nm.yml fails with an error: Failure in test 'I can manage a veth interface with NM after I managed it with initscripts.
+  Resolves rhbz#1935919
+- network - _initscripts tests fail because "No package network-scripts available."
+  Resolves rhbz#1935916
+- network - Test tests_bond_initscripts.yml failed to create interface
+  Resolves rhbz#1980870
+- storage - covscan error - DEADCODE - vdopool if create_vdo else parent
+  Resolves rhbz#1985571 (EL9)
+  Resolves rhbz#1985572 (EL8)
+- network - network: tests_bond_initscripts.yml leaves behind unusable resolv.conf in CI
+  Resolves rhbz#1915017
+
+* Wed Jul 28 2021 Rich Megginson <rmeggins@redhat.com> - 1.6.0-1
+- network - Skip tests on RHEL9 that use hostapd
+  Resolves rhbz#1945348
+- network - Fix the bond test on DHCP
+  Resolves rhbz#1918252
+- storage - Add support for percentage-based volume sizes
+  Resolves rhbz#1984583 (EL9)
+  Resolves rhbz#1894642 (EL8)
+- storage -storage_test_actual_size != storage_test_requested_size observed with tests_lvm_auto_size_cap.yml
+  Resolves rhbz#1986284 (EL8)
+
 * Fri Jul 23 2021 Fedora Release Engineering <releng@fedoraproject.org> - 1.5.1-1
 - Error: device becoming unmanaged and pytest not reproducible in tests_integration_pytest.yl
   Resolves rhbz#1985382 (EL9)
