@@ -21,7 +21,7 @@ Name: linux-system-roles
 %endif
 Url: https://github.com/linux-system-roles
 Summary: Set of interfaces for unified system management
-Version: 1.7.1
+Version: 1.7.2
 Release: 1%{?dist}
 
 #Group: Development/Libraries
@@ -145,7 +145,7 @@ BuildRequires: ansible >= 2.9.10
 
 #%%defcommit 10 20dd3e5520ca06dcccaa9b3f1fb428d055e0c23f
 %global rolename10 logging
-%deftag 10 1.5.0
+%deftag 10 1.5.1
 
 #%%defcommit 11 c57d0b1f3384c525738fa26ba4bdca485e162567
 %global rolename11 nbde_server
@@ -616,6 +616,11 @@ fi
 %endif
 
 %changelog
+* Tue Aug 24 2021 Rich Megginson <rmeggins@redhat.com> - 1.7.2-1
+- logging - Update the certificates copy tasks
+  Resolves rhbz#1996777 (EL9)
+  Resolves rhbz#1994580 (EL8)
+
 * Mon Aug 16 2021 Rich Megginson <rmeggins@redhat.com> - 1.7.1-1
 - metrics - the bpftrace role does not properly configure bpftrace agent
   Resolves rhbz#1994180 (EL9)
