@@ -1,91 +1,268 @@
+%if 0%{?rhel} && ! 0%{?epel}
+%bcond_with ansible
+%else
+%bcond_without ansible
+%endif
+
+%bcond_with collection_artifact
+
+%if 0%{?fedora} || 0%{?rhel} >= 8
+%bcond_without html
+%else
+# pandoc is not supported in rhel 7 and older,
+# which is needed for converting .md to .html.
+%bcond_with html
+%endif
+
 %if 0%{?rhel}
 Name: rhel-system-roles
 %else
 Name: linux-system-roles
 %endif
+Url: https://github.com/linux-system-roles/
 Summary: Set of interfaces for unified system management
-Version: 1.0
-Release: 12%{?dist}
+Version: 1.0.1
+Release: 4%{?dist}
 
 #Group: Development/Libraries
 License: GPLv3+ and MIT and BSD
-%if 0%{?rhel}
+%global installbase %{_datadir}/linux-system-roles
+%global _pkglicensedir %{_licensedir}/%{name}
 %global rolealtprefix linux-system-roles.
-%endif
 %global roleprefix %{name}.
-%global _python_bytecompile_errors_terminate_build 0
+%global roleinstprefix %{nil}
+%global rolealtrelpath ../../linux-system-roles/
+%if 0%{?rhel}
+%global roleinstprefix %{roleprefix}
+%global installbase %{_datadir}/ansible/roles
+%global rolealtrelpath %{nil}
+%endif
+
+%if 0%{?rhel}
+%global collection_namespace redhat
+%global collection_name rhel_system_roles
+%else
+%global collection_namespace fedora
+%global collection_name linux_system_roles
+%endif
+%global subrole_prefix "private_${role}_subrole_"
+
+%global collection_version %{version}
+
+# Helper macros originally from macros.ansible by Igor Raits <ignatenkobrain>
+# Not available on RHEL, so we must define those macros locally here without using ansible-galaxy
+
+# Not used (yet). Could be made to point to AH in RHEL - but what about CentOS Stream?
+#%%{!?ansible_collection_url:%%define ansible_collection_url() https://galaxy.ansible.com/%%{collection_namespace}/%%{collection_name}}
+
+%if 0%{?fedora} || 0%{?rhel} >= 8
+%{!?ansible_collection_files:%define ansible_collection_files %{_datadir}/ansible/collections/ansible_collections/%{collection_namespace}}
+%else
+# Define undefined macro using "!?ansible_collection_files:..." does not work for rhel-7
+%if %{?ansible_collection_files:0}%{!?ansible_collection_files:1}
+%define ansible_collection_files %{_datadir}/ansible/collections/ansible_collections/%{collection_namespace}
+%endif
+%endif
+
+
+%if %{with ansible}
+BuildRequires: ansible >= 2.9.10
+%endif
+
+%if %{without ansible}
+# We don't have ansible-galaxy.
+# Simply copy everything instead of galaxy-installing the built artifact.
+%define ansible_collection_build_install() tar -cf %{_tmppath}/%{collection_namespace}-%{collection_name}-%{version}.tar.gz .; mkdir -p %{buildroot}%{ansible_collection_files}/%{collection_name}; (cd %{buildroot}%{ansible_collection_files}/%{collection_name}; tar -xf %{_tmppath}/%{collection_namespace}-%{collection_name}-%{version}.tar.gz)
+%else
+%define ansible_collection_build_install() ansible-galaxy collection build; ansible-galaxy collection install -n -p %{buildroot}%{_datadir}/ansible/collections %{collection_namespace}-%{collection_name}-%{version}.tar.gz
+%endif
 
 # For each role, call either defcommit() or deftag(). The other macros
 # (%%id and %%shortid) can be then used in the same way in both cases.
 # This way  the rest of the spec file des not need to know whether we are
 # dealing with a tag or a commit.
-%define defcommit() %{expand:%%global id%{1} %{2}
-%%global shortid%{1} %%(c=%%{id%{1}}; echo ${c:0:7})
+%global archiveext tar.gz
+# list of role names
+%global rolenames %nil
+# list of assignments that can be used to populate a bash associative array variable
+%global rolestodir %nil
+%define getarchivedir() %(p=%{basename:%{S:%{1}}}; echo ${p%%.%{archiveext}})
+
+%define defcommit() %{expand:%%global ref%{1} %{2}
+%%global shortcommit%{1} %%(c=%%{ref%{1}}; echo ${c:0:7})
+%%global extractdir%{1} %%{expand:%%getarchivedir %{1}}
+%%{!?repo%{1}:%%global repo%{1} %%{rolename%{1}}}
+%%global archiveurl%{1} %%{?forgeorg%{1}}%%{!?forgeorg%{1}:%%{url}}%%{repo%{1}}/archive/%%{ref%{1}}/%%{repo%{1}}-%%{ref%{1}}.tar.gz
+%%global rolenames %%{?rolenames} %%{rolename%{1}}
+%%global roletodir%{1} [%{rolename%{1}}]="%{extractdir%{1}}"
+%%global rolestodir %%{?rolestodir} %{roletodir%{1}}
 }
 
-%define deftag() %{expand:%%global id%{1} %{2}
-%%global shortid%{1} %{2}
+%define deftag() %{expand:%%global ref%{1} %{2}
+%%global extractdir%{1} %%{expand:%%getarchivedir %{1}}
+%%{!?repo%{1}:%%global repo%{1} %%{rolename%{1}}}
+%%global archiveurl%{1} %%{?forgeorg%{1}}%%{!?forgeorg%{1}:%%{url}}%%{repo%{1}}/archive/%%{ref%{1}}/%%{repo%{1}}-%%{ref%{1}}.tar.gz
+%%global rolenames %%{?rolenames} %%{rolename%{1}}
+%%global roletodir%{1} [%{rolename%{1}}]="%{extractdir%{1}}"
+%%global rolestodir %%{?rolestodir} %%{roletodir%{1}}
 }
-
-%defcommit 0 0c2bb286bbc1b73d728226924e0010c0fa1ce30a
-%global rolename0 kdump
-#%%deftag 0 1.0.0
 
 #%%defcommit 1 43eec5668425d295dce3801216c19b1916df1f9b
 %global rolename1 postfix
 %deftag 1 0.1
 
-%defcommit 2 6cd1ec8fdebdb92a789b14e5a44fe77f0a3d8ecd
+#%%defcommit 2 6cd1ec8fdebdb92a789b14e5a44fe77f0a3d8ecd
 %global rolename2 selinux
-#%%deftag 2 1.0.0
+%deftag 2 1.1.1
 
-#%%defcommit 3 924650d0cd4117f73a7f0413ab745a8632bc5cec
+%defcommit 3 924650d0cd4117f73a7f0413ab745a8632bc5cec
 %global rolename3 timesync
-%deftag 3 1.0.2
+#%%deftag 3 1.0.0
 
-%defcommit 5 3fc15de068f0ba3586f899f2592476aec9f5dc18
+%defcommit 4 77596fdd976c6160d6152c200a5432c609725a14
+%global rolename4 kdump
+#%%deftag 4 1.0.0
+
+%defcommit 5 bda206d45c87ee8c1a5284de84f5acf5e629de97
 %global rolename5 network
-#%%deftag 5 1.1.0
+#%%deftag 5 1.0.0
 
+%defcommit 6 485de47b0dc0787aea077ba448ecb954f53e40c4
 %global rolename6 storage
-%deftag 6 1.1.0
+#%%deftag 6 1.2.2
 
-Source: https://github.com/linux-system-roles/%{rolename0}/archive/%{id0}.tar.gz#/%{rolename0}-%{shortid0}.tar.gz
-Source1: https://github.com/linux-system-roles/%{rolename1}/archive/%{id1}.tar.gz#/%{rolename1}-%{shortid1}.tar.gz
-Source2: https://github.com/linux-system-roles/%{rolename2}/archive/%{id2}.tar.gz#/%{rolename2}-%{shortid2}.tar.gz
-Source3: https://github.com/linux-system-roles/%{rolename3}/archive/%{id3}.tar.gz#/%{rolename3}-%{shortid3}.tar.gz
-Source5: https://github.com/linux-system-roles/%{rolename5}/archive/%{id5}.tar.gz#/%{rolename5}-%{shortid5}.tar.gz
-Source6: https://github.com/linux-system-roles/%{rolename6}/archive/%{id6}.tar.gz#/%{rolename6}-%{shortid6}.tar.gz
+%defcommit 7 e81b2650108727f38b1c856699aad26af0f44a46
+%global rolename7 metrics
+#%%deftag 7 0.1.0
 
-%if "%{roleprefix}" != "linux-system-roles."
-Patch1: rhel-system-roles-%{rolename1}-prefix.diff
-Patch2: rhel-system-roles-%{rolename2}-prefix.diff
-Patch3: rhel-system-roles-%{rolename3}-prefix.diff
-Patch5: rhel-system-roles-%{rolename5}-prefix.diff
-Patch6: rhel-system-roles-%{rolename6}-prefix.diff
-%endif
+#%%defcommit 8 cfa70b6b5910b3198aba2679f8fc36aad45ca45a
+%global rolename8 tlog
+%deftag 8 1.1.0
+
+%defcommit 9 4c81fd1380712ab0641b6837f092dd9caeeae0a6
+%global rolename9 kernel_settings
+#%%deftag 9 1.0.1
+
+%defcommit 10 07e08107e7ccba5822f8a7aaec1a2ff0a221bede
+%global rolename10 logging
+#%%deftag 10 0.2.0
+
+%defcommit 11 4dfc5e2aca74cb82f2a50eec7e975a2b78ad9678
+%global rolename11 nbde_server
+#%%deftag 11 1.0.1
+
+%defcommit 12 19f06159582550c8463f7d8492669e26fbdf760b
+%global rolename12 nbde_client
+#%%deftag 12 1.0.1
+
+%defcommit 13 0376ceece57882ade8ffaf431b7866aae3e7fed1
+%global rolename13 certificate
+#%%deftag 13 1.0.1
+
+%defcommit 14 2e2941c5545571fc8bc494099bdf970f498b9d38
+%global rolename14 crypto_policies
+
+%global forgeorg15 https://github.com/willshersystems/
+%global repo15 ansible-sshd
+%global rolename15 sshd
+%defcommit 15 e1de59b3c54e9d48a010eeca73755df339c7e628
+
+%defcommit 16 21adc637511db86b5ba279a70a7301ef3a170669
+%global rolename16 ssh
+
+%defcommit 17 779bb78559de58bb5a1f25a4b92039c373ef59a4
+%global rolename17 ha_cluster
+
+%global mainid 4e47b3809a4e6c1dcd9af57fee117d6df0c261ad
+Source: %{url}auto-maintenance/archive/%{mainid}/auto-maintenance-%{mainid}.tar.gz
+Source1: %{archiveurl1}
+Source2: %{archiveurl2}
+Source3: %{archiveurl3}
+Source4: %{archiveurl4}
+Source5: %{archiveurl5}
+Source6: %{archiveurl6}
+Source7: %{archiveurl7}
+Source8: %{archiveurl8}
+Source9: %{archiveurl9}
+Source10: %{archiveurl10}
+Source11: %{archiveurl11}
+Source12: %{archiveurl12}
+Source13: %{archiveurl13}
+Source14: %{archiveurl14}
+Source15: %{archiveurl15}
+Source16: %{archiveurl16}
+Source17: %{archiveurl17}
+
+# Script to convert the collection README to Automation Hub.
+# Not used on Fedora.
+Source998: collection_readme.sh
 
 Patch11: rhel-system-roles-postfix-pr5.diff
-Patch101: rhel-system-roles-kdump-pr22.diff
-
-Patch102: kdump-tier1-tags.diff
+Patch12: postfix-meta-el8.diff
 
 Patch21: selinux-tier1-tags.diff
+Patch22: selinux-bz-1926947-no-variable-named-present.diff
+Patch23: selinux-ansible-test-issues.diff
 
 Patch31: timesync-tier1-tags.diff
+Patch32: timesync-ansible-test-issues.diff
 
+Patch41: rhel-system-roles-kdump-pr22.diff
+Patch42: kdump-tier1-tags.diff
+Patch43: kdump-meta-el8.diff
+Patch44: kdump-fix-newline.diff
+
+Patch51: network-epel-minimal.diff
+# Not suitable for upstream, since the files need to be executable there
+Patch52: network-permissions.diff
 Patch53: network-tier1-tags.diff
-Patch54: network-nm-reload-profile.diff
+Patch55: network-disable-bondtests.diff
+Patch56: network-pr353.diff
+Patch57: network-ansible-test.diff
+Patch58: network-epel-enable.diff
 
-# PR#64
-Patch62: storage-common-fixes.diff
+Patch62: storage-partition-name.diff
+Patch63: storage-no-disks-existing.diff
+Patch64: storage-trim-volume-size.diff
+Patch65: storage-ansible-test.diff
 
-Url: https://github.com/linux-system-roles/
+Patch71: metrics-mssql-x86.diff
+
+Patch151: sshd-example.diff
+Patch152: sshd-work-on-ansible28-jinja27.diff
+
 BuildArch: noarch
 
-Requires: python2-jmespath
+%if %{with html}
+# Requirements for md2html.sh to build the documentation
+%if 0%{?fedora} || 0%{?rhel} >= 9
+BuildRequires: rubygem-kramdown-parser-gfm
+%else
+BuildRequires: pandoc
+BuildRequires: asciidoc
+BuildRequires: highlight
+%endif
+%endif
+
+# Requirements for galaxy_transform.py
+BuildRequires: python3
+%if 0%{?fedora} || 0%{?rhel} >= 8
+BuildRequires: python3dist(ruamel.yaml)
+
+Requires: python3-jmespath
+%else
+BuildRequires: python3-ruamel-yaml
+
+Requires: python-jmespath
+%endif
 
 Obsoletes: rhel-system-roles-techpreview < 1.0-3
+
+%if %{undefined __ansible_provides}
+Provides: ansible-collection(%{collection_namespace}.%{collection_name}) = %{collection_version}
+%endif
+# be compatible with the usual Fedora Provides:
+Provides: ansible-collection-%{collection_namespace}-%{collection_name} = %{version}-%{release}
 
 # We need to put %%description within the if block to avoid empty
 # lines showing up.
@@ -101,178 +278,410 @@ consistent configuration interface for managing multiple versions
 of Fedora, Red Hat Enterprise Linux & CentOS.
 %endif
 
+%if %{with collection_artifact}
+%package collection-artifact
+Summary: Collection artifact to import to Automation Hub / Ansible Galaxy
+
+%description collection-artifact
+Collection artifact for %{name}. This package contains %{collection_namespace}-%{collection_name}-%{version}.tar.gz
+%endif
+
 %prep
-%setup -qc -a1 -a2 -a3 -a5 -a6
-cd %{rolename0}-%{id0}
-%patch101 -p1
-%patch102 -p1
-cd ..
-cd %{rolename1}-%{id1}
-%if "%{roleprefix}" != "linux-system-roles."
-%patch1 -p1
-%endif
+%setup -q -a1 -a2 -a3 -a4 -a5 -a6 -a7 -a8 -a9 -a10 -a11 -a12 -a13 -a14 -a15 -a16 -a17 -n %{getarchivedir 0}
+
+declare -A ROLESTODIR=(%{rolestodir})
+for rolename in %{rolenames}; do
+    mv "${ROLESTODIR[${rolename}]}" ${rolename}
+done
+
+cd %{rolename1}
 %patch11 -p1
+%patch12 -p1
 cd ..
-cd %{rolename2}-%{id2}
-%if "%{roleprefix}" != "linux-system-roles."
-%patch2 -p1
-%endif
+cd %{rolename2}
 %patch21 -p1
+%patch22 -p1
+%patch23 -p1
 cd ..
-cd %{rolename3}-%{id3}
-%if "%{roleprefix}" != "linux-system-roles."
-%patch3 -p1
-%endif
+cd %{rolename3}
 %patch31 -p1
+%patch32 -p1
 cd ..
-cd %{rolename5}-%{id5}
-%if "%{roleprefix}" != "linux-system-roles."
-%patch5 -p1
-%endif
+cd %{rolename4}
+%patch41 -p1
+%patch42 -p1
+%patch43 -p1
+%patch44 -p1
+cd ..
+cd %{rolename5}
+%patch51 -p1
+%patch52 -p1
 %patch53 -p1
-%patch54 -p1
+%patch55 -p1
+%patch56 -p1
+%patch57 -p1
+%patch58 -p1
 cd ..
-cd %{rolename6}-%{id6}
-%if "%{roleprefix}" != "linux-system-roles."
-%patch6 -p1
-%endif
+cd %{rolename6}
 %patch62 -p1
+%patch63 -p1
+%patch64 -p1
+%patch65 -p1
 cd ..
+cd %{rolename7}
+%patch71 -p1
+cd ..
+cd %{rolename15}
+%patch151 -p1
+%patch152 -p1
+sed -r -i -e "s/ansible-sshd/linux-system-roles.sshd/" tests/*.yml examples/*.yml
+sed -r -i  -e "s/ willshersystems.sshd/ linux-system-roles.sshd/" tests/*.yml examples/*.yml README.md
+cd ..
+
+# Replacing "linux-system-roles.rolename" with "rhel-system-roles.rolename" in each role
+%if "%{roleprefix}" != "linux-system-roles."
+for rolename in %{rolenames}; do
+    find $rolename -type f -exec \
+         sed "s/linux-system-roles[.]${rolename}\\>/%{roleprefix}${rolename}/g" -i {} \;
+done
+%endif
+
+# Removing symlinks in tests/roles
+for rolename in %{rolenames}; do
+    if [ -d ${rolename}/tests/roles ]; then
+        find ${rolename}/tests/roles -type l -exec rm {} \;
+        if [ -d ${rolename}/tests/roles/linux-system-roles.${rolename} ]; then
+            rm -r ${rolename}/tests/roles/linux-system-roles.${rolename}
+        fi
+    fi
+done
+rm %{rolename5}/tests/modules
+rm %{rolename5}/tests/module_utils
+rm %{rolename5}/tests/playbooks/roles
+# Drop network/{scripts/print_all_options.py,tests/ensure_provider_tests.py}
+# from rpm. These 2 files fail in brp-python-bytecompile due to f-strings
+# when python2 is default python.
+rm %{rolename5}/scripts/print_all_options.py
+rm %{rolename5}/tests/ensure_provider_tests.py
+
+# transform ambiguous #!/usr/bin/env python shebangs to python3 to stop brp-mangle-shebangs complaining
+find -type f -executable -name '*.py' -exec \
+     sed -i -r -e '1s@^(#! */usr/bin/env python)(\s|$)@#\13\2@' '{}' +
 
 %build
+%if %{with html}
+readmes=""
+for role in %{rolenames}; do
+    readmes="${readmes} $role/README.md"
+done
+sh md2html.sh $readmes
+%endif
+
+mkdir .collections
+%if 0%{?rhel}
+# Convert the upstream collection readme to the downstream one
+%{SOURCE998} lsr_role2collection/collection_readme.md
+%endif
+./galaxy_transform.py "%{collection_namespace}" "%{collection_name}" "%{collection_version}" "Red Hat Enterprise Linux System Roles Ansible Collection" > galaxy.yml.tmp
+mv galaxy.yml.tmp galaxy.yml
+
+for role in %{rolenames}; do
+    python3 lsr_role2collection.py --role "$role" --src-path "$role" \
+        --src-owner %{name} --subrole-prefix %{subrole_prefix} --dest-path .collections \
+        --readme lsr_role2collection/collection_readme.md \
+        --namespace %{collection_namespace} --collection %{collection_name}
+done
+
+# copy requirements.txt and bindep.txt from auto-maintenance/lsr_role2collection
+if [ -f lsr_role2collection/collection_requirements.txt ]; then
+    cp lsr_role2collection/collection_requirements.txt \
+       .collections/ansible_collections/%{collection_namespace}/%{collection_name}/requirements.txt
+fi
+if [ -f lsr_role2collection/collection_bindep.txt ]; then
+    cp lsr_role2collection/collection_bindep.txt \
+       .collections/ansible_collections/%{collection_namespace}/%{collection_name}/bindep.txt
+fi
+
+rm -f .collections/ansible_collections/%{collection_namespace}/%{collection_name}/tests/sanity/ignore-2.9.txt
+# Merge .sanity-ansible-ignore-2.9-ROLENAME.txt into tests/sanity/ignore-2.9.txt
+mkdir -p .collections/ansible_collections/%{collection_namespace}/%{collection_name}/tests/sanity
+for role in %{rolenames}; do
+    if [ -f .collections/ansible_collections/%{collection_namespace}/%{collection_name}/.sanity-ansible-ignore-2.9-"$role".txt ];
+    then
+      cat .collections/ansible_collections/%{collection_namespace}/%{collection_name}/.sanity-ansible-ignore-2.9-"$role".txt \
+        >> .collections/ansible_collections/%{collection_namespace}/%{collection_name}/tests/sanity/ignore-2.9.txt
+      rm -f .collections/ansible_collections/%{collection_namespace}/%{collection_name}/.sanity-ansible-ignore-*-"$role".txt
+    fi
+done
+
+# removing dot files/dirs
+rm -r .collections/ansible_collections/%{collection_namespace}/%{collection_name}/.[A-Za-z]*
+
+cp -p galaxy.yml lsr_role2collection/.ansible-lint \
+    .collections/ansible_collections/%{collection_namespace}/%{collection_name}
+
+# Remove table of contents from logging README.md
+# It is not needed for html and AH/Galaxy
+sed -i -e 's/^\(## Table of Contents\)/## Background\n\1/' \
+  .collections/ansible_collections/%{collection_namespace}/%{collection_name}/roles/logging/README.md
+sed -i -e '/^## Table of Contents/,/^## Background/d' \
+  .collections/ansible_collections/%{collection_namespace}/%{collection_name}/roles/logging/README.md
+
+# Remove internal links from readme files
+# They are not rendered properly on AH.
+for role in %{rolenames}; do
+    sed -r -i -e 's/\[([^[]+)\]\(#.*\)/\1/g' \
+    .collections/ansible_collections/%{collection_namespace}/%{collection_name}/roles/$role/README.md
+done
 
 %install
+mkdir -p $RPM_BUILD_ROOT%{installbase}
 mkdir -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles
 
-cp -pR %{rolename0}-%{id0}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename0}
-cp -pR %{rolename1}-%{id1}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename1}
-cp -pR %{rolename2}-%{id2}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename2}
-cp -pR %{rolename3}-%{id3}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename3}
-cp -pR %{rolename5}-%{id5}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename5}
-cp -pR %{rolename6}-%{id6}      $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}%{rolename6}
+for role in %{rolenames}; do
+    cp -pR "$role" "$RPM_BUILD_ROOT%{installbase}/%{roleinstprefix}$role"
+done
 
 %if 0%{?rolealtprefix:1}
-ln -s    %{roleprefix}%{rolename0}   $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolealtprefix}%{rolename0}
-ln -s    %{roleprefix}%{rolename1}   $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolealtprefix}%{rolename1}
-ln -s    %{roleprefix}%{rolename2}   $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolealtprefix}%{rolename2}
-ln -s    %{roleprefix}%{rolename3}   $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolealtprefix}%{rolename3}
-ln -s    %{roleprefix}%{rolename5}   $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolealtprefix}%{rolename5}
-ln -s    %{roleprefix}%{rolename6}   $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolealtprefix}%{rolename6}
+for role in %{rolenames}; do
+    ln -s    "%{rolealtrelpath}%{roleinstprefix}$role"   "$RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{rolealtprefix}$role"
+done
 %endif
 
-mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/kdump
-mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/postfix
-mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/selinux
-mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/timesync
-mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/network
-mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/storage
-
-cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}kdump/README.md \
-    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}kdump/COPYING \
-    $RPM_BUILD_ROOT%{_pkgdocdir}/kdump
-
-cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}postfix/README.md \
-    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}postfix/COPYING \
-    $RPM_BUILD_ROOT%{_pkgdocdir}/postfix
-
-cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}selinux/README.md \
-    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}selinux/COPYING \
-    $RPM_BUILD_ROOT%{_pkgdocdir}/selinux
-mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}selinux/selinux-playbook.yml \
-    $RPM_BUILD_ROOT%{_pkgdocdir}/selinux/example-selinux-playbook.yml
-
-cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}timesync/README.md \
-    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}timesync/COPYING \
-    $RPM_BUILD_ROOT%{_pkgdocdir}/timesync
-mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}timesync/examples/multiple-ntp-servers.yml \
-    $RPM_BUILD_ROOT%{_pkgdocdir}/timesync/example-timesync-playbook.yml
-mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}timesync/examples/single-pool.yml \
-    $RPM_BUILD_ROOT%{_pkgdocdir}/timesync/example-timesync-pool-playbook.yml
-
-cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/README.md \
-    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/LICENSE \
-    $RPM_BUILD_ROOT%{_pkgdocdir}/network
-mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/bond_with_vlan.yml \
-    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-bond_with_vlan-playbook.yml
-mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/bridge_with_vlan.yml \
-    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-bridge_with_vlan-playbook.yml
-mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/eth_simple_auto.yml \
-    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-eth_simple_auto-playbook.yml
-mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/eth_with_vlan.yml \
-    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-eth_with_vlan-playbook.yml
-mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/infiniband.yml \
-    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-infiniband-playbook.yml
-mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/macvlan.yml \
-    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-macvlan-playbook.yml
-cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/remove_profile.yml \
-    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-remove_profile-playbook.yml
-rm $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/remove_profile.yml
-cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/down_profile.yml \
-    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-down_profile-playbook.yml
-rm $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/down_profile.yml
-mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/inventory \
-   $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-inventory
-mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/ethtool_features.yml \
-    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-ethtool_features-playbook.yml
-mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/ethtool_features_default.yml \
-    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-ethtool_features_default-playbook.yml
-mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/bond_simple.yml \
-    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-bond_simple-playbook.yml
-mv $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/eth_with_802_1x.yml \
-    $RPM_BUILD_ROOT%{_pkgdocdir}/network/example-eth_with_802_1x-playbook.yml
-
-cp -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}storage/README.md \
-    $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}storage/LICENSE \
-    $RPM_BUILD_ROOT%{_pkgdocdir}/storage
-
-
-rm $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}*/semaphore
-rm -r $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}*/molecule
-rm $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}*/.travis.yml
-rm $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}*/.ansible-lint
-
-rm $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/.gitignore
-rm $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/tests/.gitignore
-rm $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples/roles
-rmdir $RPM_BUILD_ROOT%{_datadir}/ansible/roles/%{roleprefix}network/examples
-
-%files
-%dir %{_datadir}/ansible
-%dir %{_datadir}/ansible/roles
-%if 0%{?rolealtprefix:1}
-%{_datadir}/ansible/roles/%{rolealtprefix}kdump
-%{_datadir}/ansible/roles/%{rolealtprefix}postfix
-%{_datadir}/ansible/roles/%{rolealtprefix}selinux
-%{_datadir}/ansible/roles/%{rolealtprefix}timesync
-%{_datadir}/ansible/roles/%{rolealtprefix}network
-%{_datadir}/ansible/roles/%{rolealtprefix}storage
+mkdir -p $RPM_BUILD_ROOT%{_pkglicensedir}
+rm $RPM_BUILD_ROOT%{installbase}/%{roleinstprefix}network/examples/roles
+for role in %{rolenames}; do
+    mkdir -p "$RPM_BUILD_ROOT%{_pkgdocdir}/$role"
+    cp -p "$RPM_BUILD_ROOT%{installbase}/%{roleinstprefix}$role/README.md" \
+       "$RPM_BUILD_ROOT%{_pkgdocdir}/$role"
+%if %{with html}
+    cp -p "$RPM_BUILD_ROOT%{installbase}/%{roleinstprefix}$role/README.html" \
+       "$RPM_BUILD_ROOT%{_pkgdocdir}/$role"
 %endif
-%{_datadir}/ansible/roles/%{roleprefix}kdump
-%{_datadir}/ansible/roles/%{roleprefix}postfix
-%{_datadir}/ansible/roles/%{roleprefix}selinux
-%{_datadir}/ansible/roles/%{roleprefix}timesync
-%{_datadir}/ansible/roles/%{roleprefix}network
-%{_datadir}/ansible/roles/%{roleprefix}storage
-%doc %{_pkgdocdir}/*/example-*-playbook.yml
-%doc %{_pkgdocdir}/network/example-inventory
-%doc %{_pkgdocdir}/*/README.md
-%doc %{_datadir}/ansible/roles/%{roleprefix}kdump/README.md
-%doc %{_datadir}/ansible/roles/%{roleprefix}postfix/README.md
-%doc %{_datadir}/ansible/roles/%{roleprefix}selinux/README.md
-%doc %{_datadir}/ansible/roles/%{roleprefix}timesync/README.md
-%doc %{_datadir}/ansible/roles/%{roleprefix}network/README.md
+    if [ -f "$RPM_BUILD_ROOT%{installbase}/%{roleinstprefix}$role/COPYING" ]; then
+        cp -p "$RPM_BUILD_ROOT%{installbase}/%{roleinstprefix}$role/COPYING" \
+           "$RPM_BUILD_ROOT%{_pkglicensedir}/$role.COPYING"
+    fi
+    if [ -f "$RPM_BUILD_ROOT%{installbase}/%{roleinstprefix}$role/LICENSE" ]; then
+        cp -p "$RPM_BUILD_ROOT%{installbase}/%{roleinstprefix}$role/LICENSE" \
+           "$RPM_BUILD_ROOT%{_pkglicensedir}/$role.LICENSE"
+    fi
+    if [ -d "$RPM_BUILD_ROOT%{installbase}/%{roleinstprefix}$role/examples" ]; then
+        for file in "$RPM_BUILD_ROOT%{installbase}/%{roleinstprefix}$role/examples/"*.yml ; do
+            basename=$(basename "$file" .yml)
+            newname="$basename"
+            if [[ "$newname" != example-* ]]; then
+                newname="example-$newname"
+            fi
+            if [[ "$newname" != *-playbook ]]; then
+                newname="${newname}-playbook"
+            fi
+            cp "$file" "$RPM_BUILD_ROOT%{_pkgdocdir}/$role/${newname}.yml"
+            rm "$file"
+        done
+        if [ -f "$RPM_BUILD_ROOT%{installbase}/%{roleinstprefix}$role/examples/inventory" ]; then
+            cp "$RPM_BUILD_ROOT%{installbase}/%{roleinstprefix}$role/examples/inventory" \
+               "$RPM_BUILD_ROOT%{_pkgdocdir}/$role/example-inventory"
+            rm "$RPM_BUILD_ROOT%{installbase}/%{roleinstprefix}$role/examples/inventory"
+        fi
+        # special case for network
+        # this will error if the directory is unexpectedly empty
+        rmdir "$RPM_BUILD_ROOT%{installbase}/%{roleinstprefix}$role/examples"
+    fi
+done
+
+rm $RPM_BUILD_ROOT%{installbase}/%{roleinstprefix}*/semaphore
+rm -r $RPM_BUILD_ROOT%{installbase}/%{roleinstprefix}*/molecule
+
+rm -r $RPM_BUILD_ROOT%{installbase}/%{roleinstprefix}*/.[A-Za-z]*
+rm $RPM_BUILD_ROOT%{installbase}/%{roleinstprefix}*/tests/.git*
+
+# NOTE: sshd/examples/example-root-login.yml is
+# referenced in the configuring-openssh-servers-using-the-sshd-system-role documentation module
+# must be updated if changing the file path
+
+pushd .collections/ansible_collections/%{collection_namespace}/%{collection_name}/
+%ansible_collection_build_install
+popd
+
+mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/collection
+mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/collection/roles
+
+cp -p %{buildroot}%{ansible_collection_files}/%{collection_name}/README.md \
+   $RPM_BUILD_ROOT%{_pkgdocdir}/collection
+
+for rolename in %{rolenames}; do
+  if [ -f %{buildroot}%{ansible_collection_files}/%{collection_name}/roles/${rolename}/README.md ]; then
+    mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/collection/roles/${rolename}
+    cp -p %{buildroot}%{ansible_collection_files}/%{collection_name}/roles/${rolename}/README.md \
+        $RPM_BUILD_ROOT%{_pkgdocdir}/collection/roles/${rolename}
+  fi
+done
+
+%if %{with html}
+# converting README.md to README.html for collection in $RPM_BUILD_ROOT%{_pkgdocdir}/collection
+readmes="$RPM_BUILD_ROOT%{_pkgdocdir}/collection/README.md"
+for role in %{rolenames}; do
+    readmes="${readmes} $RPM_BUILD_ROOT%{_pkgdocdir}/collection/roles/${role}/README.md"
+done
+sh md2html.sh $readmes
+%endif
+
+%if %{with collection_artifact}
+# Copy collection artifact to /usr/share/ansible/collections/ for collection-artifact
+pushd .collections/ansible_collections/%{collection_namespace}/%{collection_name}/
+if [ -f %{collection_namespace}-%{collection_name}-%{version}.tar.gz ]; then
+    mv %{collection_namespace}-%{collection_name}-%{version}.tar.gz \
+       $RPM_BUILD_ROOT%{_datadir}/ansible/collections/
+fi
+popd
+%endif
+
+# generate the %files section in the file files_section.txt
+format_item_for_files() {
+    # $1 is directory or file name in buildroot
+    # $2 - if true, and item is a directory, use %dir
+    local item
+    local files_item
+    item="$1"
+    files_item=${item##"%{buildroot}"}
+    if [ -L "$item" ]; then
+        echo "$files_item"
+    elif [ -d "$item" ]; then
+        if [[ "$item" == */doc* ]]; then
+            echo "%doc $files_item"
+        elif [ "${2:-false}" = true ]; then
+            echo "%dir $files_item"
+        else
+            echo "$files_item"
+        fi
+    elif [[ "$item" == */README.md ]] || [[ "$item" == */README.html ]]; then
+        if [[ "$item" == */private_* ]]; then
+            # mark as regular file, not %doc
+            echo "$files_item"
+        else
+            echo "%doc $files_item"
+        fi
+    elif [[ "$item" != */COPYING* ]] && [[ "$item" != */LICENSE* ]]; then
+        # Avoid dynamically using the license macro since the license macro
+        # is replaced with the value of License directive in the older rpmbuild.
+        echo "$files_item"
+    fi
+}
+
+files_section=files_section.txt
+rm -f $files_section
+touch $files_section
+%if %{without ansible}
+echo '%dir %{_datadir}/ansible' >> $files_section
+echo '%dir %{_datadir}/ansible/roles' >> $files_section
+%endif
+%if "%{installbase}" != "%{_datadir}/ansible/roles"
+echo '%dir %{installbase}' >> $files_section
+%endif
+echo '%dir %{ansible_collection_files}' >> $files_section
+echo '%dir %{ansible_collection_files}/%{collection_name}' >> $files_section
+find %{buildroot}%{ansible_collection_files}/%{collection_name} -mindepth 1 -maxdepth 1 | \
+    while read item; do
+        if [[ "$item" == */roles ]]; then
+            format_item_for_files "$item" true >> $files_section
+            find "$item" -mindepth 1 -maxdepth 1 | while read roles_dir; do
+                format_item_for_files "$roles_dir" true >> $files_section
+                find "$roles_dir" -mindepth 1 -maxdepth 1 | while read roles_item; do
+                    format_item_for_files "$roles_item" >> $files_section
+                done
+            done
+        else
+            format_item_for_files "$item" >> $files_section
+        fi
+    done
+
+find %{buildroot}%{installbase} -mindepth 1 -maxdepth 1 | \
+    while read item; do
+        if [ -d "$item" ]; then
+            format_item_for_files "$item" true >> $files_section
+            find "$item" -mindepth 1 -maxdepth 1 | while read roles_item; do
+                format_item_for_files "$roles_item" >> $files_section
+            done
+        else
+            format_item_for_files "$item" >> $files_section
+        fi
+    done
+if [ "%{installbase}" != "%{_datadir}/ansible/roles" ]; then
+    find %{buildroot}%{_datadir}/ansible/roles -mindepth 1 -maxdepth 1 | \
+        while read item; do
+            if [ -d "$item" ]; then
+                format_item_for_files "$item" true >> $files_section
+                find "$item" -mindepth 1 -maxdepth 1 | while read roles_item; do
+                    format_item_for_files "$roles_item" >> $files_section
+                done
+            else
+                format_item_for_files "$item" >> $files_section
+            fi
+        done
+fi
+# cat files_section.txt
+# done with files_section.txt generation
 
 
-%license %{_pkgdocdir}/*/COPYING
-%license %{_pkgdocdir}/*/LICENSE
-%license %{_datadir}/ansible/roles/%{roleprefix}kdump/COPYING
-%license %{_datadir}/ansible/roles/%{roleprefix}postfix/COPYING
-%license %{_datadir}/ansible/roles/%{roleprefix}selinux/COPYING
-%license %{_datadir}/ansible/roles/%{roleprefix}timesync/COPYING
-%license %{_datadir}/ansible/roles/%{roleprefix}network/LICENSE
-%license %{_datadir}/ansible/roles/%{roleprefix}storage/LICENSE
+%files -f files_section.txt
+%{_pkgdocdir}/*/README.md
+%if %{with html}
+%{_pkgdocdir}/*/README.html
+%endif
+%{_pkgdocdir}/*/example-*
+%{_pkgdocdir}/collection/roles/*/README.md
+%if %{with html}
+%{_pkgdocdir}/collection/roles/*/README.html
+%endif
+%license %{_pkglicensedir}/*
+%license %{installbase}/*/COPYING*
+%license %{installbase}/*/LICENSE*
+%license %{ansible_collection_files}/%{collection_name}/COPYING*
+%license %{ansible_collection_files}/%{collection_name}/LICENSE*
+%if 0%{?rhel} < 8
+# Needs to list excluded files in this hardcoded style since when
+# format_item_for_files is executed, brp-python-bytecompile is not
+# executed yet.
+%exclude %{installbase}/*/*.py?
+%exclude %{installbase}/*/*/*.py?
+%exclude %{installbase}/*/*/*/*.py?
+%exclude %{installbase}/*/*/*/*/*.py?
+%exclude %{ansible_collection_files}/%{collection_name}/*/*/*.py?
+%exclude %{ansible_collection_files}/%{collection_name}/*/*/*/*.py?
+%exclude %{ansible_collection_files}/%{collection_name}/*/*/*/*/*.py?
+%endif
+
+%if %{with collection_artifact}
+%files collection-artifact
+%{_datadir}/ansible/collections/%{collection_namespace}-%{collection_name}-%{version}.tar.gz
+%endif
 
 %changelog
+* Fri Jul 23 2021 Noriko Hosoi <nhosoi@redhat.com> - 1.0.1-4
+- Remove unnecessary dependency on python3-netaddr
+  Related: rhbz#1970165
+
+* Fri Jul 16 2021 Noriko Hosoi <nhosoi@redhat.com> - 1.0.1-3
+- Fix the tier1 test failure in network due to the epel repo not enabled.
+  Related: rhbz#1970165
+
+* Wed Jul  7 2021 Noriko Hosoi <nhosoi@redhat.com> - 1.0.1-2
+- Fix an invalid indentation in the spec file.
+  Related: rhbz#1970165
+- Mention bz1854189 here as it was fixed in backporting rhel-8.4.0.
+  Related: rhbz#1854189
+- Remove gating.yaml which was introduced in backporting rhel-8.4.0.
+  Related: rhbz#197016
+
+* Tue Jun 29 2021 Noriko Hosoi <nhosoi@redhat.com> - 1.0.1-1
+- Synchronize roles with rhel-8.4.0.
+  Update roles kdump, selinux, timesync, network, and storage.
+  Add new roles metrics, tlog, kernel_settings, logging, nbde_server,
+  nbde_client, certificate, crypto_policies, sshd, ssh, and ha_cluster.
+- Synchronize spec file with rawhide's up to commit 6218fe9.
+  Related: rhbz#1970165
+
 * Tue Jun  9 2020 Pavel Cahyna <pcahyna@redhat.com> - 1.0-12
 - Rebase the network role
   Resolves rhbz#1767177, rhbz#1842605, rhbz#1789813, rhbz#1724280

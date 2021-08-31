@@ -1,5 +1,5 @@
 diff --git a/tests/playbooks/tests_802_1x.yml b/tests/playbooks/tests_802_1x.yml
-index 8151294..0c6c965 100644
+index 9cce1ae..76d99e9 100644
 --- a/tests/playbooks/tests_802_1x.yml
 +++ b/tests/playbooks/tests_802_1x.yml
 @@ -1,5 +1,10 @@
@@ -13,8 +13,32 @@ index 8151294..0c6c965 100644
  - hosts: all
    vars:
      interface: 802-1x-test
-@@ -105,3 +110,8 @@
-             - include_tasks: tasks/cleanup_802_1x_server.yml
+@@ -122,3 +127,8 @@
+               command: update-ca-trust
+           tags:
+             - "tests::cleanup"
++
++- name: Restore host state
++  hosts: all
++  tasks:
++    - import_tasks: tasks/restore_state.yml
+diff --git a/tests/playbooks/tests_bond.yml b/tests/playbooks/tests_bond.yml
+index 69f07f8..1e45788 100644
+--- a/tests/playbooks/tests_bond.yml
++++ b/tests/playbooks/tests_bond.yml
+@@ -1,5 +1,10 @@
+ # SPDX-License-Identifier: BSD-3-Clause
+ ---
++- name: Save host state
++  hosts: all
++  tasks:
++    - import_tasks: tasks/save_state.yml
++
+ - hosts: all
+   vars:
+     controller_profile: bond0
+@@ -95,3 +100,8 @@
+             - import_tasks: tasks/remove_test_interfaces_with_dhcp.yml
            tags:
              - "tests::cleanup"
 +
@@ -171,6 +195,54 @@ index cd02579..adcffee 100644
 +  hosts: all
 +  tasks:
 +    - import_tasks: tasks/restore_state.yml
+diff --git a/tests/playbooks/tests_ethtool_features.yml b/tests/playbooks/tests_ethtool_features.yml
+index 43fddc3..d1a87fe 100644
+--- a/tests/playbooks/tests_ethtool_features.yml
++++ b/tests/playbooks/tests_ethtool_features.yml
+@@ -1,5 +1,10 @@
+ # SPDX-License-Identifier: BSD-3-Clause
+ ---
++- name: Save host state
++  hosts: all
++  tasks:
++    - import_tasks: tasks/save_state.yml
++
+ - hosts: all
+   vars:
+     interface: testnic1
+@@ -198,3 +203,8 @@
+                 state: absent
+           tags:
+             - "tests::cleanup"
++
++- name: Restore host state
++  hosts: all
++  tasks:
++    - import_tasks: tasks/restore_state.yml
+diff --git a/tests/playbooks/tests_provider.yml b/tests/playbooks/tests_provider.yml
+index 1db2d08..e097b4b 100644
+--- a/tests/playbooks/tests_provider.yml
++++ b/tests/playbooks/tests_provider.yml
+@@ -1,5 +1,10 @@
+ # SPDX-License-Identifier: BSD-3-Clause
+ ---
++- name: Save host state
++  hosts: all
++  tasks:
++    - import_tasks: tasks/save_state.yml
++
+ - hosts: all
+   vars:
+     interface: testnic1
+@@ -33,3 +38,8 @@
+               - tasks/cleanup_profile+device.yml
+       tags:
+         - tests::provider:initscripts_to_nm
++
++- name: Restore host state
++  hosts: all
++  tasks:
++    - import_tasks: tasks/restore_state.yml
 diff --git a/tests/playbooks/tests_reapply.yml b/tests/playbooks/tests_reapply.yml
 index 4b1cb09..6995607 100644
 --- a/tests/playbooks/tests_reapply.yml
@@ -197,34 +269,30 @@ index 4b1cb09..6995607 100644
 +  tasks:
 +    - import_tasks: tasks/restore_state.yml
 diff --git a/tests/playbooks/tests_states.yml b/tests/playbooks/tests_states.yml
-index 8edbf8f..ef59063 100644
+index eec27c0..a8d0ecd 100644
 --- a/tests/playbooks/tests_states.yml
 +++ b/tests/playbooks/tests_states.yml
-@@ -22,6 +22,8 @@
-             ip:
-               dhcp4: false
-               auto6: false
-+      tags:
-+        - 'tests::net::bridge'
-     - include_tasks: tasks/assert_device_present.yml
-     - include_tasks: tasks/assert_profile_present.yml
- 
-@@ -75,3 +77,18 @@
-         - assert:
-             that: __network_test_failed
-             fail_msg: "The role did not fail when it should have"
+@@ -135,3 +135,23 @@
+               - tasks/cleanup_profile+device.yml
+       tags:
+         - tests::states:remove_down_twice
 +
 +  pre_tasks:
 +    - name: Save host state
 +      import_tasks: tasks/save_state.yml
 +
 +  post_tasks:
-+    - name: Remove test bridge in case it is still lingering
-+      command: 'ip link delete "{{ interface }}"'
++    - name: Remove test profile
 +      tags:
 +        - 'tests::cleanup'
 +        - 'tests::net::bridge::cleanup'
-+      ignore_errors: yes
++      import_role:
++        name: linux-system-roles.network
++      vars:
++        network_connections:
++          - name: statebr
++            state: down
++            persistent_state: absent
 +
 +    - name: Restore host state
 +      import_tasks: tasks/restore_state.yml
@@ -271,6 +339,30 @@ index 029b599..378d5fe 100644
 +  post_tasks:
 +    - name: Restore host state
 +      import_tasks: tasks/restore_state.yml
+diff --git a/tests/playbooks/tests_wireless.yml b/tests/playbooks/tests_wireless.yml
+index 822a15e..52661bd 100644
+--- a/tests/playbooks/tests_wireless.yml
++++ b/tests/playbooks/tests_wireless.yml
+@@ -1,5 +1,10 @@
+ # SPDX-License-Identifier: BSD-3-Clause
+ ---
++- name: Save host state
++  hosts: all
++  tasks:
++    - import_tasks: tasks/save_state.yml
++
+ - hosts: all
+   vars:
+     interface: wlan0
+@@ -86,3 +91,8 @@
+             - include_tasks: tasks/cleanup_mock_wifi.yml
+           tags:
+             - "tests::cleanup"
++
++- name: Restore host state
++  hosts: all
++  tasks:
++    - import_tasks: tasks/restore_state.yml
 diff --git a/tests/tasks/commonvars.yml b/tests/tasks/commonvars.yml
 new file mode 100644
 index 0000000..50452f7
@@ -364,6 +456,44 @@ index 0000000..5690aed
 +    path: /etc/sysconfig/network
 +  register: etc_sysconfig_network_stat
 +  ignore_errors: yes
+diff --git a/tests/tests_802_1x_nm.yml b/tests/tests_802_1x_nm.yml
+index 288cd5d..840958d 100644
+--- a/tests/tests_802_1x_nm.yml
++++ b/tests/tests_802_1x_nm.yml
+@@ -4,6 +4,8 @@
+ # set network provider and gather facts
+ - hosts: all
+   name: Run playbook 'playbooks/tests_802_1x.yml' with nm as provider
++  tags:
++    - tests::expfail
+   tasks:
+     - name: Set network provider to 'nm'
+       set_fact:
+@@ -17,3 +19,5 @@
+ - import_playbook: playbooks/tests_802_1x.yml
+   when:
+     - ansible_distribution_major_version != '6'
++  tags:
++    - tests::expfail
+diff --git a/tests/tests_802_1x_updated_nm.yml b/tests/tests_802_1x_updated_nm.yml
+index bd335e4..4ebcaf9 100644
+--- a/tests/tests_802_1x_updated_nm.yml
++++ b/tests/tests_802_1x_updated_nm.yml
+@@ -4,6 +4,8 @@
+ # set network provider and gather facts
+ - hosts: all
+   name: Run playbook 'playbooks/tests_802_1x_updated.yml' with nm as provider
++  tags:
++    - tests::expfail
+   tasks:
+     - name: Set network provider to 'nm'
+       set_fact:
+@@ -17,3 +19,5 @@
+ - import_playbook: playbooks/tests_802_1x_updated.yml
+   when:
+     - ansible_distribution_major_version != '6'
++  tags:
++    - tests::expfail
 diff --git a/tests/tests_default.yml b/tests/tests_default.yml
 index f6f7550..98e3c7e 100644
 --- a/tests/tests_default.yml

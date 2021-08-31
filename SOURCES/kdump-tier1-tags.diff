@@ -45,30 +45,25 @@ index 0000000..2035dfc
 +      with_items: "{{ restore_services }}"
 +  tags: tests::cleanup
 diff --git a/tests/tests_default.yml b/tests/tests_default.yml
-index 4c93830..60d7967 100644
+index af0b2a0..6ce5241 100644
 --- a/tests/tests_default.yml
 +++ b/tests/tests_default.yml
-@@ -1,6 +1,18 @@
- 
- - name: Ensure that the rule runs with default parameters
-+  tags:
-+    - 'tests::tier1'
-   hosts: all
+@@ -3,3 +3,13 @@
  
    roles:
-     - kdump
+     - linux-system-roles.kdump
 +
 +  pre_tasks:
 +    - name: Import tasks
-+      tags: tests::tier1::cleanup
++#      tags: tests::tier1::cleanup
 +      import_tasks: get_services_state.yml
 +
 +  post_tasks:
 +    - name: Import tasks
-+      tags: tests::tier1::cleanup
++#      tags: tests::tier1::cleanup
 +      import_tasks: restore_services_state.yml
 diff --git a/tests/tests_default_wrapper.yml b/tests/tests_default_wrapper.yml
-index 2763fbd..617acb3 100644
+index eba31a0..857aab8 100644
 --- a/tests/tests_default_wrapper.yml
 +++ b/tests/tests_default_wrapper.yml
 @@ -1,6 +1,9 @@
@@ -76,7 +71,7 @@ index 2763fbd..617acb3 100644
  - name: Create static inventory from hostvars
    hosts: all
 +  tags:
-+    - 'tests::tier1'
++#    - 'tests::tier1'
 +    - 'tests::slow'
    tasks:
      - name: create temporary file
@@ -86,15 +81,62 @@ index 2763fbd..617acb3 100644
  
  - name: Run tests_default.yml normally
 +  tags:
-+    - 'tests::tier1'
++#    - 'tests::tier1'
 +    - 'tests::slow'
    import_playbook: tests_default.yml
  
  - name: Run tests_default.yml in check_mode
    hosts: all
 +  tags:
-+    - 'tests::tier1'
++#    - 'tests::tier1'
 +    - 'tests::slow'
    tasks:
      - name: Run ansible-playbook with tests_default.yml in check mode
-       command: ansible-playbook -vvv -i {{ tempinventory.path }} --check tests_default.yml
+       command: >
+diff --git a/tests/tests_ssh.yml b/tests/tests_ssh.yml
+index d12e884..6d3699c 100644
+--- a/tests/tests_ssh.yml
++++ b/tests/tests_ssh.yml
+@@ -10,6 +10,13 @@
+     # this is the address at which the ssh dump server can be reached
+     # from the managed host. Dumps will be uploaded there.
+     kdump_ssh_server_inside: "{{ kdump_ssh_source if kdump_ssh_source in hostvars[kdump_ssh_server_outside]['ansible_all_ipv4_addresses'] + hostvars[kdump_ssh_server_outside]['ansible_all_ipv6_addresses']  else hostvars[kdump_ssh_server_outside]['ansible_default_ipv4']['address'] }}"
++  tags:
++    # this test executes some tasks on localhost and relies on
++    # localhost being a different host than the managed host
++    # (localhost is being used as a second host in multihost
++    # scenario). This also means that localhost must be capable
++    # enough (not just a container - must be runnign a sshd).
++    - 'tests::multihost_localhost'
+ 
+   tasks:
+     - name: gather facts from {{ kdump_ssh_server_outside }}
+diff --git a/tests/tests_ssh_wrapper.yml b/tests/tests_ssh_wrapper.yml
+index 2203f3f..96a764e 100644
+--- a/tests/tests_ssh_wrapper.yml
++++ b/tests/tests_ssh_wrapper.yml
+@@ -1,6 +1,8 @@
+ ---
+ - name: Create static inventory from hostvars
+   hosts: all
++  tags:
++    - 'tests::slow'
+   tasks:
+     - name: create temporary file
+       tempfile:
+@@ -17,10 +19,15 @@
+ 
+ 
+ - name: Run tests_ssh.yml normally
++  tags:
++    - 'tests::slow'
+   import_playbook: tests_ssh.yml
+ 
+ - name: Run tests_ssh.yml in check_mode
+   hosts: all
++  tags:
++    - 'tests::slow'
++    - 'tests::multihost_localhost'
+   tasks:
+     - name: Run ansible-playbook with tests_ssh.yml in check mode
+       command: |

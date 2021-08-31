@@ -44,10 +44,10 @@ index bf24210..504ff34 100644
  path {{ kdump_path }}
  {% if kdump_core_collector %}
 diff --git a/tests/tests_ssh.yml b/tests/tests_ssh.yml
-index 679148e..14a59d9 100644
+index 1da99df..d12e884 100644
 --- a/tests/tests_ssh.yml
 +++ b/tests/tests_ssh.yml
-@@ -6,6 +6,11 @@
+@@ -5,6 +5,11 @@
      # known and ansible is supposed to be configured to be able to
      # connect to it (via inventory).
      kdump_ssh_server_outside: localhost
