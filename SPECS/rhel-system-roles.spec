@@ -30,7 +30,7 @@ Name: linux-system-roles
 %endif
 Url: https://github.com/linux-system-roles
 Summary: Set of interfaces for unified system management
-Version: 1.12.0
+Version: 1.13.0
 Release: 1%{?dist}
 
 #Group: Development/Libraries
@@ -127,35 +127,35 @@ BuildRequires: %{ansible_build_dep}
 
 #%%defcommit 1 14314822b529520ac12964e0d2938c4bb18ab895
 %global rolename1 postfix
-%deftag 1 1.1.2
+%deftag 1 1.1.3
 
 #%%defcommit 2 9fe6eb36772e83b53dcfb8ceb73608fd4f72eeda
 %global rolename2 selinux
-%deftag 2 1.3.3
+%deftag 2 1.3.4
 
 #%%defcommit 3 cbe4bf262bffae3bf53e531662237741954c4182
 %global rolename3 timesync
-%deftag 3 1.6.3
+%deftag 3 1.6.5
 
 #%%defcommit 4 02fc72b482e165472624b2f68eecd2ddce1d93b1
 %global rolename4 kdump
-%deftag 4 1.2.0
+%deftag 4 1.2.1
 
-%defcommit 5 be8e38a5c614ab7438508b81435f0a1407039406
+%defcommit 5 2b881a6c3fac68457711be598523f625ded16565
 %global rolename5 network
-#%%deftag 5 1.4.0
+#%%deftag 5 1.5.0
 
 #%%defcommit 6 50d2b8ccc98a8f4cb9d1d550d21adc227181e9fa
 %global rolename6 storage
-%deftag 6 1.6.4
+%deftag 6 1.7.0
 
 #%%defcommit 7 0673d842fb32c437501e2aada2e38921da98e115
 %global rolename7 metrics
-%deftag 7 1.4.0
+%deftag 7 1.4.1
 
 #%%defcommit 8 2b9e53233ee3a68bdb532e62f289733e436a6106
 %global rolename8 tlog
-%deftag 8 1.2.2
+%deftag 8 1.2.3
 
 #%%defcommit 9 9373303b98e09ef38df7afc8d06e5e55812096c7
 %global rolename9 kernel_settings
@@ -167,19 +167,19 @@ BuildRequires: %{ansible_build_dep}
 
 #%%defcommit 11 c57d0b1f3384c525738fa26ba4bdca485e162567
 %global rolename11 nbde_server
-%deftag 11 1.1.1
+%deftag 11 1.1.2
 
 #%%defcommit 12 bef2fad5e365712d1f40e53662490ba2550a253f
 %global rolename12 nbde_client
-%deftag 12 1.1.1
+%deftag 12 1.2.0
 
 #%%defcommit 13 310fc53db04e8d3134524afb7a89b0477a2ffb83
 %global rolename13 certificate
-%deftag 13 1.1.1
+%deftag 13 1.1.2
 
 #%%defcommit 14 b2a9857ac661fa32e66666e444b73bfdb34cdf95
 %global rolename14 crypto_policies
-%deftag 14 1.2.2
+%deftag 14 1.2.3
 
 %global forgeorg15 https://github.com/willshersystems
 %global repo15 ansible-sshd
@@ -189,21 +189,21 @@ BuildRequires: %{ansible_build_dep}
 
 #%%defcommit 16 59b9fd7b25607d8bd33bdb082748955f2652846a
 %global rolename16 ssh
-%deftag 16 1.1.3
+%deftag 16 1.1.4
 
 #%%defcommit 17 f901239cb91878719c9e7461760ef8d4789d626d
 %global rolename17 ha_cluster
-%deftag 17 1.3.2
+%deftag 17 1.4.0
 
 #%%defcommit 18 5f6cb73e6753fbdbb219b7d3079f0378b2d3bdb3
 %global rolename18 vpn
 %deftag 18 1.3.0
 
 %global rolename19 firewall
-%deftag 19 1.0.1
+%deftag 19 1.0.3
 
 %global rolename20 cockpit
-%deftag 20 1.1.2
+%deftag 20 1.2.1
 
 %global mainid 792c7c0a5633b0a41edf7b1cb4d97963a585e508
 Source: %{url}/auto-maintenance/archive/%{mainid}/auto-maintenance-%{mainid}.tar.gz
@@ -228,7 +228,6 @@ Source18: %{archiveurl18}
 Source19: %{archiveurl19}
 Source20: %{archiveurl20}
 
-%if 0%{?rhel}
 # Collection tarballs from Automation Hub
 # Not used on Fedora.
 Source801: ansible-posix-1.3.0.tar.gz
@@ -236,14 +235,12 @@ Source801: ansible-posix-1.3.0.tar.gz
 # Collection tarballs from Galaxy
 # Not used on Fedora.
 Source901: community-general-4.3.0.tar.gz
-%endif
 
 # Script to convert the collection README to Automation Hub.
 # Not used on Fedora.
 Source998: collection_readme.sh
 
-Patch51: network-tier1-tags.diff
-Patch52: network-disable-bondtests.diff
+Patch51: network-disable-bondtests.diff
 
 BuildArch: noarch
 
@@ -335,7 +332,6 @@ cd ../..
 
 cd %{rolename5}
 %patch51 -p1
-%patch52 -p1
 cd ..
 cd %{rolename15}
 sed -r -i -e "s/ansible-sshd/linux-system-roles.sshd/" tests/*.yml examples/*.yml
@@ -716,6 +712,35 @@ fi
 %endif
 
 %changelog
+* Tue Feb 1 2022 Rich Megginson <rmeggins@redhat.com> - 1.13.0-1
+- storage - RFE: Add support for RAID volumes (lvm-only)
+  Resolves rhbz#2016514 (EL8)
+  Resolves rhbz#2016518 (EL9)
+- storage - RFE: Add support for cached volumes (lvm-only)
+  Resolves rhbz#2016511 (EL8)
+  Resolves rhbz#2016517 (EL9)
+- metrics - metrics role can't be re-run if the Grafana admin password has been changed
+  Resolves rhbz#1967321 (EL8)
+  Resolves rhbz#2041632 (EL9)
+- nbde_client - NBDE client system role does not support servers with static IP addresses
+  Resolves rhbz#1985022 (EL8)
+  Resolves rhbz#2031555 (EL9)
+- ha_cluster - [RFE] ha_cluster - Support for creating resource constraints (Location, Ordering, etc.)
+  Resolves rhbz#2041635 (EL8)
+  Resolves rhbz#2041634 (EL9)
+- firewall - ensure zone exists and can be used in subsequent operations
+  Resolves rhbz#2042541 (EL8)
+  Resolves rhbz#2024775 (EL9)
+- network - RFE: Support Routing Tables in static routes in Network Role
+  Resolves rhbz#2031521 (EL8)
+  Resolves rhbz#2049798 (EL9)
+- network - Failure to activate connection: nm-manager-error-quark: No suitable device found for this connection
+  Resolves rhbz#2034908 (EL8)
+  Resolves rhbz#2038957 (EL9)
+- network - Set DNS search setting only for enabled IP protocols
+  Resolves rhbz#2041627 (EL8)
+  Resolves rhbz#2004899 (EL9)
+
 * Thu Jan 27 2022 Rich Megginson <rmeggins@redhat.com> - 1.12.0-1
 - vpn - use custom vpn_ipaddr filter to make role work on RHEL 8.6 with ansible-core
   this is covered by "make roles work with ansible-core on all platforms" BZ
