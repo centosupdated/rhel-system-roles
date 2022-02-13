@@ -1,13 +1,13 @@
 d2d2382c38eaf34d2295aba2aa4652d75ebbaeef SOURCES/ansible-posix-1.3.0.tar.gz
 a4d4556cf6628e87fa62dec6c46099338b499930 SOURCES/ansible-sshd-214df35c0bee77b5d69f49c2da269251d451b28f.tar.gz
-e1983f416ae7a092dd9bbb35c3a113ffb6048f94 SOURCES/auto-maintenance-792c7c0a5633b0a41edf7b1cb4d97963a585e508.tar.gz
+749f960ce46712b9571339ecbc43b532c5eb662f SOURCES/auto-maintenance-32ab2252be64d5e71454b83dc2c701d22168bef4.tar.gz
 b9cb802ff62e34fe6297ecee79485f7ff1466a69 SOURCES/certificate-1.1.2.tar.gz
 004064268df0e7dd154331b7799272d3277388d4 SOURCES/cockpit-1.2.1.tar.gz
 52f68703d358cb96e112786c65fc8d48edd84624 SOURCES/community-general-4.3.0.tar.gz
 0684c1335923ba8ebbb05afbd507e5ff31f874d6 SOURCES/crypto_policies-1.2.3.tar.gz
 07ec8941f8ee167256276e3a02cb1834449bb0e1 SOURCES/firewall-1.0.3.tar.gz
 5b3a6aa19d02fdee694f6410f62beb769f2006b5 SOURCES/ha_cluster-1.4.0.tar.gz
-9d5e77db1f7055f464c56861188dfc12a1778045 SOURCES/kdump-1.2.1.tar.gz
+a1c9c89dea1dbe2410465c29ad0e1d3637ac5f52 SOURCES/kdump-1.2.2.tar.gz
 72bd06d25e4c841e53be7fa1330c859ac8f76a6d SOURCES/kernel_settings-1.1.4.tar.gz
 e530528ba5f9478cc8604aa6612388ea8e5078af SOURCES/logging-1.8.1.tar.gz
 c0dbbea68bba05ee98c3e1a686c328e741abe763 SOURCES/metrics-1.4.1.tar.gz
@@ -20,4 +20,4 @@ f38972c4b22a9f226b58725c7e9ba8fac692bba2 SOURCES/ssh-1.1.4.tar.gz
 0728b4e01261f84ce470431a4ea21907db75f26a SOURCES/storage-1.7.0.tar.gz
 b9f1b88b8eda052161bc86473b383ad88692249c SOURCES/timesync-1.6.5.tar.gz
 48a233ef19b6014f36c9a20eb1017817c4281bcd SOURCES/tlog-1.2.3.tar.gz
-fd6d2822dbc1b3bbd8c89a63a7932c950d40f2a2 SOURCES/vpn-1.3.0.tar.gz
+1b45d6e47bb4aa9e7840c416cb142981666c29a7 SOURCES/vpn-1.3.1.tar.gz

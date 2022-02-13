@@ -30,7 +30,7 @@ Name: linux-system-roles
 %endif
 Url: https://github.com/linux-system-roles
 Summary: Set of interfaces for unified system management
-Version: 1.13.0
+Version: 1.13.1
 Release: 1%{?dist}
 
 #Group: Development/Libraries
@@ -139,7 +139,7 @@ BuildRequires: %{ansible_build_dep}
 
 #%%defcommit 4 02fc72b482e165472624b2f68eecd2ddce1d93b1
 %global rolename4 kdump
-%deftag 4 1.2.1
+%deftag 4 1.2.2
 
 %defcommit 5 2b881a6c3fac68457711be598523f625ded16565
 %global rolename5 network
@@ -197,7 +197,7 @@ BuildRequires: %{ansible_build_dep}
 
 #%%defcommit 18 5f6cb73e6753fbdbb219b7d3079f0378b2d3bdb3
 %global rolename18 vpn
-%deftag 18 1.3.0
+%deftag 18 1.3.1
 
 %global rolename19 firewall
 %deftag 19 1.0.3
@@ -205,7 +205,7 @@ BuildRequires: %{ansible_build_dep}
 %global rolename20 cockpit
 %deftag 20 1.2.1
 
-%global mainid 792c7c0a5633b0a41edf7b1cb4d97963a585e508
+%global mainid 32ab2252be64d5e71454b83dc2c701d22168bef4
 Source: %{url}/auto-maintenance/archive/%{mainid}/auto-maintenance-%{mainid}.tar.gz
 Source1: %{archiveurl1}
 Source2: %{archiveurl2}
@@ -448,6 +448,9 @@ mkdir .collections
                       "https://access.redhat.com/articles/3050101" \
                       "https://bugzilla.redhat.com/enter_bug.cgi?product=Red%20Hat%20Enterprise%20Linux%208&component=rhel-system-roles" \
                       > galaxy.yml.tmp
+# we vendor-in all of the dependencies on rhel, so remove them
+rm lsr_role2collection/collection_requirements.txt
+# but leave bindep.txt for now
 %else
 ./galaxy_transform.py "%{collection_namespace}" "%{collection_name}" "%{collection_version}" \
                       "Linux System Roles Ansible Collection" \
@@ -458,6 +461,10 @@ mv galaxy.yml.tmp galaxy.yml
 includes=""
 for role in %{rolenames}; do
     includes="$includes --include $role"
+%if 0%{?rhel}
+    # we vendor-in all of the dependencies on rhel, so remove them
+    rm -f "$role/meta/requirements.yml"
+%endif
 done
 
 LANG=en_US.utf-8 LC_ALL=en_US.utf-8 python3 release_collection.py --galaxy-yml galaxy.yml \
@@ -712,6 +719,15 @@ fi
 %endif
 
 %changelog
+* Tue Feb 8 2022 Rich Megginson <rmeggins@redhat.com> - 1.13.1-1
+- vpn - template error while templating string: no filter named 'vpn_ipaddr'
+  Resolves rhbz#2052103 (EL8)
+  Resolves rhbz#2050341 (EL9)
+- kdump - Unable to start service kdump: Job for kdump.service failed because the control process exited with error code.
+  Resolves rhbz#2052105 (EL8)
+  Resolves rhbz#2050419 (EL9)
+- remove collection dependencies on rhel because we vendor them in
+
 * Tue Feb 1 2022 Rich Megginson <rmeggins@redhat.com> - 1.13.0-1
 - storage - RFE: Add support for RAID volumes (lvm-only)
   Resolves rhbz#2016514 (EL8)
