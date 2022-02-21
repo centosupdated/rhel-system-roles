@@ -30,7 +30,7 @@ Name: linux-system-roles
 %endif
 Url: https://github.com/linux-system-roles
 Summary: Set of interfaces for unified system management
-Version: 1.13.1
+Version: 1.14.0
 Release: 1%{?dist}
 
 #Group: Development/Libraries
@@ -141,9 +141,9 @@ BuildRequires: %{ansible_build_dep}
 %global rolename4 kdump
 %deftag 4 1.2.2
 
-%defcommit 5 2b881a6c3fac68457711be598523f625ded16565
+#%%defcommit 5 59be6188579cc61a30230f978f38f67878251abc
 %global rolename5 network
-#%%deftag 5 1.5.0
+%deftag 5 1.7.0
 
 #%%defcommit 6 50d2b8ccc98a8f4cb9d1d550d21adc227181e9fa
 %global rolename6 storage
@@ -155,7 +155,7 @@ BuildRequires: %{ansible_build_dep}
 
 #%%defcommit 8 2b9e53233ee3a68bdb532e62f289733e436a6106
 %global rolename8 tlog
-%deftag 8 1.2.3
+%deftag 8 1.2.5
 
 #%%defcommit 9 9373303b98e09ef38df7afc8d06e5e55812096c7
 %global rolename9 kernel_settings
@@ -175,7 +175,7 @@ BuildRequires: %{ansible_build_dep}
 
 #%%defcommit 13 310fc53db04e8d3134524afb7a89b0477a2ffb83
 %global rolename13 certificate
-%deftag 13 1.1.2
+%deftag 13 1.1.3
 
 #%%defcommit 14 b2a9857ac661fa32e66666e444b73bfdb34cdf95
 %global rolename14 crypto_policies
@@ -193,11 +193,11 @@ BuildRequires: %{ansible_build_dep}
 
 #%%defcommit 17 f901239cb91878719c9e7461760ef8d4789d626d
 %global rolename17 ha_cluster
-%deftag 17 1.4.0
+%deftag 17 1.4.1
 
 #%%defcommit 18 5f6cb73e6753fbdbb219b7d3079f0378b2d3bdb3
 %global rolename18 vpn
-%deftag 18 1.3.1
+%deftag 18 1.3.2
 
 %global rolename19 firewall
 %deftag 19 1.0.3
@@ -205,7 +205,7 @@ BuildRequires: %{ansible_build_dep}
 %global rolename20 cockpit
 %deftag 20 1.2.1
 
-%global mainid 32ab2252be64d5e71454b83dc2c701d22168bef4
+%global mainid 07860ebb58a41f294b5ff41b1b5ab8f358cd9513
 Source: %{url}/auto-maintenance/archive/%{mainid}/auto-maintenance-%{mainid}.tar.gz
 Source1: %{archiveurl1}
 Source2: %{archiveurl2}
@@ -234,7 +234,7 @@ Source801: ansible-posix-1.3.0.tar.gz
 
 # Collection tarballs from Galaxy
 # Not used on Fedora.
-Source901: community-general-4.3.0.tar.gz
+Source901: community-general-4.4.0.tar.gz
 
 # Script to convert the collection README to Automation Hub.
 # Not used on Fedora.
@@ -384,7 +384,8 @@ done
 # community.general:
 #   - library:
 #     - Module seport, sefcontext and selogin for the selinux role rolename2
-module_map=( ["seport.py"]="selinux" ["sefcontext.py"]="selinux"  ["selogin.py"]="selinux" )
+#     - Module ini_file for role tlog
+module_map=( ["seport.py"]="selinux" ["sefcontext.py"]="selinux"  ["selogin.py"]="selinux" ["ini_file.py"]="tlog" )
 for module in "${!module_map[@]}"; do
   role="${module_map[${module}]}"
   if [ ! -d $role/library ]; then
@@ -449,8 +450,8 @@ mkdir .collections
                       "https://bugzilla.redhat.com/enter_bug.cgi?product=Red%20Hat%20Enterprise%20Linux%208&component=rhel-system-roles" \
                       > galaxy.yml.tmp
 # we vendor-in all of the dependencies on rhel, so remove them
-rm lsr_role2collection/collection_requirements.txt
-# but leave bindep.txt for now
+rm -f lsr_role2collection/collection_requirements.txt
+# but leave bindep.txt
 %else
 ./galaxy_transform.py "%{collection_namespace}" "%{collection_name}" "%{collection_version}" \
                       "Linux System Roles Ansible Collection" \
@@ -470,16 +471,6 @@ done
 LANG=en_US.utf-8 LC_ALL=en_US.utf-8 python3 release_collection.py --galaxy-yml galaxy.yml \
     --src-path $(pwd) --dest-path $(pwd)/.collections $includes --force --no-update \
 	--src-owner %{name} --skip-git --skip-check --debug
-
-# copy requirements.txt and bindep.txt from auto-maintenance/lsr_role2collection
-if [ -f lsr_role2collection/collection_requirements.txt ]; then
-    cp lsr_role2collection/collection_requirements.txt \
-       .collections/ansible_collections/%{collection_namespace}/%{collection_name}/requirements.txt
-fi
-if [ -f lsr_role2collection/collection_bindep.txt ]; then
-    cp lsr_role2collection/collection_bindep.txt \
-       .collections/ansible_collections/%{collection_namespace}/%{collection_name}/bindep.txt
-fi
 
 # Remove table of contents from logging README.md
 # It is not needed for html and AH/Galaxy
@@ -719,6 +710,23 @@ fi
 %endif
 
 %changelog
+* Mon Feb 14 2022 Rich Megginson <rmeggins@redhat.com> - 1.14.0-1
+- ha_cluster - set permissions for haclient group
+  Resolves rhbz#2049747 (EL8)
+  Resolves rhbz#2049754 (EL9)
+- network - Add more bonding options to rhel-system-roles.network
+  Resolves rhbz#2008931 (EL8)
+  Resolves rhbz#2054435 (EL9)
+- certificate - should consistently use ansible_managed in hook scripts
+  Resolves rhbz#2054364 (EL8)
+  Resolves rhbz#2054368 (EL9)
+- tlog - consistently use ansible_managed in configuration files managed by role
+  Resolves rhbz#2054363 (EL8)
+  Resolves rhbz#2054367 (EL9)
+- vpn - consistently use ansible_managed in configuration files managed by role
+  Resolves rhbz#2054365 (EL8)
+  Resolves rhbz#2054369 (EL9)
+
 * Tue Feb 8 2022 Rich Megginson <rmeggins@redhat.com> - 1.13.1-1
 - vpn - template error while templating string: no filter named 'vpn_ipaddr'
   Resolves rhbz#2052103 (EL8)
