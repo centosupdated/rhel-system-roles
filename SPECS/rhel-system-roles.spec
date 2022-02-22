@@ -19,9 +19,9 @@ Name: rhel-system-roles
 %else
 Name: linux-system-roles
 %endif
-Url: https://github.com/linux-system-roles/
+Url: https://github.com/linux-system-roles
 Summary: Set of interfaces for unified system management
-Version: 1.0.1
+Version: 1.7.3
 Release: 4%{?dist}
 
 #Group: Development/Libraries
@@ -56,11 +56,11 @@ License: GPLv3+ and MIT and BSD
 #%%{!?ansible_collection_url:%%define ansible_collection_url() https://galaxy.ansible.com/%%{collection_namespace}/%%{collection_name}}
 
 %if 0%{?fedora} || 0%{?rhel} >= 8
-%{!?ansible_collection_files:%define ansible_collection_files %{_datadir}/ansible/collections/ansible_collections/%{collection_namespace}}
+%{!?ansible_collection_files:%define ansible_collection_files %{_datadir}/ansible/collections/ansible_collections/%{collection_namespace}/}
 %else
 # Define undefined macro using "!?ansible_collection_files:..." does not work for rhel-7
 %if %{?ansible_collection_files:0}%{!?ansible_collection_files:1}
-%define ansible_collection_files %{_datadir}/ansible/collections/ansible_collections/%{collection_namespace}
+%define ansible_collection_files %{_datadir}/ansible/collections/ansible_collections/%{collection_namespace}/
 %endif
 %endif
 
@@ -72,7 +72,7 @@ BuildRequires: ansible >= 2.9.10
 %if %{without ansible}
 # We don't have ansible-galaxy.
 # Simply copy everything instead of galaxy-installing the built artifact.
-%define ansible_collection_build_install() tar -cf %{_tmppath}/%{collection_namespace}-%{collection_name}-%{version}.tar.gz .; mkdir -p %{buildroot}%{ansible_collection_files}/%{collection_name}; (cd %{buildroot}%{ansible_collection_files}/%{collection_name}; tar -xf %{_tmppath}/%{collection_namespace}-%{collection_name}-%{version}.tar.gz)
+%define ansible_collection_build_install() tar -cf %{_tmppath}/%{collection_namespace}-%{collection_name}-%{version}.tar.gz .; mkdir -p %{buildroot}%{ansible_collection_files}%{collection_name}; (cd %{buildroot}%{ansible_collection_files}%{collection_name}; tar -xf %{_tmppath}/%{collection_namespace}-%{collection_name}-%{version}.tar.gz)
 %else
 %define ansible_collection_build_install() ansible-galaxy collection build; ansible-galaxy collection install -n -p %{buildroot}%{_datadir}/ansible/collections %{collection_namespace}-%{collection_name}-%{version}.tar.gz
 %endif
@@ -92,7 +92,7 @@ BuildRequires: ansible >= 2.9.10
 %%global shortcommit%{1} %%(c=%%{ref%{1}}; echo ${c:0:7})
 %%global extractdir%{1} %%{expand:%%getarchivedir %{1}}
 %%{!?repo%{1}:%%global repo%{1} %%{rolename%{1}}}
-%%global archiveurl%{1} %%{?forgeorg%{1}}%%{!?forgeorg%{1}:%%{url}}%%{repo%{1}}/archive/%%{ref%{1}}/%%{repo%{1}}-%%{ref%{1}}.tar.gz
+%%global archiveurl%{1} %%{?forgeorg%{1}}%%{!?forgeorg%{1}:%%{url}}/%%{repo%{1}}/archive/%%{ref%{1}}/%%{repo%{1}}-%%{ref%{1}}.tar.gz
 %%global rolenames %%{?rolenames} %%{rolename%{1}}
 %%global roletodir%{1} [%{rolename%{1}}]="%{extractdir%{1}}"
 %%global rolestodir %%{?rolestodir} %{roletodir%{1}}
@@ -101,80 +101,88 @@ BuildRequires: ansible >= 2.9.10
 %define deftag() %{expand:%%global ref%{1} %{2}
 %%global extractdir%{1} %%{expand:%%getarchivedir %{1}}
 %%{!?repo%{1}:%%global repo%{1} %%{rolename%{1}}}
-%%global archiveurl%{1} %%{?forgeorg%{1}}%%{!?forgeorg%{1}:%%{url}}%%{repo%{1}}/archive/%%{ref%{1}}/%%{repo%{1}}-%%{ref%{1}}.tar.gz
+%%global archiveurl%{1} %%{?forgeorg%{1}}%%{!?forgeorg%{1}:%%{url}}/%%{repo%{1}}/archive/%%{ref%{1}}/%%{repo%{1}}-%%{ref%{1}}.tar.gz
 %%global rolenames %%{?rolenames} %%{rolename%{1}}
 %%global roletodir%{1} [%{rolename%{1}}]="%{extractdir%{1}}"
 %%global rolestodir %%{?rolestodir} %%{roletodir%{1}}
 }
 
-#%%defcommit 1 43eec5668425d295dce3801216c19b1916df1f9b
+#%%defcommit 1 14314822b529520ac12964e0d2938c4bb18ab895
 %global rolename1 postfix
-%deftag 1 0.1
+%deftag 1 1.1.0
 
-#%%defcommit 2 6cd1ec8fdebdb92a789b14e5a44fe77f0a3d8ecd
+#%%defcommit 2 9fe6eb36772e83b53dcfb8ceb73608fd4f72eeda
 %global rolename2 selinux
-%deftag 2 1.1.1
+%deftag 2 1.3.0
 
-%defcommit 3 924650d0cd4117f73a7f0413ab745a8632bc5cec
+#%%defcommit 3 8db8f9ed9088432bac7abf68f1b284475a3baa38
 %global rolename3 timesync
-#%%deftag 3 1.0.0
+%deftag 3 1.6.0
 
-%defcommit 4 77596fdd976c6160d6152c200a5432c609725a14
+#%%defcommit 4 02fc72b482e165472624b2f68eecd2ddce1d93b1
 %global rolename4 kdump
-#%%deftag 4 1.0.0
+%deftag 4 1.1.0
 
-%defcommit 5 bda206d45c87ee8c1a5284de84f5acf5e629de97
+#%%defcommit 5 b08a0b3748ee87aa3bdbcf1f0b7e41ef4971bbee
 %global rolename5 network
-#%%deftag 5 1.0.0
+%deftag 5 1.4.0
 
-%defcommit 6 485de47b0dc0787aea077ba448ecb954f53e40c4
+#%%defcommit 6 b3b456183edb7b8aa6ceff7ce667d8e22009ef6a
 %global rolename6 storage
-#%%deftag 6 1.2.2
+%deftag 6 1.6.1
 
-%defcommit 7 e81b2650108727f38b1c856699aad26af0f44a46
+#%%defcommit 7 0673d842fb32c437501e2aada2e38921da98e115
 %global rolename7 metrics
-#%%deftag 7 0.1.0
+%deftag 7 1.3.1
 
-#%%defcommit 8 cfa70b6b5910b3198aba2679f8fc36aad45ca45a
+#%%defcommit 8 2b9e53233ee3a68bdb532e62f289733e436a6106
 %global rolename8 tlog
-%deftag 8 1.1.0
+%deftag 8 1.2.0
 
-%defcommit 9 4c81fd1380712ab0641b6837f092dd9caeeae0a6
+#%%defcommit 9 9373303b98e09ef38df7afc8d06e5e55812096c7
 %global rolename9 kernel_settings
-#%%deftag 9 1.0.1
+%deftag 9 1.1.0
 
-%defcommit 10 07e08107e7ccba5822f8a7aaec1a2ff0a221bede
+#%%defcommit 10 20dd3e5520ca06dcccaa9b3f1fb428d055e0c23f
 %global rolename10 logging
-#%%deftag 10 0.2.0
+%deftag 10 1.5.1
 
-%defcommit 11 4dfc5e2aca74cb82f2a50eec7e975a2b78ad9678
+#%%defcommit 11 c57d0b1f3384c525738fa26ba4bdca485e162567
 %global rolename11 nbde_server
-#%%deftag 11 1.0.1
+%deftag 11 1.1.0
 
-%defcommit 12 19f06159582550c8463f7d8492669e26fbdf760b
+#%%defcommit 12 bef2fad5e365712d1f40e53662490ba2550a253f
 %global rolename12 nbde_client
-#%%deftag 12 1.0.1
+%deftag 12 1.1.0
 
-%defcommit 13 0376ceece57882ade8ffaf431b7866aae3e7fed1
+#%%defcommit 13 310fc53db04e8d3134524afb7a89b0477a2ffb83
 %global rolename13 certificate
-#%%deftag 13 1.0.1
+%deftag 13 1.1.0
 
-%defcommit 14 2e2941c5545571fc8bc494099bdf970f498b9d38
+#%%defcommit 14 b2a9857ac661fa32e66666e444b73bfdb34cdf95
 %global rolename14 crypto_policies
+%deftag 14 1.2.0
 
-%global forgeorg15 https://github.com/willshersystems/
+%global forgeorg15 https://github.com/willshersystems
 %global repo15 ansible-sshd
 %global rolename15 sshd
-%defcommit 15 e1de59b3c54e9d48a010eeca73755df339c7e628
+%defcommit 15 1c5c48835e01adc176febf945e1fd36b7d9af7fd
+#%%deftag 15 v0.13.1
 
-%defcommit 16 21adc637511db86b5ba279a70a7301ef3a170669
+#%%defcommit 16 59b9fd7b25607d8bd33bdb082748955f2652846a
 %global rolename16 ssh
+%deftag 16 1.1.0
 
-%defcommit 17 779bb78559de58bb5a1f25a4b92039c373ef59a4
+#%%defcommit 17 f901239cb91878719c9e7461760ef8d4789d626d
 %global rolename17 ha_cluster
+%deftag 17 1.3.0
 
-%global mainid 4e47b3809a4e6c1dcd9af57fee117d6df0c261ad
-Source: %{url}auto-maintenance/archive/%{mainid}/auto-maintenance-%{mainid}.tar.gz
+#%%defcommit 18 5f6cb73e6753fbdbb219b7d3079f0378b2d3bdb3
+%global rolename18 vpn
+%deftag 18 1.2.0
+
+%global mainid 2dd50c8a16af647e4c7a768c481335e97735958a
+Source: %{url}/auto-maintenance/archive/%{mainid}/auto-maintenance-%{mainid}.tar.gz
 Source1: %{archiveurl1}
 Source2: %{archiveurl2}
 Source3: %{archiveurl3}
@@ -192,44 +200,19 @@ Source14: %{archiveurl14}
 Source15: %{archiveurl15}
 Source16: %{archiveurl16}
 Source17: %{archiveurl17}
+Source18: %{archiveurl18}
 
 # Script to convert the collection README to Automation Hub.
 # Not used on Fedora.
 Source998: collection_readme.sh
 
-Patch11: rhel-system-roles-postfix-pr5.diff
-Patch12: postfix-meta-el8.diff
-
-Patch21: selinux-tier1-tags.diff
-Patch22: selinux-bz-1926947-no-variable-named-present.diff
-Patch23: selinux-ansible-test-issues.diff
-
-Patch31: timesync-tier1-tags.diff
-Patch32: timesync-ansible-test-issues.diff
-
-Patch41: rhel-system-roles-kdump-pr22.diff
-Patch42: kdump-tier1-tags.diff
-Patch43: kdump-meta-el8.diff
-Patch44: kdump-fix-newline.diff
-
-Patch51: network-epel-minimal.diff
-# Not suitable for upstream, since the files need to be executable there
-Patch52: network-permissions.diff
-Patch53: network-tier1-tags.diff
-Patch55: network-disable-bondtests.diff
-Patch56: network-pr353.diff
-Patch57: network-ansible-test.diff
-Patch58: network-epel-enable.diff
-
-Patch62: storage-partition-name.diff
-Patch63: storage-no-disks-existing.diff
-Patch64: storage-trim-volume-size.diff
-Patch65: storage-ansible-test.diff
-
-Patch71: metrics-mssql-x86.diff
-
-Patch151: sshd-example.diff
-Patch152: sshd-work-on-ansible28-jinja27.diff
+Patch51: network-tier1-tags.diff
+Patch52: network-disable-bondtests.diff
+# Patch53 and 54 to be deleted when network role is rebased.
+Patch53: network-switch-provider.diff
+Patch54: network-switch-provider-tests.diff
+# Patch131 to be deleted when certificate role is rebased.
+Patch131: certificate-cryptography.diff
 
 BuildArch: noarch
 
@@ -250,10 +233,12 @@ BuildRequires: python3
 BuildRequires: python3dist(ruamel.yaml)
 
 Requires: python3-jmespath
+Requires: python3-netaddr
 %else
 BuildRequires: python3-ruamel-yaml
 
 Requires: python-jmespath
+Requires: python-netaddr
 %endif
 
 Obsoletes: rhel-system-roles-techpreview < 1.0-3
@@ -287,55 +272,43 @@ Collection artifact for %{name}. This package contains %{collection_namespace}-%
 %endif
 
 %prep
-%setup -q -a1 -a2 -a3 -a4 -a5 -a6 -a7 -a8 -a9 -a10 -a11 -a12 -a13 -a14 -a15 -a16 -a17 -n %{getarchivedir 0}
+%setup -q -a1 -a2 -a3 -a4 -a5 -a6 -a7 -a8 -a9 -a10 -a11 -a12 -a13 -a14 -a15 -a16 -a17 -a18 -n %{getarchivedir 0}
 
 declare -A ROLESTODIR=(%{rolestodir})
 for rolename in %{rolenames}; do
-    mv "${ROLESTODIR[${rolename}]}" ${rolename}
+    dir_from_archive="${ROLESTODIR[${rolename}]}"
+    if [ ! -d "$dir_from_archive" ]; then
+        # ansible-sshd uses tags like vX.Y.Z
+        # using the github archive/ link with a tag like this strips
+        # the leading v from the tag used to construct the directory
+        # name in the archive
+        if [[ "$dir_from_archive" =~ %{repo15}-v([0-9]+[.][0-9]+.*) ]]; then
+            dir_from_archive="%{repo15}-${BASH_REMATCH[1]}"
+        fi
+    fi
+    mv "$dir_from_archive" ${rolename}
 done
 
-cd %{rolename1}
-%patch11 -p1
-%patch12 -p1
-cd ..
-cd %{rolename2}
-%patch21 -p1
-%patch22 -p1
-%patch23 -p1
-cd ..
-cd %{rolename3}
-%patch31 -p1
-%patch32 -p1
-cd ..
-cd %{rolename4}
-%patch41 -p1
-%patch42 -p1
-%patch43 -p1
-%patch44 -p1
-cd ..
+cd %{rolename2}/tests
+# this test causes avcs we want to ignore
+sed -r -i -e '/hosts: all/a\
+  tags:\
+    - tests::avc' tests_selinux_disabled.yml
+cd ../..
+
 cd %{rolename5}
 %patch51 -p1
 %patch52 -p1
 %patch53 -p1
-%patch55 -p1
-%patch56 -p1
-%patch57 -p1
-%patch58 -p1
+%patch54 -p1
 cd ..
-cd %{rolename6}
-%patch62 -p1
-%patch63 -p1
-%patch64 -p1
-%patch65 -p1
-cd ..
-cd %{rolename7}
-%patch71 -p1
+cd %{rolename13}
+%patch131 -p1
 cd ..
 cd %{rolename15}
-%patch151 -p1
-%patch152 -p1
 sed -r -i -e "s/ansible-sshd/linux-system-roles.sshd/" tests/*.yml examples/*.yml
-sed -r -i  -e "s/ willshersystems.sshd/ linux-system-roles.sshd/" tests/*.yml examples/*.yml README.md
+sed -r -i -e "s/ willshersystems.sshd/ linux-system-roles.sshd/" tests/*.yml examples/*.yml README.md
+sed -r -i -e "s/min_ansible_version: 2.8/min_ansible_version: 2.9/" meta/main.yml
 cd ..
 
 # Replacing "linux-system-roles.rolename" with "rhel-system-roles.rolename" in each role
@@ -363,6 +336,8 @@ rm %{rolename5}/tests/playbooks/roles
 # when python2 is default python.
 rm %{rolename5}/scripts/print_all_options.py
 rm %{rolename5}/tests/ensure_provider_tests.py
+# Drop storage tests/scripts
+rm -rf %{rolename6}/tests/scripts
 
 # transform ambiguous #!/usr/bin/env python shebangs to python3 to stop brp-mangle-shebangs complaining
 find -type f -executable -name '*.py' -exec \
@@ -430,7 +405,7 @@ sed -i -e '/^## Table of Contents/,/^## Background/d' \
 # Remove internal links from readme files
 # They are not rendered properly on AH.
 for role in %{rolenames}; do
-    sed -r -i -e 's/\[([^[]+)\]\(#.*\)/\1/g' \
+    sed -r -i -e 's/\[([^[]+)\]\(#[^)]+\)/\1/g' \
     .collections/ansible_collections/%{collection_namespace}/%{collection_name}/roles/$role/README.md
 done
 
@@ -507,13 +482,13 @@ popd
 mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/collection
 mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/collection/roles
 
-cp -p %{buildroot}%{ansible_collection_files}/%{collection_name}/README.md \
+cp -p %{buildroot}%{ansible_collection_files}%{collection_name}/README.md \
    $RPM_BUILD_ROOT%{_pkgdocdir}/collection
 
 for rolename in %{rolenames}; do
-  if [ -f %{buildroot}%{ansible_collection_files}/%{collection_name}/roles/${rolename}/README.md ]; then
+  if [ -f %{buildroot}%{ansible_collection_files}%{collection_name}/roles/${rolename}/README.md ]; then
     mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/collection/roles/${rolename}
-    cp -p %{buildroot}%{ansible_collection_files}/%{collection_name}/roles/${rolename}/README.md \
+    cp -p %{buildroot}%{ansible_collection_files}%{collection_name}/roles/${rolename}/README.md \
         $RPM_BUILD_ROOT%{_pkgdocdir}/collection/roles/${rolename}
   fi
 done
@@ -580,8 +555,8 @@ echo '%dir %{_datadir}/ansible/roles' >> $files_section
 echo '%dir %{installbase}' >> $files_section
 %endif
 echo '%dir %{ansible_collection_files}' >> $files_section
-echo '%dir %{ansible_collection_files}/%{collection_name}' >> $files_section
-find %{buildroot}%{ansible_collection_files}/%{collection_name} -mindepth 1 -maxdepth 1 | \
+echo '%dir %{ansible_collection_files}%{collection_name}' >> $files_section
+find %{buildroot}%{ansible_collection_files}%{collection_name} -mindepth 1 -maxdepth 1 | \
     while read item; do
         if [[ "$item" == */roles ]]; then
             format_item_for_files "$item" true >> $files_section
@@ -658,6 +633,325 @@ fi
 %endif
 
 %changelog
+* Tue Feb  8 2022 Noriko Hosoi <nhosoi@redhat.com> - 1.7.3-4
+- certificate - certificate: error traceback /tmp/certificate-tests-venv/bin/certreader2json
+  Resolves: rhbz#2051758
+
+* Fri Jan 28 2022 Noriko Hosoi <nhosoi@redhat.com> - 1.7.3-3
+- network - Fix problem when switch provider from initscript to nm
+  Resolves: rhbz#2038956
+
+* Tue Aug 31 2021 Rich Megginson <rmeggins@redhat.com> - 1.7.3-2
+- selinux - tag tests_selinux_disabled.yml with tests::avc
+  (Resolves rhbz#1996315 (EL9))
+  (Resolves rhbz#1996317 (EL8))
+  Related: rhbz#2029621
+
+* Tue Aug 31 2021 Rich Megginson <rmeggins@redhat.com> - 1.7.3-1
+- storage - revert the dm-vdo workaround fix for vdo testing
+  (Resolves rhbz#1978488 (EL9))
+  (Resolves rhbz#1991141 (EL8))
+  Related: rhbz#2029621
+
+* Tue Aug 31 2021 Rich Megginson <rmeggins@redhat.com> - 1.7.2-1
+- logging - Update the certificates copy tasks
+  (Resolves rhbz#1996777 (EL9))
+  (Resolves rhbz#1994580 (EL8))
+  Related: rhbz#2029621
+
+* Tue Aug 31 2021 Rich Megginson <rmeggins@redhat.com> - 1.7.1-1
+- metrics - the bpftrace role does not properly configure bpftrace agent
+  (Resolves rhbz#1994180 (EL9))
+  (Resolves rhbz#1993240 (EL8))
+  Related: rhbz#2029621
+
+* Tue Aug 31 2021 Rich Megginson <rmeggins@redhat.com> - 1.7.0-1
+- drop support for Ansible 2.8 - min_ansible_version is now 2.9
+  (Resolves rhbz#1989197 (EL9))
+  (Resolves rhbz#1989199 (EL8))
+- sshd - fix rhel6 support - failed to validate: error:Missing Match criteria for all Bad Match condition
+  (Resolves rhbz#1991598 (EL9))
+  (Resolves rhbz#1990947 (EL8))
+  Related: rhbz#2029621
+
+* Tue Aug 31 2021 Rich Megginson <rmeggins@redhat.com> - 1.6.7-1
+- storage - tests_create_lvmvdo_then_remove fails - Module dm-vdo not found
+  (Resolves rhbz#1991141 (EL8))
+  (Resolves rhbz#1991062 (EL9))
+- storage - Get syntax errors in tests_lvm_errors.yml
+  (Resolves rhbz#1990793 (EL8))
+  (Resolves rhbz#1991142 (EL9))
+  Related: rhbz#2029621
+
+* Tue Aug 31 2021 Rich Megginson <rmeggins@redhat.com> - 1.6.6-1
+- logging, certificate - Instead of the archive module, use "tar" command for backup.
+  (Resolves rhbz#1984182 (EL9))
+  (Resolves rhbz#1987096 (EL8))
+- logging - Add a support for list value to server_host in the elasticsearch output
+  (Resolves rhbz#1986460 (EL9))
+  (Resolves rhbz#1986463 (EL8))
+- logging - tests_relp.yml; Can't detect any of the required Python libraries cryptography (>= 1.2.3) or PyOpenSSL (>= 0.6)
+  (Resolves rhbz#1989962 (EL9))
+  (Resolves rhbz#1990142 (EL8))
+  Related: rhbz#2029621
+
+* Tue Aug 31 2021 Rich Megginson <rmeggins@redhat.com> - 1.6.5-1
+- kernel_settings - Disable bootloader testing on EL9
+  (Resolves rhbz#1991017)
+  Related: rhbz#2029621
+
+* Tue Aug 31 2021 Rich Megginson <rmeggins@redhat.com> - 1.6.4-1
+- sshd - support for rhel9 managed hosts
+  (Resolves rhbz#1989221 (EL9))
+  (Resolves rhbz#1989638 (EL8))
+  Related: rhbz#2029621
+
+* Tue Aug 31 2021 Rich Megginson <rmeggins@redhat.com> - 1.6.3-1
+- storage - tag tests that use NVME and SCSI
+  (Resolves rhbz#1989211 (EL9))
+  (Resolves rhbz#1989638 (EL8))
+  Related: rhbz#2029621
+
+* Tue Aug 31 2021 Rich Megginson <rmeggins@redhat.com> - 1.6.2-1
+- metrics - Grafana dashboard not working after metrics role run unless services manually restarted
+  (Resolves rhbz#1984150 (EL9))
+  (Resolves rhbz#1978357 (EL8))
+  Related: rhbz#2029621
+
+* Tue Aug 31 2021 Rich Megginson <rmeggins@redhat.com> - 1.6.1-1
+- network - tests_provider_nm.yml fails with an error: Failure in test 'I can manage a veth interface with NM after I managed it with initscripts.
+  (Resolves rhbz#1935919)
+- network - _initscripts tests fail because "No package network-scripts available."
+  (Resolves rhbz#1935916)
+- network - Test tests_bond_initscripts.yml failed to create interface
+  (Resolves rhbz#1980870)
+- storage - covscan error - DEADCODE - vdopool if create_vdo else parent
+  (Resolves rhbz#1985571 (EL9))
+  (Resolves rhbz#1985572 (EL8))
+- network - network: tests_bond_initscripts.yml leaves behind unusable resolv.conf in CI
+  (Resolves rhbz#1915017)
+  Related: rhbz#2029621
+
+* Tue Aug 31 2021 Rich Megginson <rmeggins@redhat.com> - 1.6.0-1
+- network - Skip tests on RHEL9 that use hostapd
+  (Resolves rhbz#1945348)
+- network - Fix the bond test on DHCP
+  (Resolves rhbz#1918252)
+- storage - Add support for percentage-based volume sizes
+  (Resolves rhbz#1984583 (EL9))
+  (Resolves rhbz#1894642 (EL8))
+- storage -storage_test_actual_size != storage_test_requested_size observed with tests_lvm_auto_size_cap.yml
+  (Resolves rhbz#1986284 (EL8))
+  Related: rhbz#2029621
+
+* Tue Aug 31 2021 Fedora Release Engineering <releng@fedoraproject.org> - 1.5.1-1
+- Error: device becoming unmanaged and pytest not reproducible in tests_integration_pytest.yl
+  (Resolves rhbz#1985382 (EL9))
+  (Resolves rhbz#1932699 (EL8))
+- EPEL yum repository configuration for tests
+  Rebasing to latest picks up this fix - see rhel7 bz1980439
+- connections: workaround DeprecationWarning for NM.SettingEthtool.set_feature()
+  Rebasing to latest picks up this fix
+  Related: rhbz#2029621
+
+* Tue Aug 31 2021 Rich Megginson <rmeggins@redhat.com> - 1.5.0-1
+- ha_cluster - add pacemaker cluster properties configuration
+  (Resolves rhbz#1982913 (EL8))
+  (Resolves rhbz#1982906 (EL9))
+  Related: rhbz#2029621
+
+* Tue Aug 31 2021 Rich Megginson <rmeggins@redhat.com> - 1.4.3-1
+- crypto_policies - rename 'policy modules' to 'subpolicies'
+  (Resolves rhbz#1982896 (EL9))
+  (Resolves rhbz#1982897 (EL8))
+  Related: rhbz#2029621
+
+* Tue Aug 31 2021 Rich Megginson <rmeggins@redhat.com> - 1.4.2-1
+- storage - relabel doesn't support - Fixed volume relabeling
+  (Resolves rhbz#1876315 (EL8))
+  (Resolves rhbz#1982841 (EL9))
+  Related: rhbz#2029621
+
+* Tue Aug 31 2021 Rich Megginson <rmeggins@redhat.com> - 1.4.1-1
+- network - Re-running the network system role results in "changed: true" when nothing has actually changed
+  (Resolves rhbz#1943384)
+- network - Test tests_bond_initscripts.yml failed to create interface
+  (Resolves rhbz#1918210)
+  Related: rhbz#2029621
+
+* Tue Aug 31 2021 Rich Megginson <rmeggins@redhat.com> - 1.4.0-1
+- storage - LVMVDO support
+  (Resolves rhbz#1882475)
+  (Resolves rhbz#1978488)
+  Related: rhbz#2029621
+
+* Tue Aug 31 2021 Rich Megginson <rmeggins@redhat.com> - 1.3.0-1
+- ha_cluster - add pacemaker resources configuration
+  (Resolves rhbz#1963283)
+- ha_cluster - code cleanup
+  (Resolves rhbz#1970666)
+- Postfix RHEL system role README.md missing variables under the "Role Variables" section
+  (Resolves rhbz#1961858)
+- logging README.html examples are rendered incorrectly
+  (Resolves rhbz#1962374)
+- make postfix role idempotent - round 2
+  (Resolves rhbz#1960375)
+- selinux task for semanage says Fedora in name but also runs on RHEL/CentOS 8
+  (Resolves rhbz#1966681)
+  Resolves rhbz#1757857
+- metrics role task to enable logging for targeted hosts not working
+  (Resolves rhbz#1967335)
+- network - Add 'auto_gateway' option
+  (Resolves rhbz#1897565)
+- network - Only show stderr_lines by default
+  (Resolves rhbz#1970666)
+- storage - LVMVDO support
+  (Resolves rhbz#1882475)
+- storage - fix several linter issues
+  (Resolves rhbz#1970666)
+- ssh - Fix variable precedence when invoked through roles
+  (Resolves rhbz#1966711)
+- ssh - Update configuration options list for OpenSSH 8.6
+  (Resolves rhbz#1970666)
+- sshd - Fix variable precedence when invoked through roles
+  (Resolves rhbz#1966711)
+- sshd - Update configuration options list for OpenSSH 8.6
+  (Resolves rhbz#1970666)
+- sshd - support for appending a snippet to configuration file
+  (Resolves rhbz#1970642)
+- timesync - add NTS support
+  (Resolves rhbz#1970664)
+- timesync - rebase to latest
+  (Resolves rhbz#1970666)
+- nbde_client - rebase to latest
+  (Resolves rhbz#1970666)
+  Related: rhbz#2029621
+
+* Tue Aug 31 2021 Sergei Petrosian <spetrosi@redhat.com> - 1.2.3-3 
+- Make the ansible_collection_files macro defined in Fedora automatically and
+  in RHEL manually consistent - having slash at the end to clean double-slashes
+
+* Tue Aug 31 2021 Sergei Petrosian <spetrosi@redhat.com> - 1.2.3-2
+- Remove slash (/) from the end of URLs to improve code readability
+
+* Tue Aug 31 2021 Noriko Hosoi <nhosoi@redhat.com> - 1.2.3-1
+- Add EL 9 support for timesync and network
+  (Resolves rhbz#1952887)
+  Related: rhbz#2029621
+
+* Tue Aug 31 2021 Rich Megginson <rmeggins@redhat.com> - 1.2.2-3
+- Fix HTML rendering of internal links when using pandoc/asciidoc
+- Uses pandoc gfm instead of markdown_github
+  (Resolves rhbz#1962976)
+  Related: rhbz#2029621
+
+* Tue Aug 31 2021 Noriko Hosoi <nhosoi@redhat.com> - 1.2.2-2
+- Make spec file available for older versions of OSes.
+- Drop python3-six dependency which was used by lsr_role2collection.py.
+- Drop html files from rpm if the version has no markdown parser.
+- Drop unnecessary python scripts which include python3 only code, e.g.,
+  f-strings.
+- auto_maintenance - ability to convert "- ROLENAME" to "- FQCN" in the doc files such as README
+- auto_maintenance - lsr_role2collection.py - Adding encoding="utf-8" to open.
+  (Resolves rhbz#1957876)
+  Related: rhbz#2029621
+
+* Tue Aug 31 2021 Rich Megginson <rmeggins@redhat.com> - 1.2.2-1
+- fix kdump tests_ssh for basic smoke test
+  (Resolves rhbz#1957876)
+- ha_cluster - cannot read preshared key in binary format
+  (Resolves rhbz#1952620)
+- Add hybrid_e2e option to PTP domain
+  (Resolves rhbz#1957849)
+  Related: rhbz#2029621
+
+* Tue Aug 31 2021 Noriko Hosoi <nhosoi@redhat.com> - 1.2.1-1
+- fix logging README.html examples' rendering problems
+  (Resolves rhbz#1962374)
+- fix broken internal links in README.md files
+  (Resolves rhbz#1962976)
+  Related: rhbz#2029621
+
+* Tue Aug 31 2021 Sergei Petrosian <spetrosi@redhat.com> - 1.2.0-2
+- Add BuildRequires: rubygem-kramdown for Fedora and RHEL >= 9
+
+* Tue Aug 31 2021 Rich Megginson <rmeggins@redhat.com> - 1.2.0-1
+- rebase roles to latest upstream
+  (Resolves rhbz#1957876)
+- use FQRN in postfix README
+  (Resolves rhbz#1958963)
+- use relayhost in postfix README
+  (Resolves rhbz#1866544)
+- network - Add support for ETHTOOL Ring option
+  (Resolves rhbz#1959649)
+- storage: calltrace observed when set type: partition for storage_pools
+  (Resolves rhbz#1854187)
+  Related: rhbz#2029621
+
+* Tue Aug 31 2021 Noriko Hosoi <nhosoi@redhat.com> - 1.1.0-2
+- Dependencies in the collection packaging
+  (Resolves rhbz#1954747)
+  Related: rhbz#2029621
+
+* Tue Aug 31 2021 Rich Megginson <rmeggins@redhat.com> - 1.1.0-1
+- rebase timesync role to latest upstream
+  (Resolves rhbz#1937938)
+- timesync - add timesync_chrony_custom_settings variable for free-form
+  local configs
+  (Resolves rhbz#1938023)
+- do not use ignore_errors in timesync role
+  (Resolves rhbz#1938014)
+- support for timesync_max_distance to configure maxdistance/maxdist parameter
+  (Resolves rhbz#1938016)
+- support for ntp xleave, filter, and hw timestamping
+  (Resolves rhbz#1938020)
+- rebase selinux role to latest upstream
+  (Resolves rhbz#1937938)
+- should not reload the SELinux policy if its not changed
+  (Resolves rhbz#1757869)
+- Ability to install custom SELinux module via Ansible
+  (Resolves rhbz#1848683)
+- rebase storage role to latest upstream
+  (Resolves rhbz#1937938)
+- rebase network role to latest upstream
+  (Resolves rhbz#1937938)
+- support for ipv6_disabled to disable ipv6 for address
+  (Resolves rhbz#1939711)
+- rebase postfix role to latest upstream
+  (Resolves rhbz#1937938)
+- rebase metrics role to latest upstream
+  (Resolves rhbz#1937938)
+- rebase sshd role to latest upstream
+  (Resolves rhbz#1937938)
+- rebase remaining roles to latest upstream
+  (Resolves rhbz#1937938)
+- Generate %%files dynamically
+- add vpn role
+  (Resolves rhbz#1943679)
+  Related: rhbz#2029621
+
+* Tue Aug 31 2021 Noriko Hosoi <nhosoi@redhat.com> - 1.0.1-5
+- README.html files (main README for the collection and README
+  for each role) are not located in /usr/share/ansible/collections,
+  but just put in /usr/share/doc/linux-system-roles/collection in rpm.
+- The README.html files are not included in the collection artifact.
+- Fixing "sshd role README.md examples use incorrect role name".
+  Related: rhbz#2029621
+
+* Tue Aug 31 2021 Noriko Hosoi <nhosoi@redhat.com> - 1.0.1-5
+- Adding the -collection-artifact subpackage, enabled using
+  "--with collection_artifact". It is used for importing to
+  ansible galaxy/automation hub.
+  Related: rhbz#2029621
+
+* Tue Aug 31 2021 Noriko Hosoi <nhosoi@redhat.com> - 1.0.1-5
+- Start synchronizing with 8.5.0
+  Related: rhbz#2029621
+
+* Tue Aug 31 2021 Noriko Hosoi <nhosoi@redhat.com> - 1.0.1-5
+- Respin for the next extra-rhel-7.9 release with bz1999708.
+  Related: rhbz#1999708
+
 * Fri Jul 23 2021 Noriko Hosoi <nhosoi@redhat.com> - 1.0.1-4
 - Remove unnecessary dependency on python3-netaddr
   Related: rhbz#1970165
