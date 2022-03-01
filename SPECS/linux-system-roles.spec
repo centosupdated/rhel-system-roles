@@ -1,4 +1,6 @@
-# NOTE - may revisit this once ansible-core is in 8.6
+# NOTE: Even though ansible-core is in 8.6, it is only available
+# at *runtime*, not at *buildtime* - so we can't have
+# ansible-core as a build_dep on RHEL8
 %if 0%{?fedora} || 0%{?rhel} >= 9
 %bcond_without ansible
 %global ansible_build_dep ansible-core >= 2.11.0
@@ -28,7 +30,7 @@ Name: linux-system-roles
 %endif
 Url: https://github.com/linux-system-roles
 Summary: Set of interfaces for unified system management
-Version: 1.11.0
+Version: 1.14.0
 Release: 1%{?dist}
 
 #Group: Development/Libraries
@@ -70,6 +72,16 @@ License: GPLv3+ and MIT and BSD and Python
 %endif
 %endif
 
+# ansible-core is in rhel 8.6 and later - default to ansible-core, but allow
+# the use of ansible if present - we may revisit this if the automatic dependency
+# generator is added to ansible-core in RHEL
+# Fedora - the automatic generator will add this - no need to explicit declare
+# it in the spec file
+# EL7 - no dependency on ansible because there is no ansible in el7 - user is
+# responsible for knowing they have to install ansible
+%if 0%{?rhel} >= 8
+Requires: (ansible-core >= 2.11.0 or ansible >= 2.9.0)
+%endif
 
 %if %{with ansible}
 BuildRequires: %{ansible_build_dep}
@@ -115,59 +127,59 @@ BuildRequires: %{ansible_build_dep}
 
 #%%defcommit 1 14314822b529520ac12964e0d2938c4bb18ab895
 %global rolename1 postfix
-%deftag 1 1.1.2
+%deftag 1 1.1.3
 
 #%%defcommit 2 9fe6eb36772e83b53dcfb8ceb73608fd4f72eeda
 %global rolename2 selinux
-%deftag 2 1.3.3
+%deftag 2 1.3.4
 
 #%%defcommit 3 cbe4bf262bffae3bf53e531662237741954c4182
 %global rolename3 timesync
-%deftag 3 1.6.3
+%deftag 3 1.6.5
 
 #%%defcommit 4 02fc72b482e165472624b2f68eecd2ddce1d93b1
 %global rolename4 kdump
-%deftag 4 1.2.0
+%deftag 4 1.2.2
 
-%defcommit 5 be8e38a5c614ab7438508b81435f0a1407039406
+#%%defcommit 5 59be6188579cc61a30230f978f38f67878251abc
 %global rolename5 network
-#%%deftag 5 1.4.0
+%deftag 5 1.7.0
 
 #%%defcommit 6 50d2b8ccc98a8f4cb9d1d550d21adc227181e9fa
 %global rolename6 storage
-%deftag 6 1.6.4
+%deftag 6 1.7.0
 
 #%%defcommit 7 0673d842fb32c437501e2aada2e38921da98e115
 %global rolename7 metrics
-%deftag 7 1.4.0
+%deftag 7 1.4.1
 
 #%%defcommit 8 2b9e53233ee3a68bdb532e62f289733e436a6106
 %global rolename8 tlog
-%deftag 8 1.2.2
+%deftag 8 1.2.5
 
 #%%defcommit 9 9373303b98e09ef38df7afc8d06e5e55812096c7
 %global rolename9 kernel_settings
-%deftag 9 1.1.2
+%deftag 9 1.1.4
 
 #%%defcommit 10 20dd3e5520ca06dcccaa9b3f1fb428d055e0c23f
 %global rolename10 logging
-%deftag 10 1.6.1
+%deftag 10 1.8.1
 
 #%%defcommit 11 c57d0b1f3384c525738fa26ba4bdca485e162567
 %global rolename11 nbde_server
-%deftag 11 1.1.1
+%deftag 11 1.1.2
 
 #%%defcommit 12 bef2fad5e365712d1f40e53662490ba2550a253f
 %global rolename12 nbde_client
-%deftag 12 1.1.1
+%deftag 12 1.2.0
 
 #%%defcommit 13 310fc53db04e8d3134524afb7a89b0477a2ffb83
 %global rolename13 certificate
-%deftag 13 1.1.1
+%deftag 13 1.1.3
 
 #%%defcommit 14 b2a9857ac661fa32e66666e444b73bfdb34cdf95
 %global rolename14 crypto_policies
-%deftag 14 1.2.2
+%deftag 14 1.2.3
 
 %global forgeorg15 https://github.com/willshersystems
 %global repo15 ansible-sshd
@@ -177,23 +189,23 @@ BuildRequires: %{ansible_build_dep}
 
 #%%defcommit 16 59b9fd7b25607d8bd33bdb082748955f2652846a
 %global rolename16 ssh
-%deftag 16 1.1.3
+%deftag 16 1.1.4
 
 #%%defcommit 17 f901239cb91878719c9e7461760ef8d4789d626d
 %global rolename17 ha_cluster
-%deftag 17 1.3.2
+%deftag 17 1.4.1
 
 #%%defcommit 18 5f6cb73e6753fbdbb219b7d3079f0378b2d3bdb3
 %global rolename18 vpn
-%deftag 18 1.2.2
+%deftag 18 1.3.2
 
 %global rolename19 firewall
-%deftag 19 1.0.1
+%deftag 19 1.0.3
 
 %global rolename20 cockpit
-%deftag 20 1.1.2
+%deftag 20 1.2.1
 
-%global mainid ae7a7b58983c6e1c9fb5eb930777de0d423dffeb
+%global mainid 07860ebb58a41f294b5ff41b1b5ab8f358cd9513
 Source: %{url}/auto-maintenance/archive/%{mainid}/auto-maintenance-%{mainid}.tar.gz
 Source1: %{archiveurl1}
 Source2: %{archiveurl2}
@@ -219,18 +231,16 @@ Source20: %{archiveurl20}
 # Collection tarballs from Automation Hub
 # Not used on Fedora.
 Source801: ansible-posix-1.3.0.tar.gz
-Source802: ansible-netcommon-2.4.0.tar.gz
 
 # Collection tarballs from Galaxy
 # Not used on Fedora.
-Source901: community-general-4.1.0.tar.gz
+Source901: community-general-4.4.0.tar.gz
 
 # Script to convert the collection README to Automation Hub.
 # Not used on Fedora.
 Source998: collection_readme.sh
 
-Patch51: network-tier1-tags.diff
-Patch52: network-disable-bondtests.diff
+Patch51: network-disable-bondtests.diff
 
 BuildArch: noarch
 
@@ -248,14 +258,9 @@ BuildRequires: highlight
 # Requirements for galaxy_transform.py
 BuildRequires: python3
 %if 0%{?fedora} || 0%{?rhel} >= 8
-BuildRequires: python3dist(ruamel.yaml)
-Requires: python3-jmespath
-Requires: python3-netaddr
+BuildRequires: %{py3_dist ruamel.yaml}
 %else
 BuildRequires: python3-ruamel-yaml
-
-Requires: python-jmespath
-Requires: python-netaddr
 %endif
 
 Obsoletes: rhel-system-roles-techpreview < 1.0-3
@@ -327,7 +332,6 @@ cd ../..
 
 cd %{rolename5}
 %patch51 -p1
-%patch52 -p1
 cd ..
 cd %{rolename15}
 sed -r -i -e "s/ansible-sshd/linux-system-roles.sshd/" tests/*.yml examples/*.yml
@@ -377,23 +381,11 @@ for module in "${!module_map[@]}"; do
   sed -i -e ':a;N;$!ba;s/description:\n\( *\)/description:\n\1- WARNING: Do not use this module directly! It is only for role internal use.\n\1/' $role/library/$module
 done
 
-# ansible.netcommon:
-#   - filter_plugins:
-#     - Filter ipaddr for the vpn role
-declare -A module_map=( ["ipaddr.py"]="vpn" )
-for module in "${!module_map[@]}"; do
-  role="${module_map[${module}]}"
-  if [ ! -d $role/filter_plugins ]; then
-    mkdir $role/filter_plugins
-  fi
-  cp -pL .external/ansible/netcommon/plugins/filter/$module $role/filter_plugins/$module
-  sed -i -e ':a;N;$!ba;s/description:\n\( *\)/description:\n\1- WARNING: Do not use this module directly! It is only for role internal use.\n\1/' $role/filter_plugins/$module
-done
-
 # community.general:
 #   - library:
 #     - Module seport, sefcontext and selogin for the selinux role rolename2
-module_map=( ["seport.py"]="selinux" ["sefcontext.py"]="selinux"  ["selogin.py"]="selinux" )
+#     - Module ini_file for role tlog
+module_map=( ["seport.py"]="selinux" ["sefcontext.py"]="selinux"  ["selogin.py"]="selinux" ["ini_file.py"]="tlog" )
 for module in "${!module_map[@]}"; do
   role="${module_map[${module}]}"
   if [ ! -d $role/library ]; then
@@ -457,6 +449,9 @@ mkdir .collections
                       "https://access.redhat.com/articles/3050101" \
                       "https://bugzilla.redhat.com/enter_bug.cgi?product=Red%20Hat%20Enterprise%20Linux%208&component=rhel-system-roles" \
                       > galaxy.yml.tmp
+# we vendor-in all of the dependencies on rhel, so remove them
+rm -f lsr_role2collection/collection_requirements.txt
+# but leave bindep.txt
 %else
 ./galaxy_transform.py "%{collection_namespace}" "%{collection_name}" "%{collection_version}" \
                       "Linux System Roles Ansible Collection" \
@@ -467,33 +462,15 @@ mv galaxy.yml.tmp galaxy.yml
 includes=""
 for role in %{rolenames}; do
     includes="$includes --include $role"
+%if 0%{?rhel}
+    # we vendor-in all of the dependencies on rhel, so remove them
+    rm -f "$role/meta/requirements.yml"
+%endif
 done
 
 LANG=en_US.utf-8 LC_ALL=en_US.utf-8 python3 release_collection.py --galaxy-yml galaxy.yml \
     --src-path $(pwd) --dest-path $(pwd)/.collections $includes --force --no-update \
 	--src-owner %{name} --skip-git --skip-check --debug
-
-%if 0%{?rhel}
-# Convert vendored plugins to FQCN for collection
-#   ansible.netcommon:
-#     - filter_plugins:
-#       - Filter ipaddr for the vpn role
-declare -A module_map=( ["ipaddr"]="vpn" )
-for module in "${!module_map[@]}"; do
-  role="${module_map[${module}]}"
-  find .collections/ansible_collections/%{collection_namespace}/%{collection_name}/*/vpn \( -iname "*.yml" -o -iname "*.j2" \) -exec sed -i -e "s/\<$module\>/%{collection_namespace}.%{collection_name}.&/g" {} \;
-done
-%endif
-
-# copy requirements.txt and bindep.txt from auto-maintenance/lsr_role2collection
-if [ -f lsr_role2collection/collection_requirements.txt ]; then
-    cp lsr_role2collection/collection_requirements.txt \
-       .collections/ansible_collections/%{collection_namespace}/%{collection_name}/requirements.txt
-fi
-if [ -f lsr_role2collection/collection_bindep.txt ]; then
-    cp lsr_role2collection/collection_bindep.txt \
-       .collections/ansible_collections/%{collection_namespace}/%{collection_name}/bindep.txt
-fi
 
 # Remove table of contents from logging README.md
 # It is not needed for html and AH/Galaxy
@@ -733,6 +710,82 @@ fi
 %endif
 
 %changelog
+* Mon Feb 21 2022 Rich Megginson <rmeggins@redhat.com> - 1.14.0-1
+- ha_cluster - set permissions for haclient group
+  Resolves rhbz#2049747 (EL8)
+  Resolves rhbz#2049754 (EL9)
+- network - Add more bonding options to rhel-system-roles.network
+  Resolves rhbz#2008931 (EL8)
+  Resolves rhbz#2054435 (EL9)
+- certificate - should consistently use ansible_managed in hook scripts
+  Resolves rhbz#2054364 (EL8)
+  Resolves rhbz#2054368 (EL9)
+- tlog - consistently use ansible_managed in configuration files managed by role
+  Resolves rhbz#2054363 (EL8)
+  Resolves rhbz#2054367 (EL9)
+- vpn - consistently use ansible_managed in configuration files managed by role
+  Resolves rhbz#2054365 (EL8)
+  Resolves rhbz#2054369 (EL9)
+
+* Mon Feb 14 2022 Rich Megginson <rmeggins@redhat.com> - 1.13.0-1
+- storage - RFE: Add support for RAID volumes (lvm-only)
+  Resolves rhbz#2016514 (EL8)
+  Resolves rhbz#2016518 (EL9)
+- storage - RFE: Add support for cached volumes (lvm-only)
+  Resolves rhbz#2016511 (EL8)
+  Resolves rhbz#2016517 (EL9)
+- metrics - metrics role can't be re-run if the Grafana admin password has been changed
+  Resolves rhbz#1967321 (EL8)
+  Resolves rhbz#2041632 (EL9)
+- nbde_client - NBDE client system role does not support servers with static IP addresses
+  Resolves rhbz#1985022 (EL8)
+  Resolves rhbz#2031555 (EL9)
+- ha_cluster - [RFE] ha_cluster - Support for creating resource constraints (Location, Ordering, etc.)
+  Resolves rhbz#2041635 (EL8)
+  Resolves rhbz#2041634 (EL9)
+- firewall - ensure zone exists and can be used in subsequent operations
+  Resolves rhbz#2042541 (EL8)
+  Resolves rhbz#2024775 (EL9)
+- network - RFE: Support Routing Tables in static routes in Network Role
+  Resolves rhbz#2031521 (EL8)
+  Resolves rhbz#2049798 (EL9)
+- network - Failure to activate connection: nm-manager-error-quark: No suitable device found for this connection
+  Resolves rhbz#2034908 (EL8)
+  Resolves rhbz#2038957 (EL9)
+- network - Set DNS search setting only for enabled IP protocols
+  Resolves rhbz#2041627 (EL8)
+  Resolves rhbz#2004899 (EL9)
+
+* Tue Feb 8 2022 Rich Megginson <rmeggins@redhat.com> - 1.12.1-1
+- vpn - template error while templating string: no filter named 'vpn_ipaddr'
+  Resolves rhbz#2052103 (EL8)
+  Resolves rhbz#2050341 (EL9)
+- kdump - Unable to start service kdump: Job for kdump.service failed because the control process exited with error code.
+  Resolves rhbz#2052105 (EL8)
+  Resolves rhbz#2050419 (EL9)
+- remove collection dependencies on rhel because we vendor them in
+
+* Thu Feb 3 2022 Rich Megginson <rmeggins@redhat.com> - 1.12.0-2
+- RHEL8.6, 9 - add "Requires: ansible-core or ansible"
+  Resolves rhbz#2012316 (EL8)
+  Resolves rhbz#2012298 (EL9)
+
+* Thu Jan 27 2022 Rich Megginson <rmeggins@redhat.com> - 1.12.0-1
+- vpn - use custom vpn_ipaddr filter to make role work on RHEL 8.6 with ansible-core
+  this is covered by "make roles work with ansible-core on all platforms" BZ
+- logging - Logging role "logging_purge_confs" option not properly working
+  Resolves rhbz#2040812 (EL8)
+  Resolves rhbz#2039106 (EL9)
+- kernel_settings role should use ansible_managed in its configuration file
+  Resolves rhbz#2047504 (EL8)
+  Resolves rhbz#2047506 (EL9)
+
+* Thu Jan 20 2022 Fedora Release Engineering <releng@fedoraproject.org> - 1.11.0-3
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_36_Mass_Rebuild
+
+* Tue Dec 14 2021 Rich Megginson <rmeggins@redhat.com> - 1.11.0-2
+- RHEL8.6, 9 - add "Requires: ansible-core or ansible"
+
 * Thu Dec 2 2021 Rich Megginson <rmeggins@redhat.com> - 1.11.0-1
 - timesync - fix ansible 2.12 issues, service_facts issues
   Resolves rhbz#2012316 (EL8)
