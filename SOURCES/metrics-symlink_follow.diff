@@ -1,0 +1,44 @@
+From e7cc032dae8b740428b334eac179b4aa243f0aea Mon Sep 17 00:00:00 2001
+From: "github-actions[bot]"
+ <41898282+github-actions[bot]@users.noreply.github.com>
+Date: Tue, 1 Mar 2022 02:35:22 +0000
+Subject: [PATCH] Squashed 'vendor/github.com/performancecopilot/ansible-pcp/'
+ changes from 2da846b..e41f4bd
+
+e41f4bd Merge branch 'nhosoi-ansible_managed'
+49337e0 Add "follow: yes" to the template task in the mssql and elasticsearch subrole.
+
+git-subtree-dir: vendor/github.com/performancecopilot/ansible-pcp
+git-subtree-split: e41f4bd98809ae49534e3f24feec3ce9c49c86ed
+---
+ roles/elasticsearch/tasks/main.yml | 1 +
+ roles/mssql/tasks/main.yml         | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/roles/elasticsearch/tasks/main.yml b/roles/elasticsearch/tasks/main.yml
+index 2ca9768..d806fad 100644
+--- a/roles/elasticsearch/tasks/main.yml
++++ b/roles/elasticsearch/tasks/main.yml
+@@ -45,6 +45,7 @@
+   template:
+     src: elasticsearch.conf.j2
+     dest: "{{ __elasticsearch_conf }}"
++    follow: yes
+     mode: 0600
+   when:
+     - elasticsearch_metrics_provider == 'pcp'
+diff --git a/roles/mssql/tasks/main.yml b/roles/mssql/tasks/main.yml
+index e951d1e..d6c9525 100644
+--- a/roles/mssql/tasks/main.yml
++++ b/roles/mssql/tasks/main.yml
+@@ -34,6 +34,7 @@
+   template:
+     src: mssql.conf.j2
+     dest: "{{ __mssql_conf }}"
++    follow: yes
+     mode: 0600
+   when: mssql_metrics_provider == 'pcp'
+ 
+-- 
+2.34.1
+

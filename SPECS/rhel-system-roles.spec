@@ -30,7 +30,7 @@ Name: linux-system-roles
 %endif
 Url: https://github.com/linux-system-roles
 Summary: Set of interfaces for unified system management
-Version: 1.15.0
+Version: 1.15.1
 Release: 1%{?dist}
 
 #Group: Development/Libraries
@@ -135,7 +135,7 @@ BuildRequires: %{ansible_build_dep}
 
 #%%defcommit 3 cbe4bf262bffae3bf53e531662237741954c4182
 %global rolename3 timesync
-%deftag 3 1.6.5
+%deftag 3 1.6.6
 
 #%%defcommit 4 02fc72b482e165472624b2f68eecd2ddce1d93b1
 %global rolename4 kdump
@@ -159,7 +159,7 @@ BuildRequires: %{ansible_build_dep}
 
 #%%defcommit 9 9373303b98e09ef38df7afc8d06e5e55812096c7
 %global rolename9 kernel_settings
-%deftag 9 1.1.4
+%deftag 9 1.1.6
 
 #%%defcommit 10 20dd3e5520ca06dcccaa9b3f1fb428d055e0c23f
 %global rolename10 logging
@@ -241,6 +241,8 @@ Source901: community-general-4.4.0.tar.gz
 Source998: collection_readme.sh
 
 Patch51: network-disable-bondtests.diff
+
+Patch71: metrics-symlink_follow.diff
 
 BuildArch: noarch
 
@@ -350,6 +352,7 @@ if [ "$rolesdir" != "$realrolesdir" ]; then
     mv "$realrolesdir" .
     rm -rf vendor
 fi
+%patch71 -p1
 cd ..
 
 %if 0%{?rhel}
@@ -710,6 +713,19 @@ fi
 %endif
 
 %changelog
+* Thu Mar 3 2022 Rich Megginson <rmeggins@redhat.com> - 1.15.1-1
+- kernel_settings error configobj not found on RHEL 8.6 managed hosts
+  Resolves rhbz#2058772 (EL8)
+  Resolves rhbz#2058756 (EL9)
+- timesync: basic-smoke test failure in timesync/tests_ntp.yml
+  Resolves rhbz#2059293 (EL8)
+  Resolves rhbz#2058645 (EL9)
+
+* Tue Mar  1 2022 Noriko Hosoi <nhosoi@redhat.com> - 1.15.0-2
+- metrics - follow symlinks for the mssql and elasticsearch configuration paths
+  Resolves rhbz#2058655 (EL8)
+  Resolves rhbz#2058777 (EL9)
+
 * Tue Feb 20 2022 Rich Megginson <rmeggins@redhat.com> - 1.15.0-1
 - firewall - ensure target changes take effect immediately
   Resolves rhbz#2057172 (EL8)
