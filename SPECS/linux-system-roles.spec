@@ -30,7 +30,7 @@ Name: linux-system-roles
 %endif
 Url: https://github.com/linux-system-roles
 Summary: Set of interfaces for unified system management
-Version: 1.14.0
+Version: 1.16.1
 Release: 1%{?dist}
 
 #Group: Development/Libraries
@@ -127,7 +127,7 @@ BuildRequires: %{ansible_build_dep}
 
 #%%defcommit 1 14314822b529520ac12964e0d2938c4bb18ab895
 %global rolename1 postfix
-%deftag 1 1.1.3
+%deftag 1 1.2.0
 
 #%%defcommit 2 9fe6eb36772e83b53dcfb8ceb73608fd4f72eeda
 %global rolename2 selinux
@@ -135,23 +135,23 @@ BuildRequires: %{ansible_build_dep}
 
 #%%defcommit 3 cbe4bf262bffae3bf53e531662237741954c4182
 %global rolename3 timesync
-%deftag 3 1.6.5
+%deftag 3 1.6.6
 
 #%%defcommit 4 02fc72b482e165472624b2f68eecd2ddce1d93b1
 %global rolename4 kdump
 %deftag 4 1.2.2
 
-#%%defcommit 5 59be6188579cc61a30230f978f38f67878251abc
+#%%defcommit 5 61423ed36fc6da6dbe8321912e896c59a2d8e2f6
 %global rolename5 network
-%deftag 5 1.7.0
+%deftag 5 1.7.1
 
 #%%defcommit 6 50d2b8ccc98a8f4cb9d1d550d21adc227181e9fa
 %global rolename6 storage
 %deftag 6 1.7.0
 
-#%%defcommit 7 0673d842fb32c437501e2aada2e38921da98e115
+#%%defcommit 7 d57caa8ca506d8cbc7ca0f96f7cb62b7e965f163
 %global rolename7 metrics
-%deftag 7 1.4.1
+%deftag 7 1.5.1
 
 #%%defcommit 8 2b9e53233ee3a68bdb532e62f289733e436a6106
 %global rolename8 tlog
@@ -159,7 +159,7 @@ BuildRequires: %{ansible_build_dep}
 
 #%%defcommit 9 9373303b98e09ef38df7afc8d06e5e55812096c7
 %global rolename9 kernel_settings
-%deftag 9 1.1.4
+%deftag 9 1.1.6
 
 #%%defcommit 10 20dd3e5520ca06dcccaa9b3f1fb428d055e0c23f
 %global rolename10 logging
@@ -200,12 +200,12 @@ BuildRequires: %{ansible_build_dep}
 %deftag 18 1.3.2
 
 %global rolename19 firewall
-%deftag 19 1.0.3
+%deftag 19 1.1.0
 
 %global rolename20 cockpit
 %deftag 20 1.2.1
 
-%global mainid 07860ebb58a41f294b5ff41b1b5ab8f358cd9513
+%global mainid 5e7bb389fc5e93184871b3907e75ba896874dc21
 Source: %{url}/auto-maintenance/archive/%{mainid}/auto-maintenance-%{mainid}.tar.gz
 Source1: %{archiveurl1}
 Source2: %{archiveurl2}
@@ -234,7 +234,7 @@ Source801: ansible-posix-1.3.0.tar.gz
 
 # Collection tarballs from Galaxy
 # Not used on Fedora.
-Source901: community-general-4.4.0.tar.gz
+Source901: community-general-4.6.0.tar.gz
 
 # Script to convert the collection README to Automation Hub.
 # Not used on Fedora.
@@ -710,6 +710,53 @@ fi
 %endif
 
 %changelog
+* Fri Mar 18 2022 Rich Megginson <rmeggins@redhat.com> - 1.16.1-1
+- network - pytest failed when running with nm providers in the rhel-8.5 beaker machine
+  Resolves rhbz#2064396 (EL8)
+  Resolves rhbz#2064401 (EL9)
+- network - bond: fix typo in supporting the infiniband ports in active-backup modekernel_settings error configobj not found on RHEL 8.6 managed hosts
+  Resolves rhbz#2064388 (EL8)
+  Resolves rhbz#2064391 (EL9)
+- network - consistently use ansible_managed in configuration files managed by role
+  Resolves rhbz#2057656 (EL8)
+  Resolves rhbz#2057657 (EL9)
+
+* Tue Mar 15 2022 Rich Megginson <rmeggins@redhat.com> - 1.16.0-1
+- metrics - consistently use ansible_managed in configuration files managed by role
+  Resolves rhbz#2057645 (EL8)
+  Resolves rhbz#2057647 (EL9)
+- postfix - consistently use ansible_managed in configuration files managed by role
+  Resolves rhbz#2057661 (EL8)
+  Resolves rhbz#2057662 (EL9)
+- postfix - provide the ability to replace config and reset configuration back to default
+  Resolves rhbz#2044657 (EL8)
+  Resolves rhbz#2058780 (EL9)
+- new tags required in galaxy.yml for Automation Hub
+
+* Thu Mar 3 2022 Rich Megginson <rmeggins@redhat.com> - 1.15.1-1
+- kernel_settings error configobj not found on RHEL 8.6 managed hosts
+  Resolves rhbz#2058772 (EL8)
+  Resolves rhbz#2058756 (EL9)
+- timesync: basic-smoke test failure in timesync/tests_ntp.yml
+  Resolves rhbz#2059293 (EL8)
+  Resolves rhbz#2058645 (EL9)
+
+* Tue Mar  1 2022 Noriko Hosoi <nhosoi@redhat.com> - 1.15.0-2
+- metrics - follow symlinks for the mssql and elasticsearch configuration paths
+  Resolves rhbz#2058655 (EL8)
+  Resolves rhbz#2058777 (EL9)
+
+* Thu Feb 24 2022 Rich Megginson <rmeggins@redhat.com> - 1.15.0-1
+- firewall - ensure target changes take effect immediately
+  Resolves rhbz#2057172 (EL8)
+  Resolves rhbz#2057164 (EL9)
+- firewall - Firewall RHEL System Role should be able to set default zone
+  Resolves rhbz#2022458 (EL8)
+  Resolves rhbz#2022461 (EL9)
+- network - tests_802_1x_nm, tests_802_1x_updated_nm fails because of missing hostapd in EPEL
+  Resolves rhbz#2053862 (EL8)
+  Resolves rhbz#2053861 (EL9)
+
 * Mon Feb 21 2022 Rich Megginson <rmeggins@redhat.com> - 1.14.0-1
 - ha_cluster - set permissions for haclient group
   Resolves rhbz#2049747 (EL8)
