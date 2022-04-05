@@ -11,7 +11,7 @@ SOURCES/kdump-1.2.2.tar.gz
 SOURCES/kernel_settings-1.1.6.tar.gz
 SOURCES/logging-1.8.1.tar.gz
 SOURCES/metrics-1.5.1.tar.gz
-SOURCES/nbde_client-1.2.0.tar.gz
+SOURCES/nbde_client-1.2.2.tar.gz
 SOURCES/nbde_server-1.1.2.tar.gz
 SOURCES/network-1.7.1.tar.gz
 SOURCES/postfix-1.2.0.tar.gz

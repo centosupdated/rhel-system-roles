@@ -30,7 +30,7 @@ Name: linux-system-roles
 %endif
 Url: https://github.com/linux-system-roles
 Summary: Set of interfaces for unified system management
-Version: 1.16.1
+Version: 1.16.2
 Release: 1%{?dist}
 
 #Group: Development/Libraries
@@ -171,7 +171,7 @@ BuildRequires: %{ansible_build_dep}
 
 #%%defcommit 12 bef2fad5e365712d1f40e53662490ba2550a253f
 %global rolename12 nbde_client
-%deftag 12 1.2.0
+%deftag 12 1.2.2
 
 #%%defcommit 13 310fc53db04e8d3134524afb7a89b0477a2ffb83
 %global rolename13 certificate
@@ -710,6 +710,12 @@ fi
 %endif
 
 %changelog
+* Tue Mar 29 2022 Rich Megginson <rmeggins@redhat.com> - 1.16.2-1
+- nbde_client - NBDE client system role does not support servers with static IP addresses
+  previous fix did not handle some cases
+  Resolves rhbz#1985022 (EL8)
+  Resolves rhbz#2031555 (EL9)
+
 * Fri Mar 18 2022 Rich Megginson <rmeggins@redhat.com> - 1.16.1-1
 - network - pytest failed when running with nm providers in the rhel-8.5 beaker machine
   Resolves rhbz#2064396 (EL8)
