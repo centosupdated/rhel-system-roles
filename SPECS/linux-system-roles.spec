@@ -31,7 +31,7 @@ Name: linux-system-roles
 Url: https://github.com/linux-system-roles
 Summary: Set of interfaces for unified system management
 Version: 1.16.2
-Release: 1%{?dist}
+Release: 1%{?dist}.2
 
 #Group: Development/Libraries
 License: GPLv3+ and MIT and BSD and Python
@@ -155,7 +155,7 @@ BuildRequires: %{ansible_build_dep}
 
 #%%defcommit 8 2b9e53233ee3a68bdb532e62f289733e436a6106
 %global rolename8 tlog
-%deftag 8 1.2.5
+%deftag 8 1.2.6
 
 #%%defcommit 9 9373303b98e09ef38df7afc8d06e5e55812096c7
 %global rolename9 kernel_settings
@@ -241,6 +241,8 @@ Source901: community-general-4.6.0.tar.gz
 Source998: collection_readme.sh
 
 Patch51: network-disable-bondtests.diff
+
+Patch1501: ansible-sshd.patch
 
 BuildArch: noarch
 
@@ -334,6 +336,7 @@ cd %{rolename5}
 %patch51 -p1
 cd ..
 cd %{rolename15}
+%patch1501 -p1
 sed -r -i -e "s/ansible-sshd/linux-system-roles.sshd/" tests/*.yml examples/*.yml
 sed -r -i -e "s/ willshersystems.sshd/ linux-system-roles.sshd/" tests/*.yml examples/*.yml README.md
 sed -r -i -e "s/min_ansible_version: 2.8/min_ansible_version: 2.9/" meta/main.yml
@@ -710,6 +713,14 @@ fi
 %endif
 
 %changelog
+* Thu Apr 21 2022 Rich Megginson <rmeggins@redhat.com> - 1.16.2-1.2
+- sshd - FIPS mode detection in SSHD role is wrong
+  Resolves rhbz#2077475 (EL9)
+
+* Wed Apr 20 2022 Rich Megginson <rmeggins@redhat.com> - 1.16.2-1.1
+- Tlog role - Enabling session recording configuration does not work due to RHEL9 SSSD files provider default
+  Resolves rhbz#2075545 (EL9)
+
 * Tue Mar 29 2022 Rich Megginson <rmeggins@redhat.com> - 1.16.2-1
 - nbde_client - NBDE client system role does not support servers with static IP addresses
   previous fix did not handle some cases
