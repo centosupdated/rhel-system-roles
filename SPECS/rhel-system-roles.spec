@@ -31,7 +31,7 @@ Name: linux-system-roles
 Url: https://github.com/linux-system-roles
 Summary: Set of interfaces for unified system management
 Version: 1.16.2
-Release: 1%{?dist}.2
+Release: 1%{?dist}.3
 
 #Group: Development/Libraries
 License: GPLv3+ and MIT and BSD and Python
@@ -242,6 +242,9 @@ Source998: collection_readme.sh
 
 Patch51: network-disable-bondtests.diff
 
+Patch61: Bug-2098227-storage-role-cannot-set-mount_options-for-volumes.patch
+Patch62: Bug-2098226-storage-role-raid_level-striped-is-not-supported.patch
+
 Patch1501: ansible-sshd.patch
 
 BuildArch: noarch
@@ -334,6 +337,10 @@ cd ../..
 
 cd %{rolename5}
 %patch51 -p1
+cd ..
+cd %{rolename6}
+%patch61 -p1
+%patch62 -p1
 cd ..
 cd %{rolename15}
 %patch1501 -p1
@@ -713,6 +720,12 @@ fi
 %endif
 
 %changelog
+* Fri Jun 17 2022 Rich Megginson <rmeggins@redhat.com> - 1.16.2-1.3
+- storage role cannot set mount_options for volumes
+  Resolves: rhbz#2098227
+- storage role raid_level "striped" is not supported
+  Resolves: rhbz#2098226
+
 * Wed Apr 20 2022 Rich Megginson <rmeggins@redhat.com> - 1.16.2-1.2
 - sshd - FIPS mode detection in SSHD role is wrong
   Resolves rhbz#2075536 (EL8)
