@@ -30,7 +30,7 @@ Name: linux-system-roles
 %endif
 Url: https://github.com/linux-system-roles
 Summary: Set of interfaces for unified system management
-Version: 1.19.3
+Version: 1.20.0
 Release: 1%{?dist}
 
 #Group: Development/Libraries
@@ -125,89 +125,87 @@ BuildRequires: %{ansible_build_dep}
 %%global rolestodir %%{?rolestodir} %%{roletodir%{1}}
 }
 
-%defcommit 1 63bf03c599fd4728af639413dbdeb021e78c7dac
+#%%defcommit 1 14314822b529520ac12964e0d2938c4bb18ab895
 %global rolename1 postfix
-#%%deftag 1 1.2.3
+%deftag 1 1.2.4
 
-%defcommit 2 60147750a75bee7a4884faddc3d43fcb67454ed0
+#%%defcommit 2 9fe6eb36772e83b53dcfb8ceb73608fd4f72eeda
 %global rolename2 selinux
-#%%deftag 2 1.3.6
+%deftag 2 1.4.0
 
-%defcommit 3 ca2282b0b08b1dec89d0497ee19c4516f2a7193b
+#%%defcommit 3 cbe4bf262bffae3bf53e531662237741954c4182
 %global rolename3 timesync
-#%%deftag 3 1.6.8
+%deftag 3 1.6.9
 
-%defcommit 4 84b2b230fbffbd8a209127d75f2282ca8ffbbc45
+#%%defcommit 4 02fc72b482e165472624b2f68eecd2ddce1d93b1
 %global rolename4 kdump
-#%%deftag 4 1.2.4
+%deftag 4 1.2.5
 
-%defcommit 5 e694ad72c119a15fbb37f1ae0727e435fcc4a52c
+#%%defcommit 5 a74092634adfe45f76cf761138abab1811692b4b
 %global rolename5 network
-#%%deftag 5 1.8.0
+%deftag 5 1.9.1
 
-%defcommit 6 30ef2cec46950aa37e7eed4b32e78ef1405733a7
+#%%defcommit 6 50d2b8ccc98a8f4cb9d1d550d21adc227181e9fa
 %global rolename6 storage
-#%%deftag 6 1.8.1
+%deftag 6 1.9.1
 
-%defcommit 7 3410a256e434fa667fede5f889c603f00383ee4b
+#%%defcommit 7 d57caa8ca506d8cbc7ca0f96f7cb62b7e965f163
 %global rolename7 metrics
-#%%deftag 7 1.7.2
+%deftag 7 1.7.3
 
-%defcommit 8 6e1b27a9f2ae397047eb2698756b992c43acc743
+#%%defcommit 8 2b9e53233ee3a68bdb532e62f289733e436a6106
 %global rolename8 tlog
-#%%deftag 8 1.2.8
+%deftag 8 1.2.9
 
-%defcommit 9 9a8967707be85eb1978e0b74bab0685504671d15
+#%%defcommit 9 9373303b98e09ef38df7afc8d06e5e55812096c7
 %global rolename9 kernel_settings
-#%%deftag 9 1.1.8
+%deftag 9 1.1.10
 
-%defcommit 10 5219f7afd2f500662074943d3155f7825050690f
+#%%defcommit 10 20dd3e5520ca06dcccaa9b3f1fb428d055e0c23f
 %global rolename10 logging
-#%%deftag 10 1.9.3
+%deftag 10 1.10.0
 
-%defcommit 11 9e0729631705277734e8ca9fd02537611674d6c2
+#%%defcommit 11 c57d0b1f3384c525738fa26ba4bdca485e162567
 %global rolename11 nbde_server
-#%%deftag 11 1.1.4
+%deftag 11 1.1.5
 
-%defcommit 12 1e8fd45389739762109d4a79080a41e497b39023
+#%%defcommit 12 bef2fad5e365712d1f40e53662490ba2550a253f
 %global rolename12 nbde_client
-#%%deftag 12 1.2.4
+%deftag 12 1.2.6
 
-%defcommit 13 e26ce4cbc3a0b417c513cbadc08e85bf174e9bbf
+#%%defcommit 13 310fc53db04e8d3134524afb7a89b0477a2ffb83
 %global rolename13 certificate
-#%%deftag 13 1.1.5
+%deftag 13 1.1.6
 
-%defcommit 14 c43bc0bc2bb1f0bf878caab3c14e576a9f91fdf7
+#%%defcommit 14 b2a9857ac661fa32e66666e444b73bfdb34cdf95
 %global rolename14 crypto_policies
-#%%deftag 14 1.2.5
+%deftag 14 1.2.6
 
 %global forgeorg15 https://github.com/willshersystems
 %global repo15 ansible-sshd
 %global rolename15 sshd
-%defcommit 15 7349bd448ed1824a02c7c5917f98e85f5ba0d8d0
+%defcommit 15 9766d9097a87a130d4c8abde2247aaad5c925ecf
 #%%deftag 15 v0.15.1
 
-%defcommit 16 663e7418a941be0c38188f96691418b647d07a44
+#%%defcommit 16 59b9fd7b25607d8bd33bdb082748955f2652846a
 %global rolename16 ssh
-#%%deftag 16 1.1.7
+%deftag 16 1.1.9
 
-%defcommit 17 94e6096c71bf014af95df20bc97c4f7dbfae1df3
+#%%defcommit 17 f901239cb91878719c9e7461760ef8d4789d626d
 %global rolename17 ha_cluster
-#%%deftag 17 1.7.3
+%deftag 17 1.7.4
 
-%defcommit 18 01770c722107855b56499681d67fdba12a9c75cf
+#%%defcommit 18 5f6cb73e6753fbdbb219b7d3079f0378b2d3bdb3
 %global rolename18 vpn
-#%%deftag 18 1.3.4
+%deftag 18 1.3.5
 
-%defcommit 19 4125be28fa5bc362f19afd938c2c696f7723c70b
 %global rolename19 firewall
-#%%deftag 19 1.2.2
+%deftag 19 1.4.0
 
-%defcommit 20 19e495deb7c0c9abe53c7eef22b81c9a1a3529cf
 %global rolename20 cockpit
-#%%deftag 20 1.2.4
+%deftag 20 1.3.0
 
-%global mainid 57b320b6cc51198d3f0c3888a76da9674c7e5da8
+%global mainid c22eff88d40972158cd5c413b7468b4e904cc76c
 Source: %{url}/auto-maintenance/archive/%{mainid}/auto-maintenance-%{mainid}.tar.gz
 Source1: %{archiveurl1}
 Source2: %{archiveurl2}
@@ -236,7 +234,14 @@ Source801: ansible-posix-1.4.0.tar.gz
 
 # Collection tarballs from Galaxy
 # Not used on Fedora.
-Source901: community-general-5.2.0.tar.gz
+Source901: community-general-5.4.0.tar.gz
+
+# changelog is auto generated on Fedora
+Source996: CHANGELOG.md
+
+# Script to convert spec %changelog into collection CHANGELOG.md
+# only used on Fedora
+Source997: spec-to-changelog-md.sh
 
 # Script to convert the collection README to Automation Hub.
 # Not used on Fedora.
@@ -499,6 +504,15 @@ for role in %{rolenames}; do
     .collections/ansible_collections/%{collection_namespace}/%{collection_name}/roles/$role/README.md
 done
 
+%if 0%{?rhel}
+cp %{SOURCE996} \
+    .collections/ansible_collections/%{collection_namespace}/%{collection_name}/docs/CHANGELOG.md
+%else
+# Build the collection CHANGELOG.md
+%{SOURCE997} %{_specdir}/%{name}.spec \
+    .collections/ansible_collections/%{collection_namespace}/%{collection_name}/docs/CHANGELOG.md
+%endif
+
 %install
 mkdir -p $RPM_BUILD_ROOT%{installbase}
 mkdir -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles
@@ -517,6 +531,8 @@ mkdir -p $RPM_BUILD_ROOT%{_pkglicensedir}
 rm $RPM_BUILD_ROOT%{installbase}/%{roleinstprefix}network/examples/roles
 for role in %{rolenames}; do
     mkdir -p "$RPM_BUILD_ROOT%{_pkgdocdir}/$role"
+    cp -p "$RPM_BUILD_ROOT%{installbase}/%{roleinstprefix}$role/CHANGELOG.md" \
+       "$RPM_BUILD_ROOT%{_pkgdocdir}/$role"
     cp -p "$RPM_BUILD_ROOT%{installbase}/%{roleinstprefix}$role/README.md" \
        "$RPM_BUILD_ROOT%{_pkgdocdir}/$role"
 %if %{with html}
@@ -576,11 +592,15 @@ cp -p %{buildroot}%{ansible_collection_files}%{collection_name}/README.md \
    $RPM_BUILD_ROOT%{_pkgdocdir}/collection
 
 for rolename in %{rolenames}; do
-  if [ -f %{buildroot}%{ansible_collection_files}%{collection_name}/roles/${rolename}/README.md ]; then
-    mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/collection/roles/${rolename}
-    cp -p %{buildroot}%{ansible_collection_files}%{collection_name}/roles/${rolename}/README.md \
+  for file in CHANGELOG.md README.md; do
+    if [ -f %{buildroot}%{ansible_collection_files}%{collection_name}/roles/${rolename}/$file ]; then
+      if [ ! -d $RPM_BUILD_ROOT%{_pkgdocdir}/collection/roles/${rolename} ]; then
+        mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/collection/roles/${rolename}
+      fi
+      cp -p %{buildroot}%{ansible_collection_files}%{collection_name}/roles/${rolename}/$file \
         $RPM_BUILD_ROOT%{_pkgdocdir}/collection/roles/${rolename}
-  fi
+    fi
+  done
 done
 
 %if %{with html}
@@ -620,7 +640,7 @@ format_item_for_files() {
         else
             echo "$files_item"
         fi
-    elif [[ "$item" == */README.md ]] || [[ "$item" == */README.html ]]; then
+    elif [[ "$item" == */README.md ]] || [[ "$item" == */README.html ]] || [[ "$item" == */CHANGELOG.md ]]; then
         if [[ "$item" == */private_* ]]; then
             # mark as regular file, not %doc
             echo "$files_item"
@@ -690,11 +710,13 @@ fi
 
 
 %files -f files_section.txt
+%{_pkgdocdir}/*/CHANGELOG.md
 %{_pkgdocdir}/*/README.md
 %if %{with html}
 %{_pkgdocdir}/*/README.html
 %endif
 %{_pkgdocdir}/*/example-*
+%{_pkgdocdir}/collection/roles/*/CHANGELOG.md
 %{_pkgdocdir}/collection/roles/*/README.md
 %if %{with html}
 %{_pkgdocdir}/collection/roles/*/README.html
@@ -723,6 +745,17 @@ fi
 %endif
 
 %changelog
+* Tue Aug 09 2022 Rich Megginson <rmeggins@redhat.com> - 1.20.0-1
+- Resolves:rhbz#2115159 : cockpit - Add customization of port
+- Resolves:rhbz#2100939 : firewall - RFE: firewall-system-role: add ability to add interface to zone by PCI device ID
+- Resolves:rhbz#2115160 : firewall - support for firewall_config - gather firewall facts
+- Resolves:rhbz#2112143 : logging - [RFE] Support startmsg.regex and endmsg.regex in the files inputs
+- Resolves:rhbz#2115162 : selinux - Added setting of seuser and selevel for completeness
+- Resolves:rhbz#2115161 : nbde_client - Sets proper spacing for parameter rd.neednet=1
+- Resolves:rhbz#2115884 : network - fix IPRouteUtils.get_route_tables_mapping() to accept any whitespace sequence
+- Resolves:rhbz#2109997 : ssh sshd - ssh, sshd: RSAMinSize parameter definition is missing
+- Resolves:rhbz#2082391 : storage - [RHEL8] [WARNING]: The loop variable 'storage_test_volume' is already in use. You should set the `loop_var` value in the `loop_control` option for the task to something else to avoid variable collisions and unexpected behavior.
+
 * Fri Jul 01 2022 Rich Megginson <rmeggins@redhat.com> - 1.19.3-1
 - min_ansible_version is string instead of float
 
