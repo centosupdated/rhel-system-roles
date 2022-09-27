@@ -30,7 +30,7 @@ Name: linux-system-roles
 %endif
 Url: https://github.com/linux-system-roles
 Summary: Set of interfaces for unified system management
-Version: 1.15.0
+Version: 1.20.0
 Release: 1%{?dist}
 
 #Group: Development/Libraries
@@ -127,85 +127,85 @@ BuildRequires: %{ansible_build_dep}
 
 #%%defcommit 1 14314822b529520ac12964e0d2938c4bb18ab895
 %global rolename1 postfix
-%deftag 1 1.1.3
+%deftag 1 1.2.4
 
 #%%defcommit 2 9fe6eb36772e83b53dcfb8ceb73608fd4f72eeda
 %global rolename2 selinux
-%deftag 2 1.3.4
+%deftag 2 1.4.0
 
 #%%defcommit 3 cbe4bf262bffae3bf53e531662237741954c4182
 %global rolename3 timesync
-%deftag 3 1.6.5
+%deftag 3 1.6.9
 
 #%%defcommit 4 02fc72b482e165472624b2f68eecd2ddce1d93b1
 %global rolename4 kdump
-%deftag 4 1.2.2
+%deftag 4 1.2.5
 
-%defcommit 5 61423ed36fc6da6dbe8321912e896c59a2d8e2f6
+#%%defcommit 5 a74092634adfe45f76cf761138abab1811692b4b
 %global rolename5 network
-#%%deftag 5 1.7.0
+%deftag 5 1.9.1
 
 #%%defcommit 6 50d2b8ccc98a8f4cb9d1d550d21adc227181e9fa
 %global rolename6 storage
-%deftag 6 1.7.0
+%deftag 6 1.9.1
 
-#%%defcommit 7 0673d842fb32c437501e2aada2e38921da98e115
+#%%defcommit 7 d57caa8ca506d8cbc7ca0f96f7cb62b7e965f163
 %global rolename7 metrics
-%deftag 7 1.4.1
+%deftag 7 1.7.3
 
 #%%defcommit 8 2b9e53233ee3a68bdb532e62f289733e436a6106
 %global rolename8 tlog
-%deftag 8 1.2.5
+%deftag 8 1.2.9
 
 #%%defcommit 9 9373303b98e09ef38df7afc8d06e5e55812096c7
 %global rolename9 kernel_settings
-%deftag 9 1.1.4
+%deftag 9 1.1.10
 
 #%%defcommit 10 20dd3e5520ca06dcccaa9b3f1fb428d055e0c23f
 %global rolename10 logging
-%deftag 10 1.8.1
+%deftag 10 1.10.0
 
 #%%defcommit 11 c57d0b1f3384c525738fa26ba4bdca485e162567
 %global rolename11 nbde_server
-%deftag 11 1.1.2
+%deftag 11 1.1.5
 
 #%%defcommit 12 bef2fad5e365712d1f40e53662490ba2550a253f
 %global rolename12 nbde_client
-%deftag 12 1.2.0
+%deftag 12 1.2.6
 
 #%%defcommit 13 310fc53db04e8d3134524afb7a89b0477a2ffb83
 %global rolename13 certificate
-%deftag 13 1.1.3
+%deftag 13 1.1.6
 
 #%%defcommit 14 b2a9857ac661fa32e66666e444b73bfdb34cdf95
 %global rolename14 crypto_policies
-%deftag 14 1.2.3
+%deftag 14 1.2.6
 
 %global forgeorg15 https://github.com/willshersystems
 %global repo15 ansible-sshd
 %global rolename15 sshd
-%defcommit 15 214df35c0bee77b5d69f49c2da269251d451b28f
-#%%deftag 15 v0.14.1
+%defcommit 15 9766d9097a87a130d4c8abde2247aaad5c925ecf
+#%%deftag 15 v0.15.1
 
 #%%defcommit 16 59b9fd7b25607d8bd33bdb082748955f2652846a
 %global rolename16 ssh
-%deftag 16 1.1.4
+%deftag 16 1.1.9
 
 #%%defcommit 17 f901239cb91878719c9e7461760ef8d4789d626d
 %global rolename17 ha_cluster
-%deftag 17 1.4.1
+%deftag 17 1.7.4
 
 #%%defcommit 18 5f6cb73e6753fbdbb219b7d3079f0378b2d3bdb3
 %global rolename18 vpn
-%deftag 18 1.3.2
+%deftag 18 1.3.5
 
 %global rolename19 firewall
-%deftag 19 1.1.0
+%deftag 19 1.4.0
 
 %global rolename20 cockpit
-%deftag 20 1.2.1
+%deftag 20 1.3.0
 
-%global mainid 07860ebb58a41f294b5ff41b1b5ab8f358cd9513
+%global mainid c22eff88d40972158cd5c413b7468b4e904cc76c
 Source: %{url}/auto-maintenance/archive/%{mainid}/auto-maintenance-%{mainid}.tar.gz
 Source1: %{archiveurl1}
 Source2: %{archiveurl2}
@@ -230,11 +230,18 @@ Source20: %{archiveurl20}
 
 # Collection tarballs from Automation Hub
 # Not used on Fedora.
-Source801: ansible-posix-1.3.0.tar.gz
+Source801: ansible-posix-1.4.0.tar.gz
 
 # Collection tarballs from Galaxy
 # Not used on Fedora.
-Source901: community-general-4.4.0.tar.gz
+Source901: community-general-5.4.0.tar.gz
+
+# changelog is auto generated on Fedora
+Source996: CHANGELOG.md
+
+# Script to convert spec %changelog into collection CHANGELOG.md
+# only used on Fedora
+Source997: spec-to-changelog-md.sh
 
 # Script to convert the collection README to Automation Hub.
 # Not used on Fedora.
@@ -334,8 +341,11 @@ cd %{rolename5}
 %patch51 -p1
 cd ..
 cd %{rolename15}
-sed -r -i -e "s/ansible-sshd/linux-system-roles.sshd/" tests/*.yml examples/*.yml
-sed -r -i -e "s/ willshersystems.sshd/ linux-system-roles.sshd/" tests/*.yml examples/*.yml README.md
+find -P tests examples -name \*.yml | while read file; do
+  sed -r -i -e "s/ansible-sshd/linux-system-roles.sshd/" \
+     -e "s/ willshersystems.sshd/ linux-system-roles.sshd/" "$file"
+done
+sed -r -i -e "s/ willshersystems.sshd/ linux-system-roles.sshd/" README.md
 sed -r -i -e "s/min_ansible_version: 2.8/min_ansible_version: 2.9/" meta/main.yml
 cd ..
 
@@ -391,7 +401,15 @@ for module in "${!module_map[@]}"; do
   if [ ! -d $role/library ]; then
     mkdir $role/library
   fi
-  cp -pL .external/community/general/plugins/modules/$module $role/library/$module
+  # version 5.x seems to be broken?
+  moduledir=.external/community/general/plugins/modules
+  if [ ! -f $moduledir/$module ]; then
+    moduledir=.external/community/general/plugins/modules/system
+  fi
+  if [ ! -f $moduledir/$module ]; then
+    moduledir=.external/community/general/plugins/modules/files
+  fi
+  cp -pL $moduledir/$module $role/library/$module
   ls -alrtF $role/library/$module
   sed -i -e ':a;N;$!ba;s/description:\n\( *\)/description:\n\1- WARNING: Do not use this module directly! It is only for role internal use.\n\1/' $role/library/$module
 done
@@ -464,7 +482,7 @@ for role in %{rolenames}; do
     includes="$includes --include $role"
 %if 0%{?rhel}
     # we vendor-in all of the dependencies on rhel, so remove them
-    rm -f "$role/meta/requirements.yml"
+    rm -f "$role/meta/requirements.yml" "$role/meta/collection-requirements.yml"
 %endif
 done
 
@@ -486,6 +504,15 @@ for role in %{rolenames}; do
     .collections/ansible_collections/%{collection_namespace}/%{collection_name}/roles/$role/README.md
 done
 
+%if 0%{?rhel}
+cp %{SOURCE996} \
+    .collections/ansible_collections/%{collection_namespace}/%{collection_name}/docs/CHANGELOG.md
+%else
+# Build the collection CHANGELOG.md
+%{SOURCE997} %{_specdir}/%{name}.spec \
+    .collections/ansible_collections/%{collection_namespace}/%{collection_name}/docs/CHANGELOG.md
+%endif
+
 %install
 mkdir -p $RPM_BUILD_ROOT%{installbase}
 mkdir -p $RPM_BUILD_ROOT%{_datadir}/ansible/roles
@@ -504,6 +531,8 @@ mkdir -p $RPM_BUILD_ROOT%{_pkglicensedir}
 rm $RPM_BUILD_ROOT%{installbase}/%{roleinstprefix}network/examples/roles
 for role in %{rolenames}; do
     mkdir -p "$RPM_BUILD_ROOT%{_pkgdocdir}/$role"
+    cp -p "$RPM_BUILD_ROOT%{installbase}/%{roleinstprefix}$role/CHANGELOG.md" \
+       "$RPM_BUILD_ROOT%{_pkgdocdir}/$role"
     cp -p "$RPM_BUILD_ROOT%{installbase}/%{roleinstprefix}$role/README.md" \
        "$RPM_BUILD_ROOT%{_pkgdocdir}/$role"
 %if %{with html}
@@ -563,11 +592,15 @@ cp -p %{buildroot}%{ansible_collection_files}%{collection_name}/README.md \
    $RPM_BUILD_ROOT%{_pkgdocdir}/collection
 
 for rolename in %{rolenames}; do
-  if [ -f %{buildroot}%{ansible_collection_files}%{collection_name}/roles/${rolename}/README.md ]; then
-    mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/collection/roles/${rolename}
-    cp -p %{buildroot}%{ansible_collection_files}%{collection_name}/roles/${rolename}/README.md \
+  for file in CHANGELOG.md README.md; do
+    if [ -f %{buildroot}%{ansible_collection_files}%{collection_name}/roles/${rolename}/$file ]; then
+      if [ ! -d $RPM_BUILD_ROOT%{_pkgdocdir}/collection/roles/${rolename} ]; then
+        mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}/collection/roles/${rolename}
+      fi
+      cp -p %{buildroot}%{ansible_collection_files}%{collection_name}/roles/${rolename}/$file \
         $RPM_BUILD_ROOT%{_pkgdocdir}/collection/roles/${rolename}
-  fi
+    fi
+  done
 done
 
 %if %{with html}
@@ -607,7 +640,7 @@ format_item_for_files() {
         else
             echo "$files_item"
         fi
-    elif [[ "$item" == */README.md ]] || [[ "$item" == */README.html ]]; then
+    elif [[ "$item" == */README.md ]] || [[ "$item" == */README.html ]] || [[ "$item" == */CHANGELOG.md ]]; then
         if [[ "$item" == */private_* ]]; then
             # mark as regular file, not %doc
             echo "$files_item"
@@ -677,11 +710,13 @@ fi
 
 
 %files -f files_section.txt
+%{_pkgdocdir}/*/CHANGELOG.md
 %{_pkgdocdir}/*/README.md
 %if %{with html}
 %{_pkgdocdir}/*/README.html
 %endif
 %{_pkgdocdir}/*/example-*
+%{_pkgdocdir}/collection/roles/*/CHANGELOG.md
 %{_pkgdocdir}/collection/roles/*/README.md
 %if %{with html}
 %{_pkgdocdir}/collection/roles/*/README.html
@@ -710,7 +745,228 @@ fi
 %endif
 
 %changelog
-* Tue Feb 20 2022 Rich Megginson <rmeggins@redhat.com> - 1.15.0-1
+* Tue Aug 09 2022 Rich Megginson <rmeggins@redhat.com> - 1.20.0-1
+- Resolves:rhbz#2115159 : cockpit - Add customization of port
+- Resolves:rhbz#2100939 : firewall - RFE: firewall-system-role: add ability to add interface to zone by PCI device ID
+- Resolves:rhbz#2115160 : firewall - support for firewall_config - gather firewall facts
+- Resolves:rhbz#2112143 : logging - [RFE] Support startmsg.regex and endmsg.regex in the files inputs
+- Resolves:rhbz#2115162 : selinux - Added setting of seuser and selevel for completeness
+- Resolves:rhbz#2115161 : nbde_client - Sets proper spacing for parameter rd.neednet=1
+- Resolves:rhbz#2115884 : network - fix IPRouteUtils.get_route_tables_mapping() to accept any whitespace sequence
+- Resolves:rhbz#2109997 : ssh sshd - ssh, sshd: RSAMinSize parameter definition is missing
+- Resolves:rhbz#2082391 : storage - [RHEL8] [WARNING]: The loop variable 'storage_test_volume' is already in use. You should set the `loop_var` value in the `loop_control` option for the task to something else to avoid variable collisions and unexpected behavior.
+
+* Fri Jul 01 2022 Rich Megginson <rmeggins@redhat.com> - 1.19.3-1
+- min_ansible_version is string instead of float
+
+- fix storage test failures
+
+- support for ansible-core 2.13
+
+- firewall - forward_port should accept list of string or list of dict
+  Resolves: rhbz#2101607
+
+- firewall - support add/modify/delete services
+  Resolves: rhbz#2100297
+
+- metrics - document minimum supported redis version required by rhel-system-roles
+  Resolves: rhbz#2100285
+
+- metrics - restart pmie, pmlogger if changed, do not wait for handler
+  Resolves: rhbz#2100298
+
+- network - Support managing the network through nmstate schema
+  Resolves: rhbz#2100979
+
+- storage - support for adding/removing disks to/from storage pools
+  Resolves: rhbz#2066880
+
+- storage - support for attaching cache volumes to existing volumes
+  Resolves: rhbz#2066881
+
+* Wed Jun 15 2022 Rich Megginson <rmeggins@redhat.com> - 1.19.2-1
+- sshd - fix ansible 2.9 support in meta/main.yml
+  Resolves: rhbz#2086935 (8.7.0)
+
+* Mon Jun 13 2022 Rich Megginson <rmeggins@redhat.com> - 1.19.1-1
+- storage - fix coverity scan issue in blivet.py
+  Resolves: rhbz#2066876 (8.7.0)
+
+- logging - fix gather_facts/set_vars issue
+  Resolves: rhbz#2079008 (8.7.0)
+
+- ha_cluster - Move tasks that set up CI environment to roles tasks/ dir
+  Resolves: rhbz#2093500 (8.7.0)
+
+- sshd - fix tests issue with rhel9 hosts
+
+* Mon Jun 06 2022 Rich Megginson <rmeggins@redhat.com> - 1.19.0-1
+- storage - support for creating and managing LVM thin pools/LVs
+  Resolves: rhbz#2066876 (8.7.0)
+
+- firewall - Update Ansible syntax in Firewall system role README.md file examples
+  Resolves: rhbz#2081839 (8.7.0)
+
+- storage role raid_level "striped" is not supported
+  Resolves: rhbz#2083426 (8.7.0)
+
+- network: the controller device is not completely cleaned up in the bond tests.
+  Resolves: rhbz#2089868 (8.7.0)
+
+- firewall - state no longer required for masquerade and ICMP block inversion
+  Resolves: rhbz#2093437 (8.7.0)
+
+- ha_cluster - Move tasks that set up CI environment to roles tasks/ dir
+  Resolves: rhbz#2093500 (8.7.0)
+
+* Thu May 26 2022 Rich Megginson <rmeggins@redhat.com> - 1.18.0-1
+- firewall - [Improvement] Allow System Role to reset to default Firewalld Settings
+  Resolves: rhbz#2043009 (8.7.0)
+
+- metrics - [RFE] add an option to the metrics role to enable postfix metric collection
+  Resolves: rhbz#2079114 (8.7.0)
+
+- network - Rework the infiniband support
+  Resolves: rhbz#2086869 (8.7.0)
+
+- sshd - recurse into tests and examples sub-directories when replacing string in files
+  the sshd role latest version added sub-directories under tests that need
+  role name replacement - so just use find
+
+- sshd - sshd system role should not assume that RHEL 9 /etc/ssh/sshd_config has "Include > /etc/ssh/sshd_config.d/*.conf"
+  Resolves: rhbz#2086934 (8.7.0)
+
+- sshd - sshd system role should be able to optionally manage /etc/ssh/sshd_config on RHEL 9
+  Resolves: rhbz#2086935 (8.7.0)
+
+- storage - storage role cannot set mount_options for volumes
+  Resolves: rhbz#2083378 (8.7.0)
+
+* Mon Apr 25 2022 Rich Megginson <rmeggins@redhat.com> - 1.17.0-1
+- All roles should support running with gather_facts: false
+  Resolves: rhbz#2079008 (8.7.0)
+
+- firewall - Firewall system role Ansible deprecation warning related to "include"
+  Resolves: rhbz#2078650 (8.7.0)
+
+- ha_cluster - ha_cluster - support advanced corosync configuration
+  Resolves: rhbz#2065339 (8.7.0)
+
+- ha_cluster - ha_cluster - support SBD fencing
+  Resolves: rhbz#2066868 (8.7.0)
+
+- ha_cluster - ha_cluster - add support for configuring bundle resources
+  Resolves: rhbz#2073518 (8.7.0)
+
+- kernel_settings - kernel_settings error configobj not found on RHEL 8.6 managed hosts
+  Resolves: rhbz#2060378 (8.7.0)
+
+- logging - logging tests fail during cleanup if no cloud-init on system
+  Resolves: rhbz#2058807 (8.7.0)
+
+- logging - Logging - RFE - support template, severity and facility options
+  Resolves: rhbz#2075116 (8.7.0)
+
+- metrics - Metrics role, with "metrics_from_mssql" option does not configure /var/lib/pcp/pmdas/mssql/mssql.conf on first run
+  Resolves: rhbz#2060377 (8.7.0)
+
+- metrics - metrics - consistently use ansible_managed in configuration files managed by role
+  Resolves: rhbz#2065215 (8.7.0)
+
+- metrics - [RFE] add an option to the metrics role to enable postfix metric collection
+  Resolves: rhbz#2079114 (8.7.0)
+
+- nbde_client - NBDE client system role does not support servers with static IP addresses
+  Resolves: rhbz#2071011 (8.7.0)
+
+- network - [RFE] Extend rhel-system-roles.network feature set to support routing rules
+  Resolves: rhbz#1996731 (8.7.0)
+
+- network - bond: fix typo in supporting the infiniband ports in active-backup mode
+  Resolves: rhbz#2064067 (8.7.0)
+
+- network - pytest failed when running with nm providers in the rhel-8.5 beaker machine
+  Resolves: rhbz#2065217 (8.7.0)
+
+- network - network - consistently use ansible_managed in configuration files managed by role
+  Resolves: rhbz#2065670 (8.7.0)
+
+- postfix - postfix - consistently use ansible_managed in configuration files managed by role
+  Resolves: rhbz#2065216 (8.7.0)
+
+- postfix - Postfix RHEL System Role should provide the ability to replace config and reset configuration back to default
+  Resolves: rhbz#2065218 (8.7.0)
+
+- sshd - FIPS mode detection in SSHD role is wrong
+  Resolves: rhbz#2075338 (8.7.0)
+
+- storage - RFE storage Less verbosity by default
+  Resolves: rhbz#2056480 (8.7.0)
+
+- timesync - timesync: basic-smoke test failure in timesync/tests_ntp.yml
+  Resolves: rhbz#2060379 (8.7.0)
+
+- tlog - Tlog role - Enabling session recording configuration does not work due to RHEL9 SSSD files provider default
+  Resolves: rhbz#2072749 (8.7.0)
+
+* Thu Apr 07 2022 Rich Megginson <rmeggins@redhat.com> - 1.16.3-1
+- tlog - Enabling session recording configuration does not work due to RHEL9 SSSD files provider default
+  Resolves rhbz#2072749 (EL8)
+  Resolves rhbz#2071804 (EL9)
+
+* Wed Apr 06 2022 Sergei Petrosian <spetrosi@redhat.com> - 1.16.2-2
+- Update community.general
+
+* Thu Mar 31 2022 Rich Megginson <rmeggins@redhat.com> - 1.16.2-1
+- nbde_client - NBDE client system role does not support servers with static IP addresses
+  previous fix did not handle some other cases
+  Resolves rhbz#1985022 (EL8)
+  Resolves rhbz#2031555 (EL9)
+
+* Tue Mar 29 2022 Rich Megginson <rmeggins@redhat.com> - 1.16.1-1
+- nbde_client - NBDE client system role does not support servers with static IP addresses
+  previous fix did not handle some cases
+  Resolves rhbz#1985022 (EL8)
+  Resolves rhbz#2031555 (EL9)
+
+* Tue Mar 22 2022 Sergei Petrosian <spetrosi@redhat.com> - 1.16.0-2
+- Update community.general
+
+* Tue Mar 15 2022 Rich Megginson <rmeggins@redhat.com> - 1.16.0-1
+- network - pytest failed when running with nm providers in the rhel-8.5 beaker machine
+  Resolves rhbz#2064396 (EL8)
+  Resolves rhbz#2064401 (EL9)
+- network - bond: fix typo in supporting the infiniband ports in active-backup modekernel_settings error configobj not found on RHEL 8.6 managed hosts
+  Resolves rhbz#2064388 (EL8)
+  Resolves rhbz#2064391 (EL9)
+- network - consistently use ansible_managed in configuration files managed by role
+  Resolves rhbz#2057656 (EL8)
+  Resolves rhbz#2057657 (EL9)
+- metrics - consistently use ansible_managed in configuration files managed by role
+  Resolves rhbz#2057645 (EL8)
+  Resolves rhbz#2057647 (EL9)
+- postfix - consistently use ansible_managed in configuration files managed by role
+  Resolves rhbz#2057661 (EL8)
+  Resolves rhbz#2057662 (EL9)
+- postfix - provide the ability to replace config and reset configuration back to default
+  Resolves rhbz#2044657 (EL8)
+  Resolves rhbz#2058780 (EL9)
+- new tags required in galaxy.yml for Automation Hub
+
+* Thu Mar 3 2022 Rich Megginson <rmeggins@redhat.com> - 1.15.1-1
+- kernel_settings error configobj not found on RHEL 8.6 managed hosts
+  Resolves rhbz#2058772 (EL8)
+  Resolves rhbz#2058756 (EL9)
+- timesync: basic-smoke test failure in timesync/tests_ntp.yml
+  Resolves rhbz#2059293 (EL8)
+  Resolves rhbz#2058645 (EL9)
+
+* Tue Mar  1 2022 Noriko Hosoi <nhosoi@redhat.com> - 1.15.0-2
+- metrics - follow symlinks for the mssql and elasticsearch configuration paths
+  Resolves rhbz#2058655 (EL8)
+  Resolves rhbz#2058777 (EL9)
+
+* Thu Feb 24 2022 Rich Megginson <rmeggins@redhat.com> - 1.15.0-1
 - firewall - ensure target changes take effect immediately
   Resolves rhbz#2057172 (EL8)
   Resolves rhbz#2057164 (EL9)
