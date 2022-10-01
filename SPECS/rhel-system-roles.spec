@@ -30,7 +30,7 @@ Name: linux-system-roles
 %endif
 Url: https://github.com/linux-system-roles
 Summary: Set of interfaces for unified system management
-Version: 1.20.0
+Version: 1.20.1
 Release: 1%{?dist}
 
 #Group: Development/Libraries
@@ -249,6 +249,10 @@ Source998: collection_readme.sh
 
 Patch51: network-disable-bondtests.diff
 
+Patch1501: 0001-sshd-Add-final-version-of-RequiredRSASize.patch
+
+Patch1601: 0001-ssh-Add-final-version-of-the-option-RequiredRSASize-53.patch
+
 BuildArch: noarch
 
 %if %{with html}
@@ -360,6 +364,14 @@ if [ "$rolesdir" != "$realrolesdir" ]; then
     mv "$realrolesdir" .
     rm -rf vendor
 fi
+cd ..
+
+cd %{rolename15}
+%patch1501 -p1
+cd ..
+
+cd %{rolename16}
+%patch1601 -p1
 cd ..
 
 %if 0%{?rhel}
@@ -745,6 +757,9 @@ fi
 %endif
 
 %changelog
+* Tue Sep 27 2022 Rich Megginson <rmeggins@redhat.com> - 1.20.1-1
+- Resolves:rhbz#2129875 : ssh,sshd - Sync on final OpenSSH option name RequiredRSASize in ssh and sshd roles
+
 * Tue Aug 09 2022 Rich Megginson <rmeggins@redhat.com> - 1.20.0-1
 - Resolves:rhbz#2115159 : cockpit - Add customization of port
 - Resolves:rhbz#2100939 : firewall - RFE: firewall-system-role: add ability to add interface to zone by PCI device ID

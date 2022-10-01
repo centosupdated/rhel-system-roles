@@ -1,5 +1,15 @@
 Changelog
 =========
+[1.20.1] - 2022-09-27
+----------------------------
+
+### New Features
+
+- [ssh,sshd - Sync on final OpenSSH option name RequiredRSASize in ssh and sshd roles](https://bugzilla.redhat.com/show_bug.cgi?id=2129875)
+
+### Bug Fixes
+
+- none
 
 [1.20.0] - 2022-08-09
 ----------------------------
