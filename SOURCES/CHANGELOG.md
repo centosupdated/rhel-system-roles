@@ -1,11 +1,14 @@
 Changelog
 =========
-[1.20.1] - 2022-09-27
+
+[1.21.0-0.2.network] - 2022-11-15
 ----------------------------
 
 ### New Features
 
-- [ssh,sshd - Sync on final OpenSSH option name RequiredRSASize in ssh and sshd roles](https://bugzilla.redhat.com/show_bug.cgi?id=2129875)
+- [network - [RFE] Support setting the metric of the default route for initscripts provider](https://bugzilla.redhat.com/show_bug.cgi?id=2134201)
+- [network - [RFE] Support the DNS priority](https://bugzilla.redhat.com/show_bug.cgi?id=2133856)
+- [network - Support looking up named route table in routing rule](https://bugzilla.redhat.com/show_bug.cgi?id=2129620)
 
 ### Bug Fixes
 
