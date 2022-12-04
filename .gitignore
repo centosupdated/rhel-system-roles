@@ -13,7 +13,7 @@ SOURCES/kernel_settings-1.1.10.tar.gz
 SOURCES/logging-1.11.2.tar.gz
 SOURCES/metrics-1.8.0.tar.gz
 SOURCES/nbde_client-1.2.6.tar.gz
-SOURCES/nbde_server-1.2.0.tar.gz
+SOURCES/nbde_server-1.3.0.tar.gz
 SOURCES/network-1.10.1.tar.gz
 SOURCES/podman-1.0.1.tar.gz
 SOURCES/postfix-1.3.1.tar.gz

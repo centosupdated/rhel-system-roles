@@ -1,6 +1,17 @@
 Changelog
 =========
 
+[1.21.0-0.6] - 2022-11-29
+----------------------------
+
+### New Features
+
+- [nbde_server - [RFE] convert nbde_server role to use firewall and selinux role](https://bugzilla.redhat.com/show_bug.cgi?id=2133931)
+
+### Bug Fixes
+
+- none
+
 [1.21.0-0.5] - 2022-11-22
 ----------------------------
 
