@@ -1,6 +1,17 @@
 Changelog
 =========
 
+[1.21.0-0.9] - 2022-12-06
+----------------------------
+
+### New Features
+
+- [ad_integration - [RFE] new role to support AD integration, join to AD domain](https://bugilla.redhat.com/show_bug.cgi?id=2144876)
+
+### Bug Fixes
+
+- none
+
 [1.21.0-0.8] - 2022-12-05
 ----------------------------
 
