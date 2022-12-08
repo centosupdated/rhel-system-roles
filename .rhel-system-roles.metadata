@@ -10,9 +10,9 @@ ae6b2ada54e20e0400ed9e5e2d5fae8227303184 SOURCES/community-general-6.0.1.tar.gz
 65eb89785d3c02e93c860f3e73a5dd5835ac9840 SOURCES/ha_cluster-1.8.1.tar.gz
 6ae0614d51db00957943fad6967674c0de88862c SOURCES/kdump-1.2.5.tar.gz
 17f28f701d7842499b232a7b28daae5f51ea631b SOURCES/kernel_settings-1.1.10.tar.gz
-84ea8f305b331b79034cbccd5d6a1161da28086c SOURCES/logging-1.11.2.tar.gz
+e51e5a1853ac5db6b5fd983b4c5b22f597abc785 SOURCES/logging-1.11.3.tar.gz
 2304e3ecdb5abf31264766bdfd65f93b9a127843 SOURCES/metrics-1.8.0.tar.gz
-80baf489aea9052ad11c84df7a6adfca75ce7a7b SOURCES/nbde_client-1.2.6.tar.gz
+f8f356eca3840f6eb8c51d7fe1045df9e0651149 SOURCES/nbde_client-1.2.8.tar.gz
 c3cce92d9b9465497d9fe4cf635a32b50dfd4f8d SOURCES/nbde_server-1.3.0.tar.gz
 c3f012d86202d0f59d766d04c92ed4f82807ea1c SOURCES/network-1.10.1.tar.gz
 804fe67870d153f0b68b618faf63bd732b67288d SOURCES/podman-1.0.1.tar.gz

@@ -1,6 +1,28 @@
 Changelog
 =========
 
+[1.21.0-0.8] - 2022-12-05
+----------------------------
+
+### New Features
+
+- [logging - [RFE] convert logging role to use firewall, selinux role, and certificate role](https://bugzilla.redhat.com/show_bug.cgi?id=2130362)
+
+### Bug Fixes
+
+- none
+
+[1.21.0-0.7] - 2022-11-29
+----------------------------
+
+### New Features
+
+- none
+
+### Bug Fixes
+
+- [nbde_client - must handle clevis-luks-askpass and clevis-luks-askpass@ systemd unit names](https://bugzilla.redhat.com/show_bug.cgi?id=2126960)
+
 [1.21.0-0.6] - 2022-11-29
 ----------------------------
 
