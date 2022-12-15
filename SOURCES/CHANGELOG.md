@@ -1,6 +1,30 @@
 Changelog
 =========
 
+[1.21.0-0.11] - 2022-12-13
+----------------------------
+
+### New Features
+
+- [logging - [RFE] convert logging role to use firewall, selinux role, and certificate role](https://bugzilla.redhat.com/show_bug.cgi?id=2130362)
+
+### Bug Fixes
+
+- none
+
+[1.21.0-0.10] - 2022-12-12
+----------------------------
+
+### New Features
+
+- [ha_cluster - [RFE] convert ha_cluster role to use firewall, selinux and certificate role](https://bugzilla.redhat.com/show_bug.cgi?id=2130019)
+- [network - Support cloned MAC address](https://bugzilla.redhat.com/show_bug.cgi?id=2143458)
+- [podman - [RFE] role for managing podman containers and systemd](https://bugzilla.redhat.com/show_bug.cgi?id=2066864)
+
+### Bug Fixes
+
+- none
+
 [1.21.0-0.9] - 2022-12-06
 ----------------------------
 

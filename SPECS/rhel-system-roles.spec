@@ -30,7 +30,7 @@ Name: linux-system-roles
 Url: https://github.com/linux-system-roles
 Summary: Set of interfaces for unified system management
 Version: 1.21.0
-Release: 0.9%{?dist}
+Release: 0.11%{?dist}
 
 License: GPLv3+ and MIT and BSD and Python
 %global _pkglicensedir %{_licensedir}/%{name}
@@ -125,7 +125,7 @@ Requires: (ansible-core >= 2.11.0 or ansible >= 2.9.0)
 
 #%%defcommit 5 a74092634adfe45f76cf761138abab1811692b4b
 %global rolename5 network
-%deftag 5 1.10.1
+%deftag 5 1.11.0
 
 #%%defcommit 6 50d2b8ccc98a8f4cb9d1d550d21adc227181e9fa
 %global rolename6 storage
@@ -143,9 +143,9 @@ Requires: (ansible-core >= 2.11.0 or ansible >= 2.9.0)
 %global rolename9 kernel_settings
 %deftag 9 1.1.10
 
-#%%defcommit 10 20dd3e5520ca06dcccaa9b3f1fb428d055e0c23f
+#%%defcommit 10 8330de7e6f0606b1c79999ec4c5f319c6bc80640
 %global rolename10 logging
-%deftag 10 1.11.3
+%deftag 10 1.11.4
 
 #%%defcommit 11 c57d0b1f3384c525738fa26ba4bdca485e162567
 %global rolename11 nbde_server
@@ -175,21 +175,21 @@ Requires: (ansible-core >= 2.11.0 or ansible >= 2.9.0)
 
 #%%defcommit 17 f901239cb91878719c9e7461760ef8d4789d626d
 %global rolename17 ha_cluster
-%deftag 17 1.8.1
+%deftag 17 1.8.3
 
 #%%defcommit 18 d21c896c0d5de83ec3a92d6adf8d14f0324803ca
 %global rolename18 vpn
 %deftag 18 1.5.2
 
 %global rolename19 firewall
-%deftag 19 1.4.0
+%deftag 19 1.4.1
 
 #%%defcommit 20 7e30ef9672ffd1d1daa9c8a6939ca63b3b503b5a
 %global rolename20 cockpit
 %deftag 20 1.4.2
 
 %global rolename21 podman
-%deftag 21 1.0.1
+%deftag 21 1.1.0
 
 #%%defcommit 22 8e536917c4202f847ec8bf53c759b78304019a2f
 %global rolename22 ad_integration
@@ -224,12 +224,12 @@ Source22: %{archiveurl22}
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/SourceURL/#_do_not_conditionalize_sources
 # Collections to vendor on RHEL only, Fedora has these available from RPMs
 Source801: https://galaxy.ansible.com/download/ansible-posix-1.4.0.tar.gz
-Source901: https://galaxy.ansible.com/download/community-general-6.0.1.tar.gz
-Source902: https://galaxy.ansible.com/download/containers-podman-1.9.4.tar.gz
+Source901: https://galaxy.ansible.com/download/community-general-6.1.0.tar.gz
+Source902: https://galaxy.ansible.com/download/containers-podman-1.10.1.tar.gz
 %if 0%{?rhel}
 Provides: bundled(ansible-collection(ansible.posix)) = 1.4.0
-Provides: bundled(ansible-collection(community.general)) = 6.0.1
-Provides: bundled(ansible-collection(containers.podman)) = 1.9.4
+Provides: bundled(ansible-collection(community.general)) = 6.1.0
+Provides: bundled(ansible-collection(containers.podman)) = 1.10.1
 %endif
 
 # RHEL only, changelog is auto generated on Fedora
@@ -768,6 +768,15 @@ find %{buildroot}%{ansible_roles_dir} -mindepth 1 -maxdepth 1 | \
 %endif
 
 %changelog
+* Tue Dec 13 2022 Rich Megginson <rmeggins@redhat.com> - 1.21.0-0.11
+- Resolves:rhbz#2130362 : logging - [RFE] convert logging role to use firewall, selinux role, and certificate role
+  fix basic-smoke-test failures
+
+* Mon Dec 12 2022 Rich Megginson <rmeggins@redhat.com> - 1.21.0-0.10
+- Resolves:rhbz#2130019 : ha_cluster - [RFE] convert ha_cluster role to use firewall, selinux and certificate role
+- Resolves:rhbz#2143458 : network - Support cloned MAC address
+- Resolves:rhbz#2066864 : podman - [RFE] role for managing podman containers and systemd
+
 * Tue Dec 06 2022 Rich Megginson <rmeggins@redhat.com> - 1.21.0-0.9
 - Resolves:rhbz#2144876 : ad_integration - [RFE] new role to support AD integration, join to AD domain
 
