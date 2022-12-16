@@ -1,6 +1,17 @@
 Changelog
 =========
 
+[1.21.0-0.12] - 2022-12-15
+----------------------------
+
+### New Features
+
+- none
+
+### Bug Fixes
+
+- [tlog - Unconditionally enable the files provider](https://bugzilla.redhat.com/show_bug.cgi?id=2153080)
+
 [1.21.0-0.11] - 2022-12-13
 ----------------------------
 
