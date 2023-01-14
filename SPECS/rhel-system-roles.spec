@@ -30,7 +30,7 @@ Name: linux-system-roles
 Url: https://github.com/linux-system-roles
 Summary: Set of interfaces for unified system management
 Version: 1.21.0
-Release: 0.13%{?dist}
+Release: 0.14%{?dist}
 
 License: GPLv3+ and MIT and BSD and Python
 %global _pkglicensedir %{_licensedir}/%{name}
@@ -127,7 +127,7 @@ Requires: (ansible-core >= 2.11.0 or ansible >= 2.9.0)
 %global rolename5 network
 %deftag 5 1.11.0
 
-#%%defcommit 6 50d2b8ccc98a8f4cb9d1d550d21adc227181e9fa
+#%%defcommit 6 d7c5eac5d289f141e55ae330d4584eb26fabde39
 %global rolename6 storage
 %deftag 6 1.9.4
 
@@ -175,7 +175,7 @@ Requires: (ansible-core >= 2.11.0 or ansible >= 2.9.0)
 
 #%%defcommit 17 f901239cb91878719c9e7461760ef8d4789d626d
 %global rolename17 ha_cluster
-%deftag 17 1.8.3
+%deftag 17 1.8.5
 
 #%%defcommit 18 d21c896c0d5de83ec3a92d6adf8d14f0324803ca
 %global rolename18 vpn
@@ -224,11 +224,11 @@ Source22: %{archiveurl22}
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/SourceURL/#_do_not_conditionalize_sources
 # Collections to vendor on RHEL only, Fedora has these available from RPMs
 Source801: https://galaxy.ansible.com/download/ansible-posix-1.4.0.tar.gz
-Source901: https://galaxy.ansible.com/download/community-general-6.1.0.tar.gz
+Source901: https://galaxy.ansible.com/download/community-general-6.2.0.tar.gz
 Source902: https://galaxy.ansible.com/download/containers-podman-1.10.1.tar.gz
 %if 0%{?rhel}
 Provides: bundled(ansible-collection(ansible.posix)) = 1.4.0
-Provides: bundled(ansible-collection(community.general)) = 6.1.0
+Provides: bundled(ansible-collection(community.general)) = 6.2.0
 Provides: bundled(ansible-collection(containers.podman)) = 1.10.1
 %endif
 
@@ -453,11 +453,13 @@ rm -rf .external
 # This is for the "roles calling other roles" case
 # for podman, change the FQCN - using a non-FQCN module name doesn't seem to work,
 # even for the legacy role format
+# replace community.general for rhc
 for rolename in %{rolenames}; do
     find $rolename -type f -exec \
          sed -e "s/linux-system-roles[.]${rolename}\\>/%{roleinstprefix}${rolename}/g" \
              -e "s/fedora[.]linux_system_roles[.]/%{collection_namespace}.%{collection_name}./g" \
              -e "s/containers[.]podman[.]/%{collection_namespace}.%{collection_name}./g" \
+             -e "s/community[.]general[.]/%{collection_namespace}.%{collection_name}./g" \
              -i {} \;
 done
 %endif
@@ -768,6 +770,13 @@ find %{buildroot}%{ansible_roles_dir} -mindepth 1 -maxdepth 1 | \
 %endif
 
 %changelog
+* Fri Jan 13 2023 Rich Megginson <rmeggins@redhat.com> - 1.21.0-0.14
+- Resolves:rhbz#2143814 : ha_cluster - Allow quorum device configuration
+- Resolves:rhbz#2153081 : ha_cluster - Allow enabled SBD on disabled cluster
+- Resolves:rhbz#2127497 : ha_cluster - use no_log in tasks looping over pot. secret parameters
+- community.general 6.2.0
+- replace community.general with namespace.name for rhc role
+
 * Thu Dec 15 2022 Rich Megginson <rmeggins@redhat.com> - 1.21.0-0.13
 - Resolves:rhbz#2151355 : storage - [RHEL8] disks_needed need to be set for the raid test cases
 - Resolves:rhbz#2154143 : storage - [RHEL8] tests_create_thinp_then_remove_scsi_generated.yml failed at "assertion": "(storage_test_expected_size|int - storage_test_actual_size.bytes)|abs / storage_test_expected_size|int < 0.01"

@@ -1,6 +1,18 @@
 Changelog
 =========
 
+[1.21.0-0.14] - 2023-01-13
+----------------------------
+
+### New Features
+
+- [ha_cluster - Allow quorum device configuration](https://bugzilla.redhat.com/show_bug.cgi?id=2143814)
+
+### Bug Fixes
+
+- [ha_cluster - Allow enabled SBD on disabled cluster](https://bugzilla.redhat.com/show_bug.cgi?id=2153081)
+- [ha_cluster - use no_log in tasks looping over pot. secret parameters](https://bugzilla.redhat.com/show_bug.cgi?id=2127497)
+
 [1.21.0-0.13] - 2022-12-16
 ----------------------------
 
