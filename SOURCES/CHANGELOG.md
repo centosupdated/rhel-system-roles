@@ -1,6 +1,18 @@
 Changelog
 =========
 
+[1.21.0-0.16] - 2023-02-03
+----------------------------
+
+### New Features
+
+- [journald - New role - journald - manage systemd-journald](https://bugzilla.redhat.com/show_bug.cgi?id=2165176)
+
+### Bug Fixes
+
+- [nbde_client - nbde_client_clevis fails with a traceback and prints sensitive data](https://bugzilla.redhat.com/show_bug.cgi?id=2159972)
+- [selinux - managing modules is not idempotent](https://bugzilla.redhat.com/show_bug.cgi?id=2164879)
+
 [1.21.0-0.15] - 2023-01-20
 ----------------------------
 
