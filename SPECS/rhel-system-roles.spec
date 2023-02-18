@@ -30,7 +30,7 @@ Name: linux-system-roles
 Url: https://github.com/linux-system-roles
 Summary: Set of interfaces for unified system management
 Version: 1.21.0
-Release: 0.16%{?dist}
+Release: 0.17%{?dist}
 
 License: GPLv3+ and MIT and BSD and Python
 %global _pkglicensedir %{_licensedir}/%{name}
@@ -115,7 +115,7 @@ Source: %{url}/auto-maintenance/archive/%{mainid}/auto-maintenance-%{mainid}.tar
 %deftag 1 1.3.3
 
 %global rolename2 selinux
-%deftag 2 1.5.4
+%deftag 2 1.5.6
 
 %global rolename3 timesync
 %deftag 3 1.7.2
@@ -142,7 +142,7 @@ Source: %{url}/auto-maintenance/archive/%{mainid}/auto-maintenance-%{mainid}.tar
 %deftag 10 1.11.5
 
 %global rolename11 nbde_server
-%deftag 11 1.3.2
+%deftag 11 1.3.3
 
 %global rolename12 nbde_client
 %deftag 12 1.2.10
@@ -746,6 +746,10 @@ find %{buildroot}%{ansible_roles_dir} -mindepth 1 -maxdepth 1 | \
 %endif
 
 %changelog
+* Thu Feb 09 2023 Rich Megginson <rmeggins@redhat.com> - 1.21.0-0.17
+- Resolves:rhbz#2164879 : selinux - managing modules is not idempotent
+- Fix nbde_server test issue
+
 * Fri Feb 03 2023 Rich Megginson <rmeggins@redhat.com> - 1.21.0-0.16
 - Resolves:rhbz#2165176 : journald - New role - journald - manage systemd-journald
 - Resolves:rhbz#2159972 : nbde_client - nbde_client_clevis fails with a traceback and prints sensitive data

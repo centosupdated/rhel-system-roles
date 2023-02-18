@@ -1,6 +1,13 @@
 Changelog
 =========
 
+[1.21.0-0.17] - 2023-02-09
+----------------------------
+
+### Bug Fixes
+
+- [selinux - managing modules is not idempotent](https://bugzilla.redhat.com/show_bug.cgi?id=2164879)
+
 [1.21.0-0.16] - 2023-02-03
 ----------------------------
 
