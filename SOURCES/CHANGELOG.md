@@ -1,6 +1,24 @@
 Changelog
 =========
 
+[1.21.0-0.19] - 2023-02-16
+----------------------------
+
+### New Features
+
+- [rhc - New role for subscription management/registration/insights](https://bugzilla.redhat.com/show_bug.cgi?id=2144877)
+
+### Bug Fixes
+
+- [ha_cluster - Fix stonith watchdog timeout](https://bugzilla.redhat.com/show_bug.cgi?id=2167941)
+
+[1.21.0-0.18] - 2023-02-15
+----------------------------
+
+### New Features
+
+- [rhc - New role for subscription management/registration/insights](https://bugzilla.redhat.com/show_bug.cgi?id=2144877)
+
 [1.21.0-0.17] - 2023-02-09
 ----------------------------
 
