@@ -16,7 +16,7 @@ SOURCES/logging-1.11.5.tar.gz
 SOURCES/metrics-1.8.1.tar.gz
 SOURCES/nbde_client-1.2.10.tar.gz
 SOURCES/nbde_server-1.3.3.tar.gz
-SOURCES/network-1.11.1.tar.gz
+SOURCES/network-1.11.2.tar.gz
 SOURCES/podman-1.1.2.tar.gz
 SOURCES/postfix-1.3.3.tar.gz
 SOURCES/rhc-1.1.0.tar.gz

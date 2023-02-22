@@ -30,7 +30,7 @@ Name: linux-system-roles
 Url: https://github.com/linux-system-roles
 Summary: Set of interfaces for unified system management
 Version: 1.21.0
-Release: 0.19%{?dist}
+Release: 1%{?dist}
 
 License: GPLv3+ and MIT and BSD and Python
 %global _pkglicensedir %{_licensedir}/%{name}
@@ -124,7 +124,7 @@ Source: %{url}/auto-maintenance/archive/%{mainid}/auto-maintenance-%{mainid}.tar
 %deftag 4 1.2.6
 
 %global rolename5 network
-%deftag 5 1.11.1
+%deftag 5 1.11.2
 
 %global rolename6 storage
 %deftag 6 1.9.6
@@ -748,6 +748,9 @@ find %{buildroot}%{ansible_roles_dir} -mindepth 1 -maxdepth 1 | \
 %endif
 
 %changelog
+* Mon Feb 20 2023 Rich Megginson <rmeggins@redhat.com> - 1.21.0-1
+- Resolves:rhbz#2168733 : network - RedHat Role rhel-system-roles.network should route traffic via correct bond
+
 * Thu Feb 16 2023 Rich Megginson <rmeggins@redhat.com> - 1.21.0-0.19
 - Resolves:rhbz#2144877 : rhc - new role for subscription management/registration/insights
 - vendor in modules required by rhc role

@@ -16,7 +16,7 @@ ccb070885fd455bb6e7f2b8ca050d40d30609fec SOURCES/containers-podman-1.10.1.tar.gz
 e217af697b4e3205177360726f579d01b145be77 SOURCES/metrics-1.8.1.tar.gz
 cf27267d3d54f1537ddda89f6d4db7abbe55b357 SOURCES/nbde_client-1.2.10.tar.gz
 274986399c55eb35f281173621e75eb2d7ae00e6 SOURCES/nbde_server-1.3.3.tar.gz
-619b8b44b622f373fdc899bb4e12abb6a0839df0 SOURCES/network-1.11.1.tar.gz
+857b1c3ea5a1a48dc964fb5c139861ba01c9e732 SOURCES/network-1.11.2.tar.gz
 fe48a68775bcb87daf3f62ab58a1998ffaa4e6be SOURCES/podman-1.1.2.tar.gz
 9244301089661fecca31dfee431b32d4876063be SOURCES/postfix-1.3.3.tar.gz
 f710c55d3b70b2c278f55d234bab214c803e4504 SOURCES/rhc-1.1.0.tar.gz
