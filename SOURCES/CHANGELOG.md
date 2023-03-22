@@ -1,7 +1,18 @@
 Changelog
 =========
 
-[1.21.0-1] - 2023-02-20
+[1.21.1] - 2023-03-16
+----------------------------
+
+### New Features
+
+- [rhc - New Role - Red Hat subscription management, insights management](https://bugzilla.redhat.com/show_bug.cgi?id=2144877)
+
+### Bug Fixes
+
+- none
+
+[1.21.0] - 2023-02-20
 ----------------------------
 
 ### New Features
